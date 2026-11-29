@@ -4,6 +4,7 @@ import { Portal } from 'solid-js/web'
 
 import { Button } from '#/components/base/Button'
 import { CenteredText } from '#/components/base/CenteredText'
+import { StageButton, stageGlass } from '#/components/base/StageControl'
 import { ZoomControls } from '#/components/viewer/ZoomControls'
 import { ZoomStage } from '#/components/viewer/ZoomStage'
 import { resolveImageUrl } from '#/data/image/image.api'
@@ -30,7 +31,6 @@ type ImageViewerProps = {
     status?: JSX.Element
 }
 
-const glass = 'border-stage-line bg-stage-control text-on-stage hover:bg-stage-control-hover backdrop-blur-[8px]'
 
 export function ImageViewer(props: ImageViewerProps) {
     const zoom = createImageZoom()
@@ -111,7 +111,7 @@ export function ImageViewer(props: ImageViewerProps) {
                 <Show when={hasMany()}>
                     <CenteredText
                         classes={{
-                            root: mergeClasses('absolute left-6 top-6 z-10 rounded-md border px-2.5 py-1 text-xs text-fg-secondary tabular-nums', glass),
+                            root: mergeClasses('absolute left-6 top-6 z-10 rounded-md px-2.5 py-1 text-xs tabular-nums', stageGlass),
                         }}
                     >
                         {`${props.selectedIndex + 1} / ${props.images.length}`}
@@ -119,39 +119,33 @@ export function ImageViewer(props: ImageViewerProps) {
                 </Show>
 
                 <div class='absolute right-6 top-6 z-10 flex items-center gap-2'>
-                    <Button
-                        variant='ghost'
-                        classes={{ root: mergeClasses('size-8 rounded-md border p-0', glass) }}
-                        onClick={() => props.onClose()}
-                    >
+                    <StageButton onClick={() => props.onClose()}>
                         <X
                             size={16}
                             strokeWidth={1.8}
                         />
-                    </Button>
+                    </StageButton>
                 </div>
 
                 <Show when={hasMany()}>
-                    <Button
-                        variant='ghost'
-                        classes={{ root: mergeClasses('absolute left-6 top-1/2 z-10 size-8 -translate-y-1/2 rounded-md border p-0', glass) }}
+                    <StageButton
+                        classes={{ root: 'absolute left-6 top-1/2 z-10 -translate-y-1/2' }}
                         onClick={selectPrevious}
                     >
                         <ChevronLeft
                             size={20}
                             strokeWidth={1.8}
                         />
-                    </Button>
-                    <Button
-                        variant='ghost'
-                        classes={{ root: mergeClasses('absolute right-6 top-1/2 z-10 size-8 -translate-y-1/2 rounded-md border p-0', glass) }}
+                    </StageButton>
+                    <StageButton
+                        classes={{ root: 'absolute right-6 top-1/2 z-10 -translate-y-1/2' }}
                         onClick={selectNext}
                     >
                         <ChevronRight
                             size={20}
                             strokeWidth={1.8}
                         />
-                    </Button>
+                    </StageButton>
                 </Show>
 
                 <Show
@@ -184,7 +178,7 @@ export function ImageViewer(props: ImageViewerProps) {
                             <div class='absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 pt-6 opacity-0 transition-opacity hover:opacity-100 focus-within:opacity-100'>
                                 {review().controls}
                                 <Show when={hasMany()}>
-                                    <div class={mergeClasses('flex h-20 items-center justify-center gap-2 rounded-lg border p-2', glass)}>
+                                    <div class={mergeClasses('flex h-20 items-center justify-center gap-2 rounded-lg p-2', stageGlass)}>
                                         {thumbnails()}
                                     </div>
                                 </Show>

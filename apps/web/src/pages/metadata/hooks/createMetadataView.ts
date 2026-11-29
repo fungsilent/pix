@@ -6,6 +6,7 @@ import { createTimedValue } from '#/lib/timed-value'
 import { createWindowFileDrop } from '#/pages/metadata/hooks/createWindowFileDrop'
 import { useMetadataSession } from '#/pages/metadata/state/session'
 import { createIssueSource } from '#/store/issue'
+import { overlayStore } from '#/store/overlay'
 
 const copiedResetMs = 1500
 
@@ -41,7 +42,7 @@ export function createMetadataView() {
         if (metadataSession.openFiles(files) === 'too-many') setTooManyFiles(true)
     }
 
-    const dragging = createWindowFileDrop(openFiles)
+    const dragging = createWindowFileDrop(openFiles, () => !overlayStore.isActive())
 
     const copy = async (id: string, text: string) => {
         const sourceFile = file()

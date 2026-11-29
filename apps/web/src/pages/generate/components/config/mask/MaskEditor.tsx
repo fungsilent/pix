@@ -3,6 +3,7 @@ import { createSignal, onCleanup, onMount, Show } from 'solid-js'
 import { Portal } from 'solid-js/web'
 
 import { Button } from '#/components/base/Button'
+import { StageBar, StageButton } from '#/components/base/StageControl'
 import { Slider } from '#/components/field'
 import { ZoomControls } from '#/components/viewer/ZoomControls'
 import { resolveImageUrl } from '#/data/image/image.api'
@@ -25,9 +26,6 @@ type MaskEditorProps = {
     onDone: (file: File | null) => void
 }
 
-const glass = 'border-stage-line bg-stage-control text-on-stage backdrop-blur-[8px]'
-const iconButton = 'size-7 rounded p-0 text-on-stage hover:bg-stage-control-hover disabled:opacity-30'
-const separator = 'mx-1 h-[18px] w-px shrink-0 bg-stage-ring'
 const minBrushSize = 4
 const maxBrushSize = 256
 
@@ -216,13 +214,12 @@ export function MaskEditor(props: MaskEditorProps) {
                                         />
                                         {t(`image.mask.${cause()}LoadFailed`)}
                                     </p>
-                                    <Button
-                                        variant='ghost'
-                                        classes={{ root: mergeClasses('h-7 py-0 hover:bg-stage-control-hover', glass) }}
+                                    <StageButton
+                                        classes={{ root: 'h-7 w-auto px-3' }}
                                         onClick={() => void loadImages()}
                                     >
                                         {t('common.retry')}
-                                    </Button>
+                                    </StageButton>
                                 </div>
                             )}
                         </Show>
@@ -254,14 +251,12 @@ export function MaskEditor(props: MaskEditorProps) {
                         <Check size={16} />
                         {t('image.mask.done')}
                     </Button>
-                    <Button
-                        variant='ghost'
+                    <StageButton
                         title={t('common.close')}
-                        classes={{ root: mergeClasses('size-8 rounded-md p-0 hover:bg-stage-control-hover', glass) }}
                         onClick={props.onClose}
                     >
                         <X size={16} />
-                    </Button>
+                    </StageButton>
                 </div>
                 <Show when={exportFailed()}>
                     <span class='absolute bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-md bg-stage-control px-3 py-2 text-xs text-on-stage'>
@@ -285,44 +280,35 @@ type MaskToolbarProps = {
 }
 
 function MaskToolbar(props: MaskToolbarProps) {
-    const toolClass = (tool: MaskTool) => mergeClasses(
-        'size-7 shrink-0 rounded p-0',
-        props.tool === tool
-            ? 'bg-on-stage/20 text-on-stage hover:bg-on-stage/20'
-            : 'text-on-stage/75 hover:bg-on-stage/10 hover:text-on-stage',
-    )
     const sizeDisabled = () => props.tool === 'hand' || props.disabled
 
     return (
-        <div class={mergeClasses('absolute left-6 top-16 z-10 flex h-9 items-center gap-1 rounded-md border px-1 min-[620px]:top-6', glass)}>
-            <Button
-                variant='ghost'
+        <StageBar class='absolute left-6 top-16 h-9 min-[620px]:top-6'>
+            <StageBar.Button
+                selected={props.tool === 'brush'}
                 disabled={props.disabled}
                 title={`${t('image.mask.brush')} (B)`}
-                classes={{ root: toolClass('brush') }}
                 onClick={() => props.onToolChange('brush')}
             >
                 <Brush size={15} />
-            </Button>
-            <Button
-                variant='ghost'
+            </StageBar.Button>
+            <StageBar.Button
+                selected={props.tool === 'eraser'}
                 disabled={props.disabled}
                 title={`${t('image.mask.eraser')} (E)`}
-                classes={{ root: toolClass('eraser') }}
                 onClick={() => props.onToolChange('eraser')}
             >
                 <Eraser size={15} />
-            </Button>
-            <Button
-                variant='ghost'
+            </StageBar.Button>
+            <StageBar.Button
+                selected={props.tool === 'hand'}
                 disabled={props.disabled}
                 title={`${t('image.mask.hand')} (H)`}
-                classes={{ root: toolClass('hand') }}
                 onClick={() => props.onToolChange('hand')}
             >
                 <Hand size={15} />
-            </Button>
-            <span class={separator} />
+            </StageBar.Button>
+            <StageBar.Separator />
             <span class={mergeClasses('pl-1 text-xs', sizeDisabled() ? 'text-on-stage/40' : 'text-on-stage/70')}>{t('image.mask.size')}</span>
             <Slider
                 label={t('image.mask.size')}
@@ -341,34 +327,28 @@ function MaskToolbar(props: MaskToolbarProps) {
                 onChange={props.onSizeChange}
             />
             <span class={mergeClasses('w-8 text-right text-xs tabular-nums', sizeDisabled() ? 'text-on-stage/40' : 'text-on-stage')}>{props.size}</span>
-            <span class={separator} />
-            <Button
-                variant='ghost'
+            <StageBar.Separator />
+            <StageBar.Button
                 disabled={props.disabled || !props.history.canUndo}
                 title={t('image.mask.undo')}
-                classes={{ root: iconButton }}
                 onClick={() => props.onHistory('undo')}
             >
                 <Undo2 size={15} />
-            </Button>
-            <Button
-                variant='ghost'
+            </StageBar.Button>
+            <StageBar.Button
                 disabled={props.disabled || !props.history.canRedo}
                 title={t('image.mask.redo')}
-                classes={{ root: iconButton }}
                 onClick={() => props.onHistory('redo')}
             >
                 <Redo2 size={15} />
-            </Button>
-            <Button
-                variant='ghost'
+            </StageBar.Button>
+            <StageBar.Button
                 disabled={props.disabled || !props.history.hasMask}
                 title={t('image.mask.clear')}
-                classes={{ root: iconButton }}
                 onClick={() => props.onHistory('clear')}
             >
                 <Trash2 size={15} />
-            </Button>
-        </div>
+            </StageBar.Button>
+        </StageBar>
     )
 }

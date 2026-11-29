@@ -73,6 +73,7 @@ export function MetadataPage() {
                                 loading={metadataSession.state.loading}
                                 previewUrl={metadataSession.state.previewUrl}
                                 previewFailed={metadataSession.state.previewFailed}
+                                previewSize={metadataSession.state.previewSize}
                                 dimensions={view.dimensions()}
                                 onOpen={view.openPicker}
                                 onClear={view.clear}

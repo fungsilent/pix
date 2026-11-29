@@ -1,8 +1,9 @@
-import { FolderOpen, X } from 'lucide-solid'
+import { Expand, FolderOpen, X } from 'lucide-solid'
 import { createSignal, Match, Show, Switch } from 'solid-js'
 
 import { Button } from '#/components/base/Button'
 import { Loading } from '#/components/base/Loading'
+import { StageButton } from '#/components/base/StageControl'
 import { MobileSheet } from '#/components/mobile/MobileSheet'
 import { ImageViewer } from '#/components/viewer/ImageViewer'
 import { t } from '#/lib/i18n'
@@ -142,6 +143,21 @@ function MetadataMobileStage(props: MetadataMobileStageProps) {
                             )}
                         </Match>
                     </Switch>
+                    <Show when={shown()}>
+                        <StageButton
+                            title={t('image.viewFull')}
+                            classes={{ root: 'absolute right-3 top-3 z-10' }}
+                            onClick={event => {
+                                event.stopPropagation()
+                                setExpanded(true)
+                            }}
+                        >
+                            <Expand
+                                size={15}
+                                strokeWidth={1.8}
+                            />
+                        </StageButton>
+                    </Show>
                 </div>
             </section>
 

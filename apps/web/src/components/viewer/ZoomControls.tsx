@@ -1,7 +1,7 @@
 import { Minus, Plus } from 'lucide-solid'
 import { createSignal, Show } from 'solid-js'
 
-import { Button } from '#/components/base/Button'
+import { StageBar } from '#/components/base/StageControl'
 import { t } from '#/lib/i18n'
 
 import type { createImageZoom } from '#/lib/image-zoom'
@@ -16,31 +16,26 @@ export function ZoomControls(props: ZoomControlsProps) {
     const [editingZoom, setEditingZoom] = createSignal(false)
 
     return (
-        <div class='absolute bottom-6 left-6 z-10 flex h-8 items-center gap-1 rounded-md border border-stage-line bg-stage-control px-1 text-on-stage backdrop-blur-[8px]'>
-            <Button
-                variant='ghost'
+        <StageBar class='absolute bottom-6 left-6'>
+            <StageBar.Button
                 disabled={!props.zoom.canZoomOut()}
-                classes={{ root: 'size-7 rounded p-0 text-on-stage hover:bg-stage-control-hover disabled:opacity-30' }}
                 onClick={props.zoom.zoomOut}
             >
                 <Minus
                     size={15}
                     strokeWidth={1.8}
                 />
-            </Button>
+            </StageBar.Button>
 
             <Show
                 when={editingZoom()}
                 fallback={(
-                    <Button
-                        variant='ghost'
-                        classes={{
-                            root: 'w-[54px] rounded p-0 text-on-stage tabular-nums hover:bg-stage-control-hover',
-                        }}
+                    <StageBar.Button
+                        classes={{ root: 'w-[54px] tabular-nums' }}
                         onClick={() => setEditingZoom(true)}
                     >
                         {props.zoom.isFit() ? t('viewer.fit') : `${Math.round(props.zoom.percent())}%`}
-                    </Button>
+                    </StageBar.Button>
                 )}
             >
                 <input
@@ -62,29 +57,24 @@ export function ZoomControls(props: ZoomControlsProps) {
                 />
             </Show>
 
-            <Button
-                variant='ghost'
+            <StageBar.Button
                 disabled={!props.zoom.canZoomIn()}
-                classes={{ root: 'size-7 rounded p-0 text-on-stage hover:bg-stage-control-hover disabled:opacity-30' }}
                 onClick={props.zoom.zoomIn}
             >
                 <Plus
                     size={15}
                     strokeWidth={1.8}
                 />
-            </Button>
+            </StageBar.Button>
 
-            <span
-                class='mx-1 h-[18px] w-px bg-stage-ring'
-            />
+            <StageBar.Separator />
 
-            <Button
-                variant='ghost'
-                classes={{ root: 'rounded px-2 text-on-stage hover:bg-stage-control-hover' }}
+            <StageBar.Button
+                classes={{ root: 'w-auto px-2' }}
                 onClick={props.zoom.toggleActualSize}
             >
                 1:1
-            </Button>
-        </div>
+            </StageBar.Button>
+        </StageBar>
     )
 }

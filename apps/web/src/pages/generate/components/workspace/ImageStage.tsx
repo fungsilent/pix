@@ -3,6 +3,7 @@ import { For, Show } from 'solid-js'
 
 import { Button } from '#/components/base/Button'
 import { Loading } from '#/components/base/Loading'
+import { StageButton, stageGlass } from '#/components/base/StageControl'
 import { StatusMessage } from '#/components/base/StatusMessage'
 import { resolveImageUrl } from '#/data/image/image.api'
 import { t } from '#/lib/i18n'
@@ -29,7 +30,6 @@ type ImageStageProps = {
     fit?: MobileFit | undefined
 }
 
-const glass = 'border-stage-line bg-stage-control text-on-stage hover:bg-stage-control-hover backdrop-blur-[8px]'
 
 export function ImageStage(props: ImageStageProps) {
     const selectedImage = () => props.images[props.selectedIndex] ?? props.images[0]
@@ -112,7 +112,7 @@ export function ImageStage(props: ImageStageProps) {
                 </Show>
 
                 <Show when={props.source && selectedImage()}>
-                    <span class='absolute left-3 top-3 flex h-6 items-center rounded-md border border-stage-line bg-stage-control px-2 text-[11px] font-medium leading-none text-on-stage backdrop-blur-[8px]'>
+                    <span class={mergeClasses('absolute left-3 top-3 flex h-6 items-center rounded-md px-2 text-[11px] font-medium leading-none', stageGlass)}>
                         {t('generate.sourceImages')}
                     </span>
                 </Show>
@@ -121,21 +121,17 @@ export function ImageStage(props: ImageStageProps) {
                     class='absolute right-3 top-3 flex gap-2'
                     loading={() => props.loading}
                 >
-                    <Button
-                        variant='ghost'
+                    <StageButton
                         title={t('image.viewFull')}
-                        classes={{ root: mergeClasses('size-8 rounded-md border p-0', glass) }}
                         onClick={props.onExpand}
                     >
                         <Expand
                             size={15}
                             strokeWidth={1.8}
                         />
-                    </Button>
-                    <Button
-                        variant='ghost'
+                    </StageButton>
+                    <StageButton
                         title={t('image.openInCompare')}
-                        classes={{ root: mergeClasses('size-8 rounded-md border p-0', glass) }}
                         onClick={() => {
                             const image = selectedImage()
                             if (image) {
@@ -147,11 +143,9 @@ export function ImageStage(props: ImageStageProps) {
                             size={15}
                             strokeWidth={1.8}
                         />
-                    </Button>
-                    <Button
-                        variant='ghost'
+                    </StageButton>
+                    <StageButton
                         title={t('image.useAsReference')}
-                        classes={{ root: mergeClasses('size-8 rounded-md border p-0', glass) }}
                         onClick={() => {
                             const image = selectedImage()
                             if (image) {
@@ -163,30 +157,28 @@ export function ImageStage(props: ImageStageProps) {
                             size={15}
                             strokeWidth={1.8}
                         />
-                    </Button>
+                    </StageButton>
                 </Loading.Hide>
 
                 <Show when={hasMany()}>
-                    <Button
-                        variant='ghost'
-                        classes={{ root: mergeClasses('absolute left-3 top-1/2 size-8 -translate-y-1/2 rounded-md border p-0', glass) }}
+                    <StageButton
+                        classes={{ root: 'absolute left-3 top-1/2 -translate-y-1/2' }}
                         onClick={selectPrevious}
                     >
                         <ChevronLeft
                             size={18}
                             strokeWidth={1.8}
                         />
-                    </Button>
-                    <Button
-                        variant='ghost'
-                        classes={{ root: mergeClasses('absolute right-3 top-1/2 size-8 -translate-y-1/2 rounded-md border p-0', glass) }}
+                    </StageButton>
+                    <StageButton
+                        classes={{ root: 'absolute right-3 top-1/2 -translate-y-1/2' }}
                         onClick={selectNext}
                     >
                         <ChevronRight
                             size={18}
                             strokeWidth={1.8}
                         />
-                    </Button>
+                    </StageButton>
                 </Show>
             </div>
 
