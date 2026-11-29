@@ -30,8 +30,6 @@ type FilePanelProps = {
 }
 
 export function MetadataFilePanel(props: FilePanelProps) {
-    const size = () => formatSize(props.file.size, localeStore.state.locale)
-
     return (
         <aside class={mergeClasses(theme.card, 'flex h-full w-[300px] flex-none flex-col bg-surface')}>
             <Bar.Root classes={{ root: 'px-2' }}>
@@ -84,32 +82,55 @@ export function MetadataFilePanel(props: FilePanelProps) {
                         </Match>
                     </Switch>
                     <Line />
-                    <DetailSection title={t('metadata.file')}>
-                        <DetailRow label={t('metadata.fields.name')}>
-                            <span
-                                class='block truncate text-xs leading-none text-fg'
-                                title={props.file.name}
-                            >
-                                {props.file.name}
-                            </span>
-                        </DetailRow>
-                        <DetailRow label={t('metadata.fields.format')}>
-                            <FileValue loading={props.loading}>
-                                {props.mime ? formatLabel[props.mime] : '—'}
-                            </FileValue>
-                        </DetailRow>
-                        <DetailRow label={t('metadata.fields.dimensions')}>
-                            <FileValue loading={props.loading}>
-                                {props.previewFailed ? '—' : props.dimensions ?? '—'}
-                            </FileValue>
-                        </DetailRow>
-                        <DetailRow label={t('metadata.fields.size')}>
-                            <FileValue loading={false}>{size()}</FileValue>
-                        </DetailRow>
-                    </DetailSection>
+                    <MetadataFileDetails
+                        file={props.file}
+                        mime={props.mime}
+                        loading={props.loading}
+                        previewFailed={props.previewFailed}
+                        dimensions={props.dimensions}
+                    />
                 </div>
             </div>
         </aside>
+    )
+}
+
+/* MARK: FileDetails */
+type FileDetailsProps = {
+    file: File
+    mime: ImageMetadata['mime'] | undefined
+    loading: boolean
+    previewFailed: boolean
+    dimensions: string | undefined
+}
+
+export function MetadataFileDetails(props: FileDetailsProps) {
+    const size = () => formatSize(props.file.size, localeStore.state.locale)
+
+    return (
+        <DetailSection title={t('metadata.file')}>
+            <DetailRow label={t('metadata.fields.name')}>
+                <span
+                    class='block truncate text-xs leading-none text-fg'
+                    title={props.file.name}
+                >
+                    {props.file.name}
+                </span>
+            </DetailRow>
+            <DetailRow label={t('metadata.fields.format')}>
+                <FileValue loading={props.loading}>
+                    {props.mime ? formatLabel[props.mime] : '—'}
+                </FileValue>
+            </DetailRow>
+            <DetailRow label={t('metadata.fields.dimensions')}>
+                <FileValue loading={props.loading}>
+                    {props.previewFailed ? '—' : props.dimensions ?? '—'}
+                </FileValue>
+            </DetailRow>
+            <DetailRow label={t('metadata.fields.size')}>
+                <FileValue loading={false}>{size()}</FileValue>
+            </DetailRow>
+        </DetailSection>
     )
 }
 

@@ -408,6 +408,7 @@
         "openTitle": "開啟圖片",
         "openMessage": "把 PNG 或 JPEG 檔拖進視窗任何位置。檔案只在這台裝置上讀取，不會上傳。",
         "choose": "選擇圖片",
+        "open": "開啟",
         "openImage": "開啟圖片",
         "dropTitle": "放開以讀取 metadata",
         "dropMessage": "放開後開啟這張圖片。",

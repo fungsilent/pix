@@ -9,5 +9,6 @@ export const imageApi = {
 }
 
 export function resolveImageUrl(url: string): string {
+    if (url.startsWith('blob:')) return url
     return new URL(url, getApiEndpoint()).toString()
 }

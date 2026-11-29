@@ -49,15 +49,15 @@ type ResultPaneProps = {
     copiedId: string | undefined
     onTabChange: (tab: MetadataTab) => void
     onCopy: (id: string, text: string) => void
-    /* 工具列右側的動作；沒有時留空 */
     actions: JSX.Element | undefined
+    bare?: boolean
 }
 
 export function MetadataResultPane(props: ResultPaneProps) {
     const empty = () => props.entries.length === 0
 
     return (
-        <section class={mergeClasses(theme.card, 'flex min-w-0 flex-1 flex-col bg-surface')}>
+        <section class={props.bare ? 'flex flex-col' : mergeClasses(theme.card, 'flex min-w-0 flex-1 flex-col bg-surface')}>
             <Bar.Root classes={{ root: 'border-b border-line-subtle' }}>
                 <SegmentGroup
                     value={props.tab}

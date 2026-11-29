@@ -84,7 +84,7 @@ export function MobileSheet(props: MobileSheetProps) {
             </Show>
             <div
                 ref={element => { sheet = element }}
-                class='relative z-0 mt-[calc(var(--mobile-stage)-var(--mobile-peek)-var(--mobile-radius)+var(--mobile-gap))] min-h-[calc(100dvh-var(--mobile-header)-var(--mobile-peek))] mb-[68px] rounded-(--mobile-radius) border border-line-subtle bg-surface pt-1'
+                class='relative z-0 mt-[calc(var(--mobile-stage)-var(--mobile-peek)-var(--mobile-radius)+var(--mobile-gap))] min-h-[calc(100dvh-var(--mobile-header)-var(--mobile-peek))] [body:has(.mobile-pill)_&]:mb-[68px] rounded-(--mobile-radius) border border-line-subtle bg-surface pt-1'
             >
                 {props.children}
             </div>

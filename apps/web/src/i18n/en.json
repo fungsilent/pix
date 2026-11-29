@@ -409,6 +409,7 @@
         "openTitle": "Open an image",
         "openMessage": "Drop a PNG or JPEG file anywhere in this window. It is read on this device and never uploaded.",
         "choose": "Choose image",
+        "open": "Open",
         "openImage": "Open image",
         "dropTitle": "Drop to read metadata",
         "dropMessage": "Release to open this image.",

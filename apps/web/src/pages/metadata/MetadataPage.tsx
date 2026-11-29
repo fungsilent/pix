@@ -1,24 +1,22 @@
 import { FolderOpen, ImagePlus } from 'lucide-solid'
-import { createSignal, Show } from 'solid-js'
+import { Show } from 'solid-js'
 
 import { Callout } from '#/components/base/Callout'
 import { StatusMessage } from '#/components/base/StatusMessage'
 import { t } from '#/lib/i18n'
-import { getPlatform } from '#/lib/platform'
 import { theme } from '#/lib/theme'
-import { createTimedValue } from '#/lib/timed-value'
 import { MetadataCopyTo } from '#/pages/metadata/components/MetadataCopyTo'
 import { MetadataFilePanel } from '#/pages/metadata/components/MetadataFilePanel'
 import { MetadataResultPane } from '#/pages/metadata/components/MetadataResultPane'
-import { createWindowFileDrop } from '#/pages/metadata/hooks/createWindowFileDrop'
+import { MetadataMobileLayout } from '#/pages/metadata/components/mobile/MetadataMobileLayout'
+import { createMetadataView } from '#/pages/metadata/hooks/createMetadataView'
 import { useMetadataSession } from '#/pages/metadata/state/session'
-import { createIssueSource } from '#/store/issue'
+import { appStore } from '#/store/app'
 import { mergeClasses } from '#/utils/style'
 
 import type { MetadataError } from '#/pages/metadata/state/session'
 
 const acceptedFiles = 'image/png,image/jpeg,.png,.jpg,.jpeg'
-const copiedResetMs = 1500
 
 /*
  * 桌面 App 式的工作區：左側檔案面板＋右側分頁結果，尚未開檔時整區是開啟畫面。
@@ -26,114 +24,70 @@ const copiedResetMs = 1500
  */
 export function MetadataPage() {
     const metadataSession = useMetadataSession()
-    const hasServer = getPlatform().endpoint !== null
-    const file = () => metadataSession.state.file
+    const view = createMetadataView()
     const result = () => metadataSession.state.result
-    /* 以下是頁面的暫時狀態：離開頁面就消失 */
-    const copiedId = createTimedValue<string>(copiedResetMs)
-    const [copyFailed, setCopyFailed] = createSignal(false)
-    const [tooManyFiles, setTooManyFiles] = createSignal(false)
-    let input: HTMLInputElement | undefined
-
-    const resetFeedback = () => {
-        copiedId.clear()
-        setCopyFailed(false)
-        setTooManyFiles(false)
-    }
-
-    const clear = () => {
-        resetFeedback()
-        metadataSession.clear()
-    }
-
-    const dimensions = () => {
-        const size = metadataSession.state.previewSize
-        return size && `${size.width} × ${size.height}`
-    }
-
-    const openFiles = (files: FileList | null | undefined) => {
-        if (!files || files.length === 0) return
-        resetFeedback()
-        if (metadataSession.openFiles(files) === 'too-many') setTooManyFiles(true)
-    }
-
-    const openPicker = () => input?.click()
-
-    const dragging = createWindowFileDrop(openFiles)
-
-    const copy = async (id: string, text: string) => {
-        const sourceFile = file()
-        try {
-            await navigator.clipboard.writeText(text)
-            if (file() !== sourceFile) return
-            setCopyFailed(false)
-            copiedId.show(id)
-        } catch {
-            if (file() === sourceFile) setCopyFailed(true)
-        }
-    }
-
-    const field = () => t('metadata.title')
-    createIssueSource(() => [
-        ...(result()?.incomplete
-            ? [{ id: 'incomplete', tone: 'warning' as const, field, message: () => t('metadata.incomplete') }]
-            : []),
-        ...(copyFailed()
-            ? [{ id: 'copy-failed', tone: 'warning' as const, field, message: () => t('metadata.copyFailed'), onDismiss: () => setCopyFailed(false) }]
-            : []),
-        ...(tooManyFiles()
-            ? [{ id: 'too-many-files', tone: 'warning' as const, field, message: () => t('metadata.errors.TOO_MANY_FILES'), onDismiss: () => setTooManyFiles(false) }]
-            : []),
-    ])
 
     return (
-        <section class='relative flex min-h-0 flex-1 gap-1'>
+        <section
+            class='relative flex min-h-0 flex-1'
+            classList={{ 'gap-1': !appStore.state.mobile, 'flex-col': appStore.state.mobile }}
+        >
             <input
-                ref={element => (input = element)}
+                ref={view.setInput}
                 type='file'
                 accept={acceptedFiles}
                 class='hidden'
                 onChange={event => {
-                    openFiles(event.currentTarget.files)
+                    view.openFiles(event.currentTarget.files)
                     event.currentTarget.value = ''
                 }}
             />
 
             {/* keyed：換檔時重建，群組與 Raw 的展開狀態回到預設 */}
             <Show
-                when={file()}
+                when={metadataSession.state.file}
                 keyed
                 fallback={(
                     <OpeningScreen
-                        dragging={dragging()}
+                        dragging={view.dragging()}
                         error={metadataSession.state.error}
                         failedName={metadataSession.state.failedName}
-                        onChoose={openPicker}
+                        onChoose={view.openPicker}
                     />
                 )}
             >
                 {selected => (
                     <>
-                        <MetadataFilePanel
-                            file={selected}
-                            mime={result()?.mime}
-                            loading={metadataSession.state.loading}
-                            previewUrl={metadataSession.state.previewUrl}
-                            previewFailed={metadataSession.state.previewFailed}
-                            dimensions={dimensions()}
-                            onOpen={openPicker}
-                            onClear={clear}
-                        />
-                        <MetadataResultPane
-                            tab={metadataSession.state.activeTab}
-                            entries={result()?.entries ?? []}
-                            loading={metadataSession.state.loading}
-                            copiedId={copiedId.value()}
-                            onTabChange={metadataSession.setTab}
-                            onCopy={(id, text) => void copy(id, text)}
-                            actions={hasServer ? <MetadataCopyTo /> : undefined}
-                        />
-                        <Show when={dragging()}>
+                        <Show
+                            when={!appStore.state.mobile}
+                            fallback={(
+                                <MetadataMobileLayout
+                                    view={view}
+                                    file={selected}
+                                />
+                            )}
+                        >
+                            <MetadataFilePanel
+                                file={selected}
+                                mime={result()?.mime}
+                                loading={metadataSession.state.loading}
+                                previewUrl={metadataSession.state.previewUrl}
+                                previewFailed={metadataSession.state.previewFailed}
+                                dimensions={view.dimensions()}
+                                onOpen={view.openPicker}
+                                onClear={view.clear}
+                            />
+                            <MetadataResultPane
+                                tab={metadataSession.state.activeTab}
+                                entries={result()?.entries ?? []}
+                                loading={metadataSession.state.loading}
+                                copiedId={view.copiedId()}
+                                onTabChange={metadataSession.setTab}
+                                onCopy={view.copy}
+                                actions={view.hasServer ? <MetadataCopyTo /> : undefined}
+                            />
+                        </Show>
+                        <Show when={view.dragging()}>
                             <DropFrame />
                         </Show>
                     </>
@@ -199,6 +153,7 @@ function OpeningScreen(props: OpeningScreenProps) {
     )
 }
 
+/* 手機版整頁捲動，接收框固定在視窗內 */
 function DropFrame() {
-    return <div class='pointer-events-none absolute inset-3 z-20 rounded-lg border-2 border-dashed border-accent bg-accent/10' />
+    return <div class={mergeClasses('pointer-events-none absolute inset-3 z-20 rounded-lg border-2 border-dashed border-accent bg-accent/10', appStore.state.mobile && 'fixed top-12 z-40')} />
 }
