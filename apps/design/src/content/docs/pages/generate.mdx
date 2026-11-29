@@ -492,7 +492,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <ul class="ds-rules">
 <Rule component="generate-mask-editor" id="entry">只從 reference-image 的「Paint mask」／「Edit mask」開啟，編輯的永遠是目前的參考圖；開啟時載入現有遮罩。</Rule>
 <Rule component="generate-mask-editor" id="layout">畫布填滿疊加層區域，`Fit` 時參考圖依完整畫布等比置中。背景沿用 image viewer 的 `bg-backdrop` 和模糊。左上 glass 工具列、右上實色 accent「Done」與最右側的關閉鈕、左下 zoom-controls 都浮在畫布上。窄視窗將工具列移到 Done 與關閉鈕下方，畫布尺寸照舊。</Rule>
-<Rule component="generate-mask-editor" id="toolbar">工具列 36px 高，依序為 Brush、Eraser、Hand｜Size 滑桿與數值｜Undo、Redo、Clear。工具按鈕為 `size-7`，選中使用 `bg-on-stage/20` 與 `text-on-stage`，外圈留給鍵盤焦點。懸停工具時顯示名稱和快捷鍵。選中 Hand 時 Size 保留原值並停用。Undo／Redo 各在有對應步驟時可用，Clear 在有遮罩時可用。</Rule>
+<Rule component="generate-mask-editor" id="toolbar">工具列是 `h-9` 的 L0 stage-bar（放得下 Size 滑桿），依序為 Brush、Eraser、Hand｜Size 滑桿與數值｜Undo、Redo、Clear；工具選中照 stage-bar 的 selected，外圈留給鍵盤焦點。懸停工具時顯示名稱和快捷鍵。選中 Hand 時 Size 保留原值並停用。Undo／Redo 各在有對應步驟時可用，Clear 在有遮罩時可用。</Rule>
 <Rule component="generate-mask-editor" id="brush">筆刷大小 4–256，單位是參考圖的實際像素，所以縮放畫面時圓圈跟著縮放；`[`／`]` 每次調 8。游標換成同大小的白色圓圈（外加一圈暗色描邊，在淺色圖上也看得見），Eraser 時改成虛線圈。筆觸是實心圓點連成的線，沒有羽化。</Rule>
 <Rule component="generate-mask-editor" id="display">遮罩顯示為 `bg-accent/50` 疊在圖上，只是顯示色；送出的是與參考圖同尺寸的黑白 PNG（白＝重繪、黑＝保留）。</Rule>
 <Rule component="generate-mask-editor" id="keys">`B` 選 Brush，`E` 選 Eraser，`H` 選 Hand。`⌘Z`／`⇧⌘Z` 復原與重做，Windows 與 Linux 用 Ctrl。</Rule>

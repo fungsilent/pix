@@ -30,7 +30,7 @@ import Case from '@silent-pix/blueprint/components/Case.astro'
 
 <ul class="ds-rules">
 <Rule component="metadata-mobile-page" id="order">開檔後由上而下是預覽圖卡、內容卡。內容卡依序是 File（同桌面 file-details）、分頁列、目前分頁的內容（Generation／Raw，同桌面）。沒有桌面左側面板的 Bar：開檔與清除移到膠囊。</Rule>
-<Rule component="metadata-mobile-page" id="scroll">卡片、蓋過與停靠同 Generate · Mobile 的 sheet 與 peek；預覽圖的高度與隨捲動放大同 generate-mobile-stage 的 height、fit、motion（只有一張，沒有縮圖列）。點預覽圖開 Image viewer（同桌面 metadata-file-panel 的 preview）；停靠時點露出條捲回頂端。預覽無法顯示時圖片卡 240px，置中 muted「Preview unavailable」。</Rule>
+<Rule component="metadata-mobile-page" id="scroll">卡片、蓋過與停靠同 Generate · Mobile 的 sheet 與 peek；預覽圖的高度與隨捲動放大同 generate-mobile-stage 的 height、fit、motion（只有一張，沒有縮圖列）。右上 `right-3 top-3` 一顆 expand（同 generate-mobile-stage 的控制列位置，停靠時照常可按）；點它或點預覽圖開 Image viewer（同桌面 metadata-file-panel 的 preview）；停靠時點露出條捲回頂端。預覽無法顯示時圖片卡 240px，置中 muted「Preview unavailable」。</Rule>
 <Rule component="metadata-mobile-page" id="code">Generation 的 JSON code 框維持不換行，在框內橫向捲動；Raw 的原文同桌面 raw-tab 自動換行。整頁不橫向捲動。</Rule>
 <Rule component="metadata-mobile-page" id="empty">沒開檔與讀取失敗時整頁只有一張卡，放與桌面相同的開啟畫面（Choose image 與讀取失敗的 Callout），不顯示膠囊；說明文字照桌面不變。</Rule>
 <Rule component="metadata-mobile-page" id="drop">窄視窗（例如縮窄的桌面瀏覽器）仍可把檔案拖進視窗：開啟畫面與開檔後都照桌面 metadata-screen 的 open-file 顯示接收框，放開後開檔。</Rule>

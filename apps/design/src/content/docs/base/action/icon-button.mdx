@@ -1,6 +1,6 @@
 ---
 title: Icon button
-description: 只有圖示的方形按鈕；疊在圖片上時改用玻璃質感的 stage button。
+description: 只有圖示的方形按鈕；疊在圖片上時改用玻璃質感的 stage button 與 stage bar。
 sidebar:
     order: 2
 ---
@@ -50,13 +50,36 @@ import Rules from '@silent-pix/blueprint/components/Rules.astro'
 <Rules component="stage-button">
 
 <ul class="ds-rules">
-<Rule component="stage-button" id="glass">疊在圖片上的「玻璃」圖示鈕：`bg-stage-control` 半透明暗底、`border-stage-line`、`backdrop-blur-[8px]`、`text-on-stage`。Stage 色在兩個 theme 同值，因為底下永遠是照片。</Rule>
+<Rule component="stage-button" id="glass">疊在圖片上的「玻璃」圖示鈕，外觀照 tokens 的 glass-recipe：`bg-stage-control` 半透明暗底、`border-stage-line`、`backdrop-blur-[8px]`、`text-on-stage`。Stage 色在兩個 theme 同值，因為底下永遠是照片。單顆鈕自己帶玻璃；多顆要連成一條時改用 stage-bar。</Rule>
 <Rule component="stage-button" id="size">尺寸一律 `size-8`（32px，icon 15–18），包括 stage 工具列、全螢幕 viewer 的關閉與左右翻頁（翻頁垂直置中貼左右）。多顆並排 `gap-2`。</Rule>
 <Rule component="stage-button" id="hover">Hover 換 `bg-stage-control-hover`；移除鈕 hover 時圖示另轉 `text-stage-danger`，平時與其他鈕同色。</Rule>
 <Rule component="stage-button" id="tooltip">Hover 提示的規則同 L0 Icon button。</Rule>
 <Rule component="stage-button" id="disabled">停用用 `opacity-30`（游標維持箭頭）：玻璃底本身已經半透明，60% 在照片上看不出差別。這是 L0 停用樣式唯一的例外。</Rule>
 <Rule component="stage-button" id="thumb-remove">縮圖上的移除鈕更小更輕：`size-6`、無邊框、`backdrop-blur-[3px]`，hover 轉 `bg-danger/35`，放在縮圖右上 `right-1.5 top-1.5`。</Rule>
 <Rule component="stage-button" id="not-on-photos">不要把 L0 button／icon-button 直接放到照片上——它們的底色依 theme 變化，在亮照片上會消失。</Rule>
+</ul>
+
+</Rules>
+
+## Stage bar
+
+疊在圖片上、把幾個操作連成一條的玻璃工具列：玻璃在外框，條內是透明按鈕。
+
+<Gallery min="360px">
+<State component="stage-bar" state="default" label="default" frame="overflow-hidden rounded-lg border border-line-subtle bg-stage" />
+<State component="stage-bar" state="hover" label="button · hover" frame="overflow-hidden rounded-lg border border-line-subtle bg-stage" />
+<State component="stage-bar" state="disabled" label="button · disabled" frame="overflow-hidden rounded-lg border border-line-subtle bg-stage" />
+<State component="stage-bar" state="selected" label="tool · selected" frame="overflow-hidden rounded-lg border border-line-subtle bg-stage" />
+</Gallery>
+
+<Rules component="stage-bar">
+
+<ul class="ds-rules">
+<Rule component="stage-bar" id="frame">外框是玻璃（同 stage-button 的 glass）：`h-8 rounded-md px-1`，條內項目 `gap-1`；需要放滑桿等較高內容時可用 `h-9`。</Rule>
+<Rule component="stage-bar" id="button">條內按鈕沒有自己的底與框：`size-7 rounded`、icon 15、`text-on-stage`，hover `bg-stage-control-hover`；只有文字的按鈕（如 `1:1`）`px-2`、同高。停用同 stage-button 的 disabled。</Rule>
+<Rule component="stage-bar" id="selected">切換型按鈕（工具）選中時 `bg-on-stage/20`，不另加框。</Rule>
+<Rule component="stage-bar" id="separator">分組之間用 `mx-1 h-[18px] w-px bg-stage-ring` 的直線。</Rule>
+<Rule component="stage-bar" id="tooltip">Hover 提示的規則同 L0 Icon button。</Rule>
 </ul>
 
 </Rules>
