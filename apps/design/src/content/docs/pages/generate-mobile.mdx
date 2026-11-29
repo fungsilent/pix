@@ -93,7 +93,7 @@ Task 頁內的 Prompt 區：Positive 與 Negative 上下排，editor 照內容�
 
 <ul class="ds-rules">
 <Rule component="generate-mobile-bar" id="layout">一顆浮動膠囊：寬度依內容、水平置中，離視窗底部 12px（再加裝置的安全區），不佔版面，內容從它後面捲過。不透明 `bg-elevated`、`border-line` 細框、popover 陰影，內距 4px。按鈕高 32px、全圓角、13px 字、16px icon，整顆高 42px。Tasks 與 Generate 之間是 20px 高的分隔線，兩側各留 8px。</Rule>
-<Rule component="generate-mobile-bar" id="clearance">膠囊下方的內容要捲得出來，留白 72px（膠囊 42px＋底距 12px＋18px 間隙）：Task 頁的內容卡把留白放在卡片外面（margin），捲到底時卡片底緣停在離視窗底部 72px 處，下方是 shell；Task 清單與 Browser 的卡片照樣填滿到視窗底部，留白放在捲動內容的底部（padding），最後一列停在膠囊上方。捲動途中內容照樣從膠囊後面經過。</Rule>
+<Rule component="generate-mobile-bar" id="clearance">膠囊下方的內容要捲得出來，留白 72px（膠囊 42px＋底距 12px＋18px 間隙）：Task 頁的內容卡把留白放在卡片外面（margin），捲到底時卡片底緣停在離視窗底部 72px 處，下方是 shell；Task 清單與 Browser 的卡片照樣填滿到視窗底部，留白放在捲動內容的底部（padding），最後一列停在膠囊上方。捲動途中內容照樣從膠囊後面經過。留白只在膠囊顯示時存在：畫面沒有膠囊時，內容卡照樣捲到底，底緣停在離視窗底部 4px（同其他卡片的邊距），捲動內容的底部也不加這 72px。</Rule>
 <Rule component="generate-mobile-bar" id="default">左側 Tasks（ghost，寬度依文字）開關 Task 清單：開著時用 selected 樣式，再按一次滑回、露出原本的 Task 頁。右側 Generate（accent solid，左右內距 20px），Task 頁與 Task 清單都按得到；送出中改「Creating...」並停用，停用與 Issue 的規則同桌面版 prompt-panel。</Rule>
 <Rule component="generate-mobile-bar" id="selection">Browser 有勾選時整列換成批次操作：左側「✕ N selected」（按下清空勾選、回到原本的列），分隔線後依序 Pin、Discard（ghost，44px 寬）、刪除（danger soft）。膠囊形狀與位置不變，只換內容。各動作與確認 dialog 同桌面版 Task browser 的批次操作。勾選數只顯示在這裡，手機版工具列不放 selected chip。</Rule>
 </ul>

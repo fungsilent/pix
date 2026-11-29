@@ -1,0 +1,107 @@
+---
+title: Image Metadata · Mobile
+description: 窄視窗（手機）的 Image Metadata：預覽圖卡黏在 Header 下方，檔案資訊與讀取結果在下方內容卡整頁捲動；開檔與 Copy to Generate 在底部膠囊。
+sidebar:
+    order: 6
+---
+
+import State from '@silent-pix/blueprint/components/State.astro'
+import Gallery from '@silent-pix/blueprint/components/Gallery.astro'
+import Rule from '@silent-pix/blueprint/components/Rule.astro'
+import Rules from '@silent-pix/blueprint/components/Rules.astro'
+import Screen from '@silent-pix/blueprint/components/Screen.astro'
+import Fixed from '@silent-pix/blueprint/components/Fixed.astro'
+import Switch from '@silent-pix/blueprint/components/Switch.astro'
+import Case from '@silent-pix/blueprint/components/Case.astro'
+
+## Metadata 頁
+
+與 Generate · Mobile 的 Task 頁同一套捲動：預覽圖卡固定在 Header 下方，內容卡往上捲時蓋過圖片，停在露出 56px 的位置。
+
+<Gallery min="480px">
+<State component="metadata-mobile-page" state="top" label="top · Generation" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="metadata-mobile-page" state="docked" label="scrolled · docked" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="metadata-mobile-page" state="raw" label="top · Raw" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="metadata-mobile-page" state="empty" label="no file" frame="flex h-[560px] w-[382px] bg-shell" />
+<State component="metadata-mobile-page" state="error" label="read error" frame="flex h-[560px] w-[382px] bg-shell" />
+</Gallery>
+
+<Rules component="metadata-mobile-page">
+
+<ul class="ds-rules">
+<Rule component="metadata-mobile-page" id="order">開檔後由上而下是預覽圖卡、內容卡。內容卡依序是 File（同桌面 file-details）、分頁列、目前分頁的內容（Generation／Raw，同桌面）。沒有桌面左側面板的 Bar：開檔與清除移到膠囊。</Rule>
+<Rule component="metadata-mobile-page" id="scroll">卡片、蓋過與停靠同 Generate · Mobile 的 sheet 與 peek；預覽圖的高度與隨捲動放大同 generate-mobile-stage 的 height、fit、motion（只有一張，沒有縮圖列）。點預覽圖開 Image viewer（同桌面 metadata-file-panel 的 preview）；停靠時點露出條捲回頂端。預覽無法顯示時圖片卡 240px，置中 muted「Preview unavailable」。</Rule>
+<Rule component="metadata-mobile-page" id="code">Generation 的 JSON code 框維持不換行，在框內橫向捲動；Raw 的原文同桌面 raw-tab 自動換行。整頁不橫向捲動。</Rule>
+<Rule component="metadata-mobile-page" id="empty">沒開檔與讀取失敗時整頁只有一張卡，放與桌面相同的開啟畫面（Choose image 與讀取失敗的 Callout），不顯示膠囊；說明文字照桌面不變。</Rule>
+<Rule component="metadata-mobile-page" id="drop">窄視窗（例如縮窄的桌面瀏覽器）仍可把檔案拖進視窗：開啟畫面與開檔後都照桌面 metadata-screen 的 open-file 顯示接收框，放開後開檔。</Rule>
+<Rule component="metadata-mobile-page" id="loading">讀取中：預覽圖卡 240px 顯示 L0 Skeleton，內容卡同桌面的 loading。</Rule>
+</ul>
+
+</Rules>
+
+## 分頁列
+
+內容卡的分頁列：Copy to Generate 移到膠囊，勾選框留在這裡。
+
+<Gallery min="480px">
+<State component="metadata-mobile-tabs" state="generation" label="Generation" frame="w-[358px] overflow-hidden bg-surface" />
+<State component="metadata-mobile-tabs" state="raw" label="Raw" frame="w-[358px] overflow-hidden bg-surface" />
+<State component="metadata-mobile-tabs" state="reference" label="Use image as reference · checked" frame="w-[358px] overflow-hidden bg-surface" />
+</Gallery>
+
+<Rules component="metadata-mobile-tabs">
+
+<ul class="ds-rules">
+<Rule component="metadata-mobile-tabs" id="row">同桌面 result-bar：48px、`border-b`，左側 Generation／Raw，右側「Use image as reference」勾選框；停用、說明與沒有 Server 時不顯示的規則同桌面 copy-to。</Rule>
+</ul>
+
+</Rules>
+
+## 底部膠囊
+
+<Gallery min="480px">
+<State component="metadata-mobile-bar" state="default" label="default" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+<State component="metadata-mobile-bar" state="copy-disabled" label="Copy disabled · no API graph" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+<State component="metadata-mobile-bar" state="no-server" label="no Server" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+</Gallery>
+
+<Rules component="metadata-mobile-bar">
+
+<ul class="ds-rules">
+<Rule component="metadata-mobile-bar" id="layout">膠囊外觀、位置與內容留白同 generate-mobile-bar 的 layout 與 clearance。左側依序是 ghost icon 清除鈕（X，同桌面 bar 的清除，回到開啟畫面）與 ghost「Open」（FolderOpen icon＋文字，開另一張圖取代目前的）；分隔線後是 accent solid「Copy to Generate」，行為同桌面 copy-generate，停用與 hover 說明同桌面 copy-to。沒有 Server 時只有清除與 Open。只在開檔後出現。</Rule>
+</ul>
+
+</Rules>
+
+## Screen
+
+<Screen frame="relative flex h-[844px] w-[390px] flex-col overflow-hidden rounded-xl border border-line bg-canvas text-fg">
+    <Fixed component="app-header" state="web-metadata" />
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-shell px-1 pb-1">
+        <Switch name="view">
+            <Case state="top" label="file · Generation">
+                <Fixed component="metadata-mobile-page" state="top" />
+                <div class="absolute inset-x-3 bottom-3 z-30"><Fixed component="metadata-mobile-bar" state="default" /></div>
+            </Case>
+            <Case state="docked" label="file · scrolled">
+                <Fixed component="metadata-mobile-page" state="docked" />
+                <div class="absolute inset-x-3 bottom-3 z-30"><Fixed component="metadata-mobile-bar" state="default" /></div>
+            </Case>
+            <Case state="raw" label="file · Raw">
+                <Fixed component="metadata-mobile-page" state="raw" />
+                <div class="absolute inset-x-3 bottom-3 z-30"><Fixed component="metadata-mobile-bar" state="default" /></div>
+            </Case>
+            <Case state="empty" label="no file"><Fixed component="metadata-mobile-page" state="empty" /></Case>
+            <Case state="error" label="read error"><Fixed component="metadata-mobile-page" state="error" /></Case>
+        </Switch>
+    </div>
+</Screen>
+
+<Rules component="metadata-mobile-screen">
+
+<ul class="ds-rules">
+<Rule component="metadata-mobile-screen" id="breakpoint">視窗寬度 &lt; 640px 時 Image Metadata 改用這個版面（見 App model 的手機例外）；640px 以上用桌面版。流程規則（keep-open、copy-generate 等）同桌面 metadata-screen。</Rule>
+<Rule component="metadata-mobile-screen" id="overlays">Image viewer 是模態任務，照 App model 的 mobile-surfaces。</Rule>
+</ul>
+
+</Rules>

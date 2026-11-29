@@ -47,7 +47,7 @@ import Fixed from '@silent-pix/blueprint/components/Fixed.astro'
 
 <ul class="ds-rules">
 <Rule component="metadata-file-panel" id="panel-bar">左側面板的 Bar 標題是頁面名稱「Image Metadata」，右側是開檔（FolderOpen，hover 提示「Open image」）與清除（X）兩顆 L0 Icon button。</Rule>
-<Rule component="metadata-file-panel" id="preview">預覽框 `h-56 rounded-md bg-stage`，圖片 `object-contain` 不裁切。預覽無法顯示時框內改成 muted「Preview unavailable」、Dimensions 顯示「—」，結果照常顯示。</Rule>
+<Rule component="metadata-file-panel" id="preview">預覽框 `h-56 rounded-md bg-stage`，圖片 `object-contain` 不裁切；點圖片開 L0 Image viewer 看完整原圖（只有一張、不帶操作），游標為 `zoom-in`。預覽無法顯示時框內改成 muted「Preview unavailable」、Dimensions 顯示「—」，結果照常顯示。</Rule>
 <Rule component="metadata-file-panel" id="file-details">File 區用 L0 Detail row：Name（單行截斷，hover 提示完整檔名）、Format、Dimensions、Size；數字用 tabular-nums。</Rule>
 </ul>
 
@@ -144,6 +144,7 @@ import Fixed from '@silent-pix/blueprint/components/Fixed.astro'
 <Rule component="metadata-screen" id="entry">從 Header 選單進入，Header 不標示任何分頁。</Rule>
 <Rule component="metadata-screen" id="open-file">開檔方式有三種：面板的開檔鈕、開啟畫面的 Choose image、把檔案拖進視窗任何位置；已開檔時拖入新檔直接取代。一次只讀一個檔案：已開檔時一次拖入多個檔案，保留目前結果，Header 的 Issue chip 加一則 warning；在開啟畫面則照讀取失敗顯示。</Rule>
 <Rule component="metadata-screen" id="keep-open">離開 Metadata（包括按 Copy to Generate）再回來時，畫面保持離開前的樣子：檔案、預覽、讀取結果、目前分頁與 Use image as reference 勾選都不變；讀取中離開，回來時直接顯示讀完的結果。關閉或重新整理 App 後回到開啟畫面，勾選回到不勾。</Rule>
+<Rule component="metadata-screen" id="overlays">預覽開的 Image viewer 蓋住疊加層區域（Desktop 標題列以下，見 App），關閉後回到原本狀態。</Rule>
 <Rule component="metadata-screen" id="loading">讀取中：左側預覽與欄位值用 L0 Skeleton，結果區用幾塊卡片 skeleton。</Rule>
 </ul>
 
