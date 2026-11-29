@@ -7,7 +7,10 @@ import { theme } from '#/lib/theme'
 import { WorkflowDetail } from '#/pages/workflow/components/config/WorkflowDetail'
 import { GraphPanel } from '#/pages/workflow/components/graph/GraphPanel'
 import { WorkflowList } from '#/pages/workflow/components/list/WorkflowList'
+import { WorkflowMobileLayout } from '#/pages/workflow/components/mobile/WorkflowMobileLayout'
+import { createWorkflowSave } from '#/pages/workflow/hooks/createWorkflowSave'
 import { useWorkflowStore, WorkflowStoreProvider } from '#/pages/workflow/state/store'
+import { appStore } from '#/store/app'
 import { mergeClasses } from '#/utils/style'
 
 export function WorkflowPage() {
@@ -20,19 +23,25 @@ export function WorkflowPage() {
 
 function WorkflowWorkspace() {
     const page = useWorkflowStore()
+    const save = createWorkflowSave()
 
     return (
         <Show
             when={!page.showOpening()}
             fallback={<OpeningScreen />}
         >
-            <div class='flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden'>
-                <div class='flex min-w-[1060px] flex-1 gap-1'>
-                    <WorkflowList />
-                    <GraphPanel />
-                    <WorkflowDetail />
+            <Show
+                when={!appStore.state.mobile}
+                fallback={<WorkflowMobileLayout save={save} />}
+            >
+                <div class='flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden'>
+                    <div class='flex min-w-[1060px] flex-1 gap-1'>
+                        <WorkflowList />
+                        <GraphPanel />
+                        <WorkflowDetail save={save} />
+                    </div>
                 </div>
-            </div>
+            </Show>
         </Show>
     )
 }

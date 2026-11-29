@@ -15,14 +15,18 @@ import type { Accessor } from 'solid-js'
 
 const unboundValue = ''
 
-export function WorkflowMapping() {
+type WorkflowMappingProps = {
+    stacked?: boolean | undefined
+}
+
+export function WorkflowMapping(props: WorkflowMappingProps) {
     const page = useWorkflowStore()
     const configSchema = page.form.useSelector(state => state.values.configSchema)
     const isLoading = page.isDetailLoading
 
     return (
         <div
-            class='grid grid-cols-[max-content_minmax(0,1fr)_136px] items-start gap-x-2 gap-y-3'
+            class={props.stacked ? 'flex flex-col gap-3' : 'grid grid-cols-[max-content_minmax(0,1fr)_136px] items-start gap-x-2 gap-y-3'}
             inert={isLoading()}
         >
             <For each={fieldGroups}>
@@ -36,7 +40,7 @@ export function WorkflowMapping() {
                         <div class='col-span-3 py-1'>
                             <DetailTitle>{group.label()}</DetailTitle>
                         </div>
-                        <Show when={index() === 0}>
+                        <Show when={index() === 0 && !props.stacked}>
                             <DetailLabel>{t('workflow.mapping.field')}</DetailLabel>
                             <DetailLabel>{t('workflow.mapping.node')}</DetailLabel>
                             <DetailLabel>{t('workflow.mapping.input')}</DetailLabel>
@@ -49,6 +53,7 @@ export function WorkflowMapping() {
                                     loading={isLoading}
                                     nodeOptions={page.graphState().nodeOptions}
                                     readOnly={page.isReadOnly()}
+                                    stacked={props.stacked}
                                     onChange={(target, value) => page.setMapping(target, value)}
                                 />
                             )}
@@ -66,6 +71,7 @@ type MappingRowProps = {
     loading: Accessor<boolean>
     nodeOptions: WorkflowNodeOption[]
     readOnly: boolean
+    stacked: boolean | undefined
     onChange: (field: GeneratorField, value: Mapping | undefined) => void
 }
 
@@ -73,10 +79,6 @@ function MappingRow(props: MappingRowProps) {
     const fieldLabel = () => generatorFieldLabel(props.field)
     const selectedNode = () => props.nodeOptions.find(option => option.nodeId === props.binding?.nodeId)
 
-    /*
-     * 綁到一個已經不在 graph 裡的節點時，下拉仍要顯示那個 id —— 使用者得看得到
-     * 自己綁的是什麼，才知道要改成什麼。所以缺的節點補成一個一次性的選項。
-     */
     const nodeItems = (): SelectOption[] => {
         const options: SelectOption[] = props.nodeOptions.map(option => ({
             label: `${option.nodeId} · ${option.label}`,
@@ -116,11 +118,10 @@ function MappingRow(props: MappingRowProps) {
     }
 
     return (
-        <>
-            <span class='flex h-7 min-w-0 items-center'>
+        <div class={props.stacked ? 'flex flex-col gap-1.5' : 'contents'}>
+            <span class={props.stacked ? 'flex min-w-0 items-center' : 'flex h-7 min-w-0 items-center'}>
                 <DetailLabel>{fieldLabel()}</DetailLabel>
             </span>
-
 
             <Loading.Mask loading={props.loading}>
                 <Select
@@ -152,6 +153,6 @@ function MappingRow(props: MappingRowProps) {
                     )}
                 </Show>
             </Loading.Mask>
-        </>
+        </div>
     )
 }

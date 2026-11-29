@@ -16,6 +16,7 @@ import { createWorkflowEditorTheme } from '#/pages/workflow/components/graph/gra
 import { workflowTokens } from '#/pages/workflow/components/graph/graph.token'
 import { parseGraphText } from '#/pages/workflow/graph'
 import { themeStore } from '#/store/theme'
+import { mergeClasses } from '#/utils/style'
 
 import type { LineMark } from '#/pages/workflow/components/graph/graph.document'
 
@@ -31,6 +32,7 @@ type GraphEditorProps = {
     loading: boolean
     marks: Map<number, LineMark>
     readOnly: boolean
+    class?: string | undefined
     onChange: (value: string) => void
 }
 
@@ -156,7 +158,7 @@ export function GraphEditor(props: GraphEditorProps) {
     })
 
     return (
-        <div class='relative min-h-0 flex-1 overflow-hidden rounded-md border border-transparent bg-elevated'>
+        <div class={mergeClasses('relative min-h-0 flex-1 overflow-hidden rounded-md border border-transparent bg-elevated', props.class)}>
             <div
                 ref={element => { host = element }}
                 class='size-full'

@@ -14,7 +14,12 @@ import { mergeClasses } from '#/utils/style'
 
 const listSkeletonRows = [0, 1, 2, 3, 4, 5, 6, 7]
 
-export function WorkflowList() {
+type WorkflowListProps = {
+    fill?: boolean
+    onOpen?: () => void
+}
+
+export function WorkflowList(props: WorkflowListProps) {
     const page = useWorkflowStore()
     const listQuery = page.listQuery
     const active = () => page.summaries().filter(item => item.archivedAt === null)
@@ -23,7 +28,7 @@ export function WorkflowList() {
     const draftName = page.form.useSelector(state => state.values.name)
 
     return (
-        <aside class={mergeClasses(theme.card, 'flex w-[200px] flex-none flex-col bg-surface')}>
+        <aside class={mergeClasses(theme.card, 'flex flex-col bg-surface', props.fill ? 'min-w-0 flex-1' : 'w-[200px] flex-none')}>
             <Bar.Root classes={{ root: 'pl-3 pr-2' }}>
                 <Bar.Group>
                     <Bar.Title>{t('workflow.title')}</Bar.Title>
@@ -33,7 +38,10 @@ export function WorkflowList() {
                         size='bar'
                         variant='ghost'
                         classes={{ root: 'size-7 shrink-0 p-0' }}
-                        onClick={() => page.startCreate()}
+                        onClick={() => {
+                            page.startCreate()
+                            props.onOpen?.()
+                        }}
                     >
                         <Plus
                             size={15}
@@ -43,7 +51,7 @@ export function WorkflowList() {
                 </Bar.Actions>
             </Bar.Root>
 
-            <div class='scrollbar-thin flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3'>
+            <div class={mergeClasses('scrollbar-thin flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2', props.fill ? 'pb-[72px]' : 'pb-3')}>
                 <Loading.Swap
                     loading={() => listQuery.isLoading}
                     fallback={(
@@ -58,6 +66,7 @@ export function WorkflowList() {
                                 id={value()}
                                 name={draftName() || t('common.untitled')}
                                 archived={false}
+                                onOpen={props.onOpen}
                             />
                         )}
                     </Show>
@@ -68,6 +77,7 @@ export function WorkflowList() {
                                 id={item.id}
                                 name={item.name}
                                 archived={false}
+                                onOpen={props.onOpen}
                             />
                         )}
                     </For>
@@ -83,6 +93,7 @@ export function WorkflowList() {
                                     id={item.id}
                                     name={item.name}
                                     archived
+                                    onOpen={props.onOpen}
                                 />
                             )}
                         </For>
@@ -97,6 +108,7 @@ type RowProps = {
     id: string
     name: string
     archived: boolean
+    onOpen: (() => void) | undefined
 }
 
 function Row(props: RowProps) {
@@ -106,11 +118,8 @@ function Row(props: RowProps) {
         ? page.draftLabel()
         : null
     const select = () => {
-        if (page.state.createDraftId === props.id) {
-            return
-        }
-
-        page.selectWorkflow(props.id)
+        if (page.state.createDraftId !== props.id) page.selectWorkflow(props.id)
+        props.onOpen?.()
     }
 
     return (

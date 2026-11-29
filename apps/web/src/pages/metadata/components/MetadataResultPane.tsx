@@ -58,7 +58,7 @@ export function MetadataResultPane(props: ResultPaneProps) {
 
     return (
         <section class={props.bare ? 'flex flex-col' : mergeClasses(theme.card, 'flex min-w-0 flex-1 flex-col bg-surface')}>
-            <Bar.Root classes={{ root: 'border-b border-line-subtle' }}>
+            <Bar.Root classes={{ root: mergeClasses('border-b border-line-subtle', props.bare && 'sticky top-[calc(var(--mobile-header)+var(--mobile-peek))] z-10') }}>
                 <SegmentGroup
                     value={props.tab}
                     options={tabOptions}

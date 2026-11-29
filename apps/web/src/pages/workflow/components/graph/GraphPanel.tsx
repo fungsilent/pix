@@ -8,10 +8,6 @@ import { useWorkflowStore } from '#/pages/workflow/state/store'
 import { mergeClasses } from '#/utils/style'
 
 export function GraphPanel() {
-    const page = useWorkflowStore()
-    const form = page.form
-    const graphText = form.useSelector(state => state.values.graphText)
-
     return (
         <section class={mergeClasses(theme.card, 'flex min-w-0 flex-1 flex-col bg-surface')}>
             <Bar.Root>
@@ -21,20 +17,35 @@ export function GraphPanel() {
             </Bar.Root>
 
             <div class='flex min-h-0 flex-1 flex-col px-4 pb-3'>
-                <Show when={page.hasSelection() || page.isDetailLoading()}>
-                    <form.Field name='graphText'>
-                        {field => (
-                            <GraphEditor
-                                value={graphText()}
-                                loading={page.isDetailLoading()}
-                                marks={page.graphState().lineMarks}
-                                readOnly={page.isReadOnly()}
-                                onChange={field().handleChange}
-                            />
-                        )}
-                    </form.Field>
-                </Show>
+                <GraphField />
             </div>
         </section>
+    )
+}
+
+type GraphFieldProps = {
+    editorClass?: string
+}
+
+export function GraphField(props: GraphFieldProps) {
+    const page = useWorkflowStore()
+    const form = page.form
+    const graphText = form.useSelector(state => state.values.graphText)
+
+    return (
+        <Show when={page.hasSelection() || page.isDetailLoading()}>
+            <form.Field name='graphText'>
+                {field => (
+                    <GraphEditor
+                        value={graphText()}
+                        loading={page.isDetailLoading()}
+                        marks={page.graphState().lineMarks}
+                        readOnly={page.isReadOnly()}
+                        class={props.editorClass}
+                        onChange={field().handleChange}
+                    />
+                )}
+            </form.Field>
+        </Show>
     )
 }
