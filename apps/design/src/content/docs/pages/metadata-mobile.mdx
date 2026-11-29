@@ -20,7 +20,7 @@ import Case from '@silent-pix/blueprint/components/Case.astro'
 
 <Gallery min="480px">
 <State component="metadata-mobile-page" state="top" label="top · Generation" frame="flex h-[720px] w-[382px] bg-shell" />
-<State component="metadata-mobile-page" state="docked" label="scrolled · docked" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="metadata-mobile-page" state="docked" label="scrolled · docked · tabs stuck" frame="flex h-[720px] w-[382px] bg-shell" />
 <State component="metadata-mobile-page" state="raw" label="top · Raw" frame="flex h-[720px] w-[382px] bg-shell" />
 <State component="metadata-mobile-page" state="empty" label="no file" frame="flex h-[560px] w-[382px] bg-shell" />
 <State component="metadata-mobile-page" state="error" label="read error" frame="flex h-[560px] w-[382px] bg-shell" />
@@ -53,6 +53,7 @@ import Case from '@silent-pix/blueprint/components/Case.astro'
 
 <ul class="ds-rules">
 <Rule component="metadata-mobile-tabs" id="row">同桌面 result-bar：48px、`border-b`，左側 Generation／Raw，右側「Use image as reference」勾選框；停用、說明與沒有 Server 時不顯示的規則同桌面 copy-to。</Rule>
+<Rule component="metadata-mobile-tabs" id="sticky">內容卡停靠後繼續往上捲，分頁列到達露出條下緣時停住，接在停靠的卡片上緣（框線與圓角照停靠規則畫在它上面），下方內容從它下面捲過；往回捲時跟著內容卡一起回到原位。切換分頁時保留整頁捲動位置；目前位置超過新分頁的內容長度時停在底部。</Rule>
 </ul>
 
 </Rules>

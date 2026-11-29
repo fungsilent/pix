@@ -1,0 +1,136 @@
+---
+title: Workflow · Mobile
+description: 窄視窗（手機）的 Workflow：一張卡片以分頁切換 Detail 與 API JSON，Workflow 清單從左側滑出；清單開關與 Save 在底部膠囊。
+sidebar:
+    order: 4
+---
+
+import State from '@silent-pix/blueprint/components/State.astro'
+import Gallery from '@silent-pix/blueprint/components/Gallery.astro'
+import Rule from '@silent-pix/blueprint/components/Rule.astro'
+import Rules from '@silent-pix/blueprint/components/Rules.astro'
+import Screen from '@silent-pix/blueprint/components/Screen.astro'
+import Slot from '@silent-pix/blueprint/components/Slot.astro'
+import Fixed from '@silent-pix/blueprint/components/Fixed.astro'
+import Switch from '@silent-pix/blueprint/components/Switch.astro'
+import Case from '@silent-pix/blueprint/components/Case.astro'
+
+## Workflow 頁
+
+只顯示目前選取的 workflow：一張卡片，頂端分頁列切換桌面的 Detail 欄與 API JSON 欄。
+
+<Gallery min="480px">
+<State component="workflow-mobile-page" state="detail" label="Detail" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="workflow-mobile-page" state="scrolled" label="Detail · scrolled · tabs stuck" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="workflow-mobile-page" state="issues" label="Detail · unsaved · mapping issues" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="workflow-mobile-page" state="json" label="API JSON" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="workflow-mobile-page" state="load-error" label="detail load error" frame="flex h-[560px] w-[382px] bg-shell" />
+<State component="workflow-mobile-page" state="empty" label="no workflows" frame="flex h-[560px] w-[382px] bg-shell" />
+<State component="workflow-mobile-page" state="error" label="list load error" frame="flex h-[560px] w-[382px] bg-shell" />
+</Gallery>
+
+<Rules component="workflow-mobile-page">
+
+<ul class="ds-rules">
+<Rule component="workflow-mobile-page" id="tabs">卡片頂端是 48px 分頁列（`border-b`，外觀同 Metadata · Mobile 的分頁列），左側 Detail／API JSON，右側不放東西。往下捲時分頁列停在 Header 正下方，連同卡片的上框與 8px 圓角一起停住（圓角外露出 shell），內容從它下面捲過。分頁名稱同桌面兩欄的 Bar 標題；兩欄的 Bar 不再出現，Save 移到膠囊。切換分頁不重建內容，未儲存的修改與各分頁的捲動位置都保留。</Rule>
+<Rule component="workflow-mobile-page" id="detail">Detail 內容同桌面 workflow-detail（`px-4 pb-5 gap-3`，workflow-info、分隔線、workflow-mapping），Mapping 改用下方的上下排。整張卡隨整頁捲動，卡片外觀與底部留白同 generate-mobile-task 的 sheet 與 generate-mobile-bar 的 clearance。</Rule>
+<Rule component="workflow-mobile-page" id="json">API JSON 分頁的卡片固定填滿 Header 下方到膠囊留白之間，整頁不捲動；編輯器直接接在分頁列下方、貼齊卡片左右，在框內上下與橫向捲動。行號、field gutter、綁定行、token 色、貼上重排與唯讀規則全部同桌面 graph-editor，仍可編輯。</Rule>
+<Rule component="workflow-mobile-page" id="states">載入中、封存、已刪除與 Server 不可用時，兩個分頁的內容同桌面 workflow-detail 與 graph-editor 的對應狀態；只有 Bar 上的動作改到膠囊（見 workflow-mobile-bar）。</Rule>
+<Rule component="workflow-mobile-page" id="load-error">選取的 workflow 讀取失敗時，不論哪個分頁，分頁列下方都換成同一個置中的 L0 StatusMessage load error「Failed to load workflow.」＋ Retry（同桌面 workflow-detail 的 load-error）；卡片高度同 API JSON 分頁，整頁不捲動。</Rule>
+<Rule component="workflow-mobile-page" id="empty">沒有任何 workflow 或清單讀取失敗時，整頁只有一張卡，放與桌面相同的 workflow-opening-screen，不顯示分頁列與膠囊。</Rule>
+</ul>
+
+</Rules>
+
+## Mapping
+
+Detail 分頁的 Mapping：每個 field 改成上下排，標籤在上、Node 與 Input 兩個 Select 依序撐滿寬度。
+
+<Gallery min="480px">
+<State component="workflow-mapping" state="mobile" label="mobile" frame="w-[326px] bg-surface" />
+<State component="workflow-mapping" state="mobile-issues" label="mobile · missing bindings" frame="w-[326px] bg-surface" />
+</Gallery>
+
+<Rules component="workflow-mapping" part="mobile">
+
+<ul class="ds-rules">
+<Rule component="workflow-mapping" id="mobile-stack">窄卡片放不下三欄表格：每個 field 一組（`gap-1.5`），標籤 `text-xs text-fg-muted` 一行，下面依序是 Node Select、Input Select（各 28px 高、撐滿寬度）；組與組 `gap-3`。沒有 Field／Node／Input 欄名列：Node 選項自帶「nodeId · 標題」，看得出哪個是 Node。</Rule>
+<Rule component="workflow-mapping" id="mobile-same">區段順序、區段標題與分隔、Not bound 時 Input 位置的虛線空框、missing Badge、自動選 input、唯讀與載入中都同桌面；Select 撐滿寬度後名稱較少截斷。</Rule>
+</ul>
+
+</Rules>
+
+## Workflow 清單
+
+膠囊的 Workflows 開啟時從左側滑出、蓋住 Workflow 頁的清單：與桌面版相同，只是撐滿寬度。
+
+<Gallery min="480px">
+<State component="workflow-list" state="mobile" label="mobile · full width" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-surface" />
+</Gallery>
+
+<Rules component="workflow-list" part="mobile">
+
+<ul class="ds-rules">
+<Rule component="workflow-list" id="mobile-width">Bar（標題「Workflows」與加號）、列、排序與封存區同桌面，清單撐滿寬度；最後一列的底部留白同 generate-mobile-bar 的 clearance（捲動內容加 padding）。</Rule>
+<Rule component="workflow-list" id="mobile-select">點列切換 workflow 後清單滑回、Workflow 頁從頂端顯示它，分頁維持原本那一頁；加號建立 draft 同樣關閉清單並回到頂端。只按 Workflows 關閉時保留原本的捲動位置。</Rule>
+</ul>
+
+</Rules>
+
+## 底部膠囊
+
+<Gallery min="480px">
+<State component="workflow-mobile-bar" state="default" label="saved · nothing to save" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+<State component="workflow-mobile-bar" state="modified" label="modified · Save enabled" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+<State component="workflow-mobile-bar" state="saving" label="saving" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+<State component="workflow-mobile-bar" state="list" label="list open" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+<State component="workflow-mobile-bar" state="archived" label="archived · read-only" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+<State component="workflow-mobile-bar" state="load-error" label="detail load error" frame="w-[390px] bg-surface px-3 pt-6 pb-3" />
+</Gallery>
+
+<Rules component="workflow-mobile-bar">
+
+<ul class="ds-rules">
+<Rule component="workflow-mobile-bar" id="layout">膠囊外觀、位置與內容留白同 generate-mobile-bar 的 layout 與 clearance。左側 ghost「Workflows」（三橫線 icon＋文字）開關清單，清單開著時是 `bg-selected`（同 generate-mobile-bar 的 Tasks）；分隔線後是 accent solid「Save」（Save icon＋文字）。</Rule>
+<Rule component="workflow-mobile-bar" id="save">Save 停用條件、停用外觀（`opacity-60`）與儲存中文案「Saving」同桌面 workflow-detail 的 bar-actions；Server 不可用時照樣顯示但停用。</Rule>
+<Rule component="workflow-mobile-bar" id="read-only">封存或已刪除時 Save 換成 muted 文字「Read-only · archived」／「Read-only · deleted」（同桌面 Bar）。選取的 workflow 讀取失敗時只剩 Workflows。沒有任何 workflow 或清單讀取失敗時不顯示膠囊。</Rule>
+</ul>
+
+</Rules>
+
+## Screen
+
+<Screen frame="relative flex h-[844px] w-[390px] flex-col overflow-hidden rounded-xl border border-line bg-canvas text-fg">
+    <Fixed component="app-header" state="web-workflow" />
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-shell px-1 pb-1">
+        <Switch name="view">
+            <Case state="detail" label="Detail">
+                <Fixed component="workflow-mobile-page" state="detail" />
+                <div class="absolute inset-x-3 bottom-3 z-30"><Slot name="bar" component="workflow-mobile-bar" states="default,modified,saving,archived" /></div>
+            </Case>
+            <Case state="json" label="API JSON">
+                <Fixed component="workflow-mobile-page" state="json" />
+                <div class="absolute inset-x-3 bottom-3 z-30"><Fixed component="workflow-mobile-bar" state="modified" /></div>
+            </Case>
+            <Case state="list" label="workflow list">
+                <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+                    <Fixed component="workflow-mobile-page" state="detail" />
+                    <div class="absolute inset-0 flex overflow-hidden rounded-lg border border-line-subtle"><Fixed component="workflow-list" state="mobile" /></div>
+                </div>
+                <div class="absolute inset-x-3 bottom-3 z-30"><Fixed component="workflow-mobile-bar" state="list" /></div>
+            </Case>
+            <Case state="empty" label="no workflows"><Fixed component="workflow-mobile-page" state="empty" /></Case>
+            <Case state="error" label="list load error"><Fixed component="workflow-mobile-page" state="error" /></Case>
+        </Switch>
+    </div>
+</Screen>
+
+<Rules component="workflow-mobile-screen">
+
+<ul class="ds-rules">
+<Rule component="workflow-mobile-screen" id="breakpoint">視窗寬度 &lt; 640px 時 Workflow 改用這個版面（見 App model 的手機例外），不再要求 1060px 最小寬度；640px 以上用桌面版三欄。流程規則（selection-sync、草稿與衝突等）同桌面 workflow-screen。</Rule>
+<Rule component="workflow-mobile-screen" id="views">Workflow 頁是底層、一直在；清單是蓋在它上面的一張卡片，開關、滑動、底部膠囊不動與整頁鎖捲同 generate-mobile-screen 的 views 與 slide。</Rule>
+<Rule component="workflow-mobile-screen" id="dialogs">封存與刪除確認 dialog 照 Dialog 的 mobile-confirm 維持置中。Node／Input 下拉照 Select 原本的浮層。</Rule>
+</ul>
+
+</Rules>
