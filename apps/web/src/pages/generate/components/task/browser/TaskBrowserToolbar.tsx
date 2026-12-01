@@ -23,6 +23,7 @@ export type SelectedFlag = 'unflag' | TaskApi.TaskFlag | undefined
 
 type TaskBrowserToolbarProps = {
     project: JSX.Element
+    move: JSX.Element
     search: string
     selectedCount: number
     selectedFlag: SelectedFlag
@@ -99,6 +100,8 @@ export function TaskBrowserToolbar(props: TaskBrowserToolbarProps) {
                             </Show>
                         )}
                     >
+                        {props.move}
+                        <span class='mx-1 h-5 w-px bg-line-subtle' />
                         <div class='flex h-7 items-center gap-0.5 rounded-md border border-line-subtle bg-elevated p-px'>
                             <Button
                                 variant='ghost'

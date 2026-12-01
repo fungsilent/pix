@@ -61,6 +61,7 @@ function taskFeedRequest(filter: TaskFeedFilter): Omit<TaskApi.GetTasksQuery, 'c
 
 export function useTaskFeedQuery(filter: Accessor<TaskFeedFilter>) {
     const membership = useProjectMembershipQuery()
+    const queryClient = useQueryClient()
 
     const query = useInfiniteQuery(() => {
         const request = taskFeedRequest(filter())
@@ -77,15 +78,24 @@ export function useTaskFeedQuery(filter: Accessor<TaskFeedFilter>) {
     })
 
     const waiting = () => filter().project !== 'all' && !membership.data
+    // membership 失敗時走清單原本的錯誤與重試
+    const membershipFailed = () => waiting() && membership.isError
     return mergeProps(query, {
         get data() {
             return waiting() ? undefined : query.data && scopeFeed(query.data, membership.data, filter().project)
         },
         get isLoading() {
-            return query.isLoading || waiting()
+            return query.isLoading || (waiting() && !membership.isError)
         },
         get isSuccess() {
             return query.isSuccess && !waiting()
+        },
+        get isError() {
+            return query.isError || membershipFailed()
+        },
+        refetch: () => {
+            if (membershipFailed()) void queryClient.invalidateQueries({ queryKey: projectKeys.all })
+            return query.refetch()
         },
     })
 }

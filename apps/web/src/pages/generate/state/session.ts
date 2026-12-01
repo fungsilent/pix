@@ -5,7 +5,7 @@ import { reconcile } from 'solid-js/store'
 import { v4 as uuidv4 } from 'uuid'
 import { z } from 'zod'
 
-import { useProjectListQuery } from '#/data/project/project.query'
+import { useMoveTasksMutation, useProjectListQuery } from '#/data/project/project.query'
 import { subscribeTasksRemoved } from '#/data/task/task.event'
 import { useCreateTaskMutation } from '#/data/task/task.query'
 import { useRefreshWorkflowList } from '#/data/workflow/workflow.query'
@@ -149,6 +149,7 @@ function createGenerateSession() {
 
     // MARK: Form and submit
     const createTaskMutation = useCreateTaskMutation()
+    const moveTasksMutation = useMoveTasksMutation()
     const refreshWorkflowList = useRefreshWorkflowList()
     const form = createGenerateForm(draftGenerateValues, {
         onInvalid: issues => uiStore.reportSubmitIssues(toValidationIssues(issues)),
@@ -156,9 +157,10 @@ function createGenerateSession() {
             if (!isSelectionLoaded()) return
 
             const selectedTaskId = uiStore.state.selectedTaskId
-            /* TanStack Form 每次改值都會換掉 values，舊回應只處理原來的表單版本。 */
             const submittedValues = form.state.values
+            const project = uiStore.state.feedProject
             const response = await createTaskMutation.mutateAsync(toCreateTaskRequest(values))
+            if (project !== 'all' && project !== 'unsorted') moveTasksMutation.mutate({ taskIds: [response.id], projectId: project })
 
             if (uiStore.state.selectedTaskId !== selectedTaskId || form.state.values !== submittedValues) return
 

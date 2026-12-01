@@ -3,6 +3,7 @@ import { createMemo, createReaction, createSignal, Show } from 'solid-js'
 import { Portal } from 'solid-js/web'
 
 import { createThumbnailGrid } from '#/components/image/ThumbnailSize'
+import { useMoveTasksMutation, useProjectMembershipQuery } from '#/data/project/project.query'
 import {
     useDeleteDiscardedTasksMutation,
     useDeleteSelectedTasksMutation,
@@ -18,7 +19,7 @@ import { TaskBatchDeleteDialog } from '#/pages/generate/components/task/browser/
 import { TaskBrowserGrid } from '#/pages/generate/components/task/browser/TaskBrowserGrid'
 import { TaskBrowserToolbar } from '#/pages/generate/components/task/browser/TaskBrowserToolbar'
 import { TaskBrowserViewer } from '#/pages/generate/components/task/browser/TaskBrowserViewer'
-import { TaskProjectMobileChip, TaskProjectPicker, TaskProjectSwitcher } from '#/pages/generate/components/task/project/TaskProject'
+import { TaskProjectMobileChip, TaskProjectMove, TaskProjectPicker, TaskProjectSwitcher } from '#/pages/generate/components/task/project/TaskProject'
 import { taskFilterEmptyCopy } from '#/pages/generate/components/task/TaskFilterChips'
 import { TaskRail } from '#/pages/generate/components/task/TaskRail'
 import { createProjectScope } from '#/pages/generate/hooks/createProjectScope'
@@ -45,6 +46,8 @@ export function TaskBrowser(props: TaskBrowserProps) {
     const flagMutation = useTaskFlagMutation()
     const selectedDeleteMutation = useDeleteSelectedTasksMutation()
     const discardedDeleteMutation = useDeleteDiscardedTasksMutation()
+    const moveMutation = useMoveTasksMutation()
+    const membershipQuery = useProjectMembershipQuery()
     const [viewerOpen, setViewerOpen] = createSignal(false)
     const closeViewerOnSelectionChange = createReaction(() => setViewerOpen(false))
     const [batchDeleteOpen, setBatchDeleteOpen] = createSignal(false)
@@ -72,6 +75,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
         }
 
         next.push(...toFailureIssue('task-flag-error', () => t('task.title'), flagMutation.error, () => flagMutation.reset()))
+        next.push(...toFailureIssue('task-move-error', () => t('task.title'), moveMutation.error, () => moveMutation.reset()))
 
         return next
     })
@@ -149,6 +153,28 @@ export function TaskBrowser(props: TaskBrowserProps) {
             .catch(() => undefined)
     }
 
+    const moveCurrent = createMemo<ProjectScope | undefined>(() => {
+        const places = new Set(selectedTaskIds().map(taskId => membershipQuery.data?.[taskId] ?? 'unsorted'))
+        return places.size === 1 ? [...places][0] : undefined
+    })
+
+    const moveSelected = (projectId: string | null) => {
+        const taskIds = selectedTaskIds()
+        if (taskIds.length === 0 || moveMutation.isPending) return
+        void moveMutation.mutateAsync({ taskIds, projectId })
+            .then(selection.clear)
+            .catch(() => undefined)
+    }
+
+    const moveMenu = (mobile?: boolean) => (
+        <TaskProjectMove
+            current={moveCurrent()}
+            pending={moveMutation.isPending}
+            mobile={mobile}
+            onMove={moveSelected}
+        />
+    )
+
     const openBatchDelete = (scope: 'selected' | 'discard') => {
         if (selectedDeleteMutation.isPending || discardedDeleteMutation.isPending) {
             return
@@ -203,6 +229,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
                                 onSelect={changeProject}
                             />
                         )}
+                    move={moveMenu()}
                     search={generateSession.state.feedSearch}
                     selectedCount={selectedTaskIds().length}
                     selectedFlag={selectedFlag()}
@@ -264,6 +291,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
                             >
                                 <MobileSelectionBar
                                     count={selectedTaskIds().length}
+                                    move={moveMenu(true)}
                                     flagPending={flagMutation.isPending}
                                     deletePending={deletePending()}
                                     onClear={selection.clear}

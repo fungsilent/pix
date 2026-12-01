@@ -44,6 +44,12 @@ function seed() {
     return mock.seeding
 }
 
+function findProject(id: string) {
+    const project = mock.projects.find(item => item.id === id)
+    if (!project) throw new ApiError(404, 'PROJECT_NOT_FOUND', 'This project no longer exists.')
+    return project
+}
+
 function nameTaken(name: string, exceptId?: string) {
     const key = name.trim().toLowerCase()
     return mock.projects.some(project => project.id !== exceptId && project.name.toLowerCase() === key)
@@ -70,5 +76,34 @@ export const projectApi = {
         const project = { id: `mock-project-${Date.now()}`, name, lastUsedAt: new Date().toISOString() }
         mock.projects.push(project)
         return { ...project, taskCount: 0 }
+    },
+
+    async rename(request: { id: string, name: string }): Promise<Project> {
+        await delay()
+        const project = findProject(request.id)
+        const name = request.name.trim()
+        if (nameTaken(name, project.id)) throw new ApiError(409, 'PROJECT_NAME_TAKEN', `A project named “${name}” already exists.`)
+        project.name = name
+        const taskCount = Object.values(mock.membership).filter(id => id === project.id).length
+        return { ...project, taskCount }
+    },
+
+    async remove(request: { id: string, tasks: 'keep' | 'delete' }): Promise<void> {
+        await delay()
+        findProject(request.id)
+        mock.projects = mock.projects.filter(project => project.id !== request.id)
+        for (const [taskId, projectId] of Object.entries(mock.membership)) {
+            if (projectId === request.id) delete mock.membership[taskId]
+        }
+    },
+
+    async moveTasks(request: { taskIds: string[], projectId: string | null }): Promise<void> {
+        await seed()
+        await delay()
+        if (request.projectId !== null) findProject(request.projectId).lastUsedAt = new Date().toISOString()
+        for (const taskId of request.taskIds) {
+            if (request.projectId === null) delete mock.membership[taskId]
+            else mock.membership[taskId] = request.projectId
+        }
     },
 }

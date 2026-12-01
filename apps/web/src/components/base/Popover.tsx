@@ -9,7 +9,7 @@ type PopoverProps = {
     trigger: JSX.Element
     children: JSX.Element
     open?: boolean
-    placement?: 'bottom-start' | 'bottom-end'
+    placement?: 'bottom-start' | 'bottom-end' | 'top'
     classes?: {
         trigger?: string
         content?: string

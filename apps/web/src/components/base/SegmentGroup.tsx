@@ -9,6 +9,7 @@ export type SegmentGroupOption<Value extends string> = {
     value: Value
     label: () => string
     icon?: () => JSX.Element
+    disabled?: boolean
 }
 
 type SegmentGroupProps<Value extends string> = {
@@ -37,6 +38,7 @@ export function SegmentGroup<Value extends string>(props: SegmentGroupProps<Valu
                 {option => (
                     <ArkSegmentGroup.Item
                         value={option.value}
+                        disabled={option.disabled}
                         class={mergeClasses(
                             'flex h-6 items-center justify-center rounded border border-transparent px-2.5 font-medium',
                             option.icon ? 'gap-1.5 text-xs' : 'min-w-[50px] text-[11.5px]',

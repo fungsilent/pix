@@ -8,6 +8,8 @@ import { useGenerateDetail } from '#/pages/generate/state/detail'
 import { useGenerateSession } from '#/pages/generate/state/session'
 import { mergeClasses } from '#/utils/style'
 
+import type { JSX } from 'solid-js'
+
 type MobileBarProps = {
     tasksOpen: boolean
     onToggleTasks: () => void
@@ -56,6 +58,7 @@ export function MobileBar(props: MobileBarProps) {
 
 type MobileSelectionBarProps = {
     count: number
+    move: JSX.Element
     flagPending: boolean
     deletePending: boolean
     onClear: () => void
@@ -73,6 +76,7 @@ export function MobileSelectionBar(props: MobileSelectionBarProps) {
                 onClear={props.onClear}
             />
             <span class='mx-1 h-5 w-px shrink-0 bg-line' />
+            {props.move}
             <Button
                 variant='ghost'
                 title={t('task.filter.pin')}

@@ -20,6 +20,7 @@ export function createProjectScope() {
     return {
         scope,
         name,
+        project,
         count: () => project()?.taskCount,
         select: (next: ProjectScope) => generateSession.setFeedProject(next),
     }

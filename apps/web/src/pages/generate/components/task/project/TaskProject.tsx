@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Folder, Inbox, Layers, Pencil, Plus, Search, Trash2 } from 'lucide-solid'
+import { ChevronDown, ChevronUp, Folder, FolderInput, Inbox, Layers, Pencil, Plus, Search, Trash2 } from 'lucide-solid'
 import { createMemo, createSignal, For, onMount, Show } from 'solid-js'
 
 import { Button } from '#/components/base/Button'
@@ -7,16 +7,17 @@ import { Text } from '#/components/field/Text'
 import { useCreateProjectMutation, useProjectListQuery } from '#/data/project/project.query'
 import { t } from '#/lib/i18n'
 import { theme } from '#/lib/theme'
+import { ProjectDialogs, ProjectNameDialog, projectNameMaxLength } from '#/pages/generate/components/task/project/ProjectDialog'
 import { createIssueSource, toFailureIssue } from '#/store/issue'
 import { mergeClasses } from '#/utils/style'
 
 import type { Project } from '#/data/project/project.api'
 import type { ProjectScope } from '#/data/task/task.query'
+import type { ProjectDialogKind } from '#/pages/generate/components/task/project/ProjectDialog'
 import type { ProjectScopeView } from '#/pages/generate/hooks/createProjectScope'
 import type { JSX } from 'solid-js'
 
 const recentLimit = 8
-const nameMaxLength = 80
 
 function ScopeIcon(props: { scope: ProjectScope }) {
     const icon = { size: 14, strokeWidth: 1.7 }
@@ -80,6 +81,7 @@ type TaskProjectSwitcherProps = {
 
 export function TaskProjectSwitcher(props: TaskProjectSwitcherProps) {
     const [open, setOpen] = createSignal(false)
+    const [dialog, setDialog] = createSignal<ProjectDialogKind>()
     const select = (scope: ProjectScope) => {
         setOpen(false)
         if (props.onSelect) props.onSelect(scope)
@@ -87,25 +89,37 @@ export function TaskProjectSwitcher(props: TaskProjectSwitcherProps) {
     }
 
     return (
-        <Popover
-            open={open()}
-            onOpenChange={setOpen}
-            trigger={(
-                <TaskProjectChip
-                    scope={props.scope}
-                    open={open()}
-                />
-            )}
-            classes={{ trigger: 'flex w-full min-w-0 rounded-md', content: 'w-[234px]' }}
-        >
-            <Show when={open()}>
-                <ProjectMenu
-                    current={props.scope.scope()}
-                    autoFocus
-                    onSelect={select}
-                />
-            </Show>
-        </Popover>
+        <>
+            <Popover
+                open={open()}
+                onOpenChange={setOpen}
+                trigger={(
+                    <TaskProjectChip
+                        scope={props.scope}
+                        open={open()}
+                    />
+                )}
+                classes={{ trigger: 'flex w-full min-w-0 rounded-md', content: 'w-[234px]' }}
+            >
+                <Show when={open()}>
+                    <ProjectMenu
+                        current={props.scope.scope()}
+                        autoFocus
+                        onSelect={select}
+                        onAction={kind => {
+                            setOpen(false)
+                            setDialog(kind)
+                        }}
+                    />
+                </Show>
+            </Popover>
+            <ProjectDialogs
+                kind={dialog()}
+                project={props.scope.project()}
+                onClose={() => setDialog()}
+                onSelect={select}
+            />
+        </>
     )
 }
 
@@ -141,17 +155,97 @@ type TaskProjectPickerProps = {
 }
 
 export function TaskProjectPicker(props: TaskProjectPickerProps) {
+    const [dialog, setDialog] = createSignal<ProjectDialogKind>()
+    const select = (scope: ProjectScope) => {
+        if (props.onSelect) props.onSelect(scope)
+        else props.scope.select(scope)
+        props.onClose()
+    }
+
     return (
-        <ProjectMenu
-            current={props.scope.scope()}
-            mobile
-            classes={{ root: props.classes?.root }}
-            onSelect={scope => {
-                if (props.onSelect) props.onSelect(scope)
-                else props.scope.select(scope)
-                props.onClose()
-            }}
-        />
+        <>
+            <ProjectMenu
+                current={props.scope.scope()}
+                mobile
+                classes={{ root: props.classes?.root }}
+                onSelect={select}
+                onAction={setDialog}
+            />
+            <ProjectDialogs
+                kind={dialog()}
+                project={props.scope.project()}
+                onClose={() => setDialog()}
+                onSelect={select}
+            />
+        </>
+    )
+}
+
+/* MARK: Move to */
+
+type TaskProjectMoveProps = {
+    current: ProjectScope | undefined
+    pending: boolean
+    mobile?: boolean | undefined
+    onMove: (projectId: string | null) => void
+}
+
+export function TaskProjectMove(props: TaskProjectMoveProps) {
+    const [open, setOpen] = createSignal(false)
+    const [creating, setCreating] = createSignal(false)
+    const move = (scope: ProjectScope) => {
+        setOpen(false)
+        if (!props.pending) props.onMove(scope === 'unsorted' ? null : scope)
+    }
+
+    return (
+        <>
+            <Popover
+                open={open()}
+                onOpenChange={setOpen}
+                placement={props.mobile ? 'top' : 'bottom-start'}
+                trigger={(
+                    <span
+                        title={props.mobile ? t('task.project.moveTo') : undefined}
+                        class={mergeClasses(
+                            'flex shrink-0 items-center justify-center rounded-md border border-transparent',
+                            props.mobile ? 'h-8 w-11 rounded-full text-fg hover:bg-hover' : 'h-7 gap-1.5 px-2.5 text-xs font-medium',
+                            !props.mobile && (open() ? 'bg-selected text-fg' : 'bg-elevated text-fg-secondary hover:bg-elevated-hover'),
+                            props.mobile && open() && 'bg-selected',
+                        )}
+                    >
+                        <FolderInput
+                            size={props.mobile ? 16 : 13}
+                            strokeWidth={1.8}
+                        />
+                        <Show when={!props.mobile}>{t('task.project.moveTo')}</Show>
+                    </span>
+                )}
+                classes={{ trigger: 'flex shrink-0 rounded-md', content: 'w-[240px]' }}
+            >
+                <Show when={open()}>
+                    <ProjectMenu
+                        mode='move'
+                        current={props.current}
+                        autoFocus={!props.mobile}
+                        onSelect={move}
+                        onAction={() => {
+                            setOpen(false)
+                            setCreating(true)
+                        }}
+                    />
+                </Show>
+            </Popover>
+            <Show when={creating()}>
+                <ProjectNameDialog
+                    onClose={() => setCreating(false)}
+                    onSaved={project => {
+                        setCreating(false)
+                        move(project.id)
+                    }}
+                />
+            </Show>
+        </>
     )
 }
 
@@ -162,11 +256,13 @@ type MenuOption =
     | { kind: 'create', name: string, disabled: boolean }
 
 type ProjectMenuProps = {
-    current: ProjectScope
+    mode?: 'move'
+    current: ProjectScope | undefined
     mobile?: boolean
     autoFocus?: boolean
     classes?: { root?: string | undefined }
     onSelect: (scope: ProjectScope) => void
+    onAction: (kind: ProjectDialogKind) => void
 }
 
 function ProjectMenu(props: ProjectMenuProps) {
@@ -193,20 +289,23 @@ function ProjectMenu(props: ProjectMenuProps) {
     })
 
     const toOption = (project: Project): MenuOption => ({ kind: 'scope', scope: project.id, label: project.name, count: project.taskCount })
+    const moving = () => props.mode === 'move'
     const fixed = (): MenuOption[] => [
-        { kind: 'scope', scope: 'all', label: t('task.project.all') },
-        ...(projects().length > 0 ? [{ kind: 'scope', scope: 'unsorted', label: t('task.project.unsorted') } satisfies MenuOption] : []),
+        ...(moving() ? [] : [{ kind: 'scope', scope: 'all', label: t('task.project.all') } satisfies MenuOption]),
+        ...(moving() || projects().length > 0 ? [{ kind: 'scope', scope: 'unsorted', label: t('task.project.unsorted') } satisfies MenuOption] : []),
     ]
+    const inProject = () => props.current !== undefined && props.current !== 'all' && props.current !== 'unsorted'
     const listed = (): MenuOption[] => {
         if (!finding()) return recent().map(toOption)
         if (matches().length > 0) return matches().map(toOption)
         const name = query().trim()
-        return [{ kind: 'create', name, disabled: name.length > nameMaxLength || createMutation.isPending }]
+        return [{ kind: 'create', name, disabled: name.length > projectNameMaxLength || createMutation.isPending }]
     }
     const options = createMemo(() => [...fixed(), ...listed()])
 
     onMount(() => {
-        const index = options().findIndex(option => option.kind === 'scope' && option.scope === props.current)
+        const here = (option: MenuOption) => option.kind === 'scope' && option.scope === props.current
+        const index = moving() ? options().findIndex(option => !here(option)) : options().findIndex(here)
         setActive(Math.max(index, 0))
         if (props.autoFocus) requestAnimationFrame(() => input?.focus())
     })
@@ -214,6 +313,7 @@ function ProjectMenu(props: ProjectMenuProps) {
     const choose = (option: MenuOption | undefined) => {
         if (!option) return
         if (option.kind === 'scope') {
+            if (moving() && option.scope === props.current) return
             props.onSelect(option.scope)
             return
         }
@@ -236,8 +336,9 @@ function ProjectMenu(props: ProjectMenuProps) {
     }
 
     const row = (option: MenuOption, index: number): JSX.Element => {
-        const current = option.kind === 'scope' && option.scope === props.current
-        const disabled = option.kind === 'create' && option.disabled
+        const here = option.kind === 'scope' && option.scope === props.current
+        const current = here && !moving()
+        const disabled = (option.kind === 'create' && option.disabled) || (here && moving())
         return (
             <div
                 class={mergeClasses(
@@ -262,16 +363,15 @@ function ProjectMenu(props: ProjectMenuProps) {
                 <span class='min-w-0 truncate'>
                     {option.kind === 'scope' ? option.label : t('task.project.create', { name: option.name })}
                 </span>
-                <Show when={option.kind === 'scope' && option.count !== undefined}>
+                <Show when={option.kind === 'scope' && (option.count !== undefined || (here && moving()))}>
                     <span class='ml-auto shrink-0 pl-2 text-[11px] text-fg-muted tabular-nums'>
-                        {option.kind === 'scope' ? option.count : ''}
+                        {here && moving() ? t('task.project.current') : option.kind === 'scope' ? option.count : ''}
                     </span>
                 </Show>
             </div>
         )
     }
 
-    // 函式：同一個 JSX 節點插兩次會被搬走
     const separator = () => <div class='-mx-1 h-px shrink-0 bg-line-subtle' />
     const heading = (text: string) => <div class='shrink-0 px-2 pt-1.5 pb-1 text-[11px] leading-none text-fg-muted'>{text}</div>
     const action = mergeClasses('h-7 flex-1 gap-1.5 px-2 text-xs', theme.softOnElevated)
@@ -297,11 +397,10 @@ function ProjectMenu(props: ProjectMenuProps) {
                     />
                 </div>
             </Show>
-            {/* PHASE 2 接上 New／Rename／Delete 的 dialog */}
             <div class='flex shrink-0 gap-1'>
                 <Button
-                    disabled
                     classes={{ root: action }}
+                    onClick={() => props.onAction('new')}
                 >
                     <Plus
                         size={13}
@@ -309,27 +408,31 @@ function ProjectMenu(props: ProjectMenuProps) {
                     />
                     {t('task.project.new')}
                 </Button>
-                <Button
-                    disabled
-                    classes={{ root: action }}
-                >
-                    <Pencil
-                        size={13}
-                        strokeWidth={1.8}
-                    />
-                    {t('task.project.rename')}
-                </Button>
-                <Button
-                    tone='danger'
-                    disabled
-                    classes={{ root: 'h-7 flex-1 gap-1.5 px-2 text-xs' }}
-                >
-                    <Trash2
-                        size={13}
-                        strokeWidth={1.8}
-                    />
-                    {t('task.project.delete')}
-                </Button>
+                <Show when={!moving()}>
+                    <Button
+                        disabled={!inProject()}
+                        classes={{ root: action }}
+                        onClick={() => props.onAction('rename')}
+                    >
+                        <Pencil
+                            size={13}
+                            strokeWidth={1.8}
+                        />
+                        {t('task.project.rename')}
+                    </Button>
+                    <Button
+                        tone='danger'
+                        disabled={!inProject()}
+                        classes={{ root: 'h-7 flex-1 gap-1.5 px-2 text-xs' }}
+                        onClick={() => props.onAction('delete')}
+                    >
+                        <Trash2
+                            size={13}
+                            strokeWidth={1.8}
+                        />
+                        {t('task.project.delete')}
+                    </Button>
+                </Show>
             </div>
             {separator()}
             {/* 各段之間 gap，段內的列相貼 */}
