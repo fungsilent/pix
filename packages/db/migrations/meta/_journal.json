@@ -64,6 +64,13 @@
       "when": 1795516341620,
       "tag": "0008_rename_reference_image_path",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796110629124,
+      "tag": "0009_wealthy_hitman",
+      "breakpoints": true
     }
   ]
 }

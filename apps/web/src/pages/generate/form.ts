@@ -168,7 +168,7 @@ function normalizeSampler(value: string): string {
     }
 }
 
-export function toCreateTaskRequest(values: GenerateValues): TaskApi.CreateTaskRequest {
+export function toCreateTaskRequest(values: GenerateValues, projectId: string | null): TaskApi.CreateTaskRequest {
     const reference = values.referenceImage
     const mask = reference?.mask
     const seed = values.seed.trim()
@@ -177,6 +177,7 @@ export function toCreateTaskRequest(values: GenerateValues): TaskApi.CreateTaskR
         /* name 是 task 建立後的手動標籤，不從 draft / base task 帶入 */
         name: null,
         workflowId: values.workflowId,
+        projectId,
         referenceImageId: reference?.type === 'asset' ? reference.image.id : null,
         maskImageId: mask?.type === 'asset' ? mask.image.id : null,
         config: {

@@ -10,6 +10,7 @@ import { createEventRoutes } from '#/module/event/event.route'
 import { imageGarbageCollectionRoutes } from '#/module/image/image.garbage.route'
 import { waitForImageMutationDrain } from '#/module/image/image.mutation'
 import { imageRoutes } from '#/module/image/image.route'
+import { projectRoutes } from '#/module/project/project.route'
 import { taskRoutes } from '#/module/task/task.route'
 import { taskService } from '#/module/task/task.service'
 import { workflowRoutes } from '#/module/workflow/workflow.route'
@@ -47,6 +48,7 @@ export async function createApp() {
                 .use(appRoutes)
                 .use(imageRoutes)
                 .use(imageGarbageCollectionRoutes)
+                .use(projectRoutes)
                 .use(taskRoutes)
                 .use(workflowRoutes)
                 .use(createEventRoutes({

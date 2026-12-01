@@ -25,6 +25,10 @@ import {
     getSamplersResponse,
 } from '#shared/api/task/option'
 import {
+    moveTasksRequest,
+    moveTasksResponse,
+} from '#shared/api/task/project'
+import {
     renameTaskParams,
     renameTaskRequest,
     renameTaskResponse,
@@ -46,6 +50,8 @@ export const taskApi = {
     getTaskResponse,
     getTasksQuery,
     getTasksResponse,
+    moveTasksRequest,
+    moveTasksResponse,
     renameTaskParams,
     renameTaskRequest,
     renameTaskResponse,
@@ -89,6 +95,10 @@ export type {
     GetTasksQuery,
     GetTasksResponse,
 } from '#shared/api/task/list'
+export type {
+    MoveTasksRequest,
+    MoveTasksResponse,
+} from '#shared/api/task/project'
 export type {
     RenameTaskParams,
     RenameTaskRequest,

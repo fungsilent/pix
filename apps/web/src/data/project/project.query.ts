@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/solid-query'
-import { createMemo, createSignal, onCleanup } from 'solid-js'
 
 import { projectApi } from '#/data/project/project.api'
+import { handleProjectRemoved } from '#/data/project/project.event'
 import { projectKeys } from '#/data/project/project.key'
+import { applyTasksRemoved } from '#/data/task/task.event'
 import { taskKeys } from '#/data/task/task.key'
 
-import type { TaskApi } from '@silent-pix/shared'
-import type { InfiniteData } from '@tanstack/solid-query'
-import type { Project, ProjectMembership } from '#/data/project/project.api'
-import type { Accessor } from 'solid-js'
+import type { ProjectApi, TaskApi } from '@silent-pix/shared'
+import type { Project } from '#/data/project/project.api'
 
 export function useProjectListQuery() {
     return useQuery(() => ({
@@ -17,20 +16,13 @@ export function useProjectListQuery() {
     }))
 }
 
-export function useProjectMembershipQuery() {
-    return useQuery(() => ({
-        queryKey: projectKeys.membership(),
-        queryFn: () => projectApi.membership(),
-    }))
-}
-
 export function useCreateProjectMutation() {
     const queryClient = useQueryClient()
 
     return useMutation(() => ({
-        mutationFn: (request: { name: string }) => projectApi.create(request),
+        mutationFn: (request: ProjectApi.CreateProjectRequest) => projectApi.create(request),
         onSuccess: project => {
-            queryClient.setQueryData<Project[]>(projectKeys.list(), list => list && [...list, project])
+            queryClient.setQueryData<Project[]>(projectKeys.list(), list => list && [project, ...list.filter(item => item.id !== project.id)])
         },
     }))
 }
@@ -39,7 +31,7 @@ export function useRenameProjectMutation() {
     const queryClient = useQueryClient()
 
     return useMutation(() => ({
-        mutationFn: (request: { id: string, name: string }) => projectApi.rename(request),
+        mutationFn: (request: ProjectApi.ProjectParams & ProjectApi.RenameProjectRequest) => projectApi.rename(request),
         onSuccess: project => {
             queryClient.setQueryData<Project[]>(projectKeys.list(), list => list?.map(item => item.id === project.id ? project : item))
         },
@@ -50,8 +42,11 @@ export function useDeleteProjectMutation() {
     const queryClient = useQueryClient()
 
     return useMutation(() => ({
-        mutationFn: (request: { id: string, tasks: 'keep' | 'delete' }) => projectApi.remove(request),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.all }),
+        mutationFn: (request: ProjectApi.ProjectParams & ProjectApi.DeleteProjectRequest) => projectApi.remove(request),
+        onSuccess: result => {
+            if (result.taskIds.length > 0) applyTasksRemoved(queryClient, result.taskIds)
+            handleProjectRemoved(queryClient, result.id)
+        },
     }))
 }
 
@@ -59,25 +54,11 @@ export function useMoveTasksMutation() {
     const queryClient = useQueryClient()
 
     return useMutation(() => ({
-        mutationFn: (request: { taskIds: string[], projectId: string | null }) => projectApi.moveTasks(request),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.all }),
+        mutationFn: (request: TaskApi.MoveTasksRequest) => projectApi.moveTasks(request),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: projectKeys.all })
+            void queryClient.invalidateQueries({ queryKey: taskKeys.feeds() })
+            void queryClient.invalidateQueries({ queryKey: taskKeys.details() })
+        },
     }))
-}
-
-export function useProjectActiveCount(projectId: Accessor<string>) {
-    const queryClient = useQueryClient()
-    const [version, setVersion] = createSignal(0)
-    onCleanup(queryClient.getQueryCache().subscribe(() => setVersion(value => value + 1)))
-
-    return createMemo(() => {
-        version()
-        const membership = queryClient.getQueryData<ProjectMembership>(projectKeys.membership()) ?? {}
-        const active = new Set<string>()
-        for (const [, data] of queryClient.getQueriesData<InfiniteData<TaskApi.GetTasksResponse>>({ queryKey: taskKeys.feeds() })) {
-            data?.pages.forEach(page => page.items.forEach(task => {
-                if (membership[task.id] === projectId() && (task.status === 'queued' || task.status === 'running')) active.add(task.id)
-            }))
-        }
-        return active.size
-    })
 }

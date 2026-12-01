@@ -15,6 +15,7 @@ export const getTaskResponse = z.object({
     id: z.uuid(),
     name: z.string().nullable(),
     status: taskStatus,
+    projectId: z.uuid().nullable(),
     errorCode: z.string().nullable(),
     errorMessage: z.string().nullable(),
     pin: z.boolean(),

@@ -49,6 +49,9 @@ export type * as ImageApi from '#shared/api/image'
 export { taskApi } from '#shared/api/task'
 export type * as TaskApi from '#shared/api/task'
 
+export { projectApi } from '#shared/api/project'
+export type * as ProjectApi from '#shared/api/project'
+
 export { workflowApi } from '#shared/api/workflow'
 export type * as WorkflowApi from '#shared/api/workflow'
 

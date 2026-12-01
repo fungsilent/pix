@@ -3,7 +3,7 @@ import { createMemo, createReaction, createSignal, Show } from 'solid-js'
 import { Portal } from 'solid-js/web'
 
 import { createThumbnailGrid } from '#/components/image/ThumbnailSize'
-import { useMoveTasksMutation, useProjectMembershipQuery } from '#/data/project/project.query'
+import { useMoveTasksMutation } from '#/data/project/project.query'
 import {
     useDeleteDiscardedTasksMutation,
     useDeleteSelectedTasksMutation,
@@ -47,7 +47,6 @@ export function TaskBrowser(props: TaskBrowserProps) {
     const selectedDeleteMutation = useDeleteSelectedTasksMutation()
     const discardedDeleteMutation = useDeleteDiscardedTasksMutation()
     const moveMutation = useMoveTasksMutation()
-    const membershipQuery = useProjectMembershipQuery()
     const [viewerOpen, setViewerOpen] = createSignal(false)
     const closeViewerOnSelectionChange = createReaction(() => setViewerOpen(false))
     const [batchDeleteOpen, setBatchDeleteOpen] = createSignal(false)
@@ -154,7 +153,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
     }
 
     const moveCurrent = createMemo<ProjectScope | undefined>(() => {
-        const places = new Set(selectedTaskIds().map(taskId => membershipQuery.data?.[taskId] ?? 'unsorted'))
+        const places = new Set(selectedTaskIds().map(taskId => taskById().get(taskId)?.projectId ?? 'unsorted'))
         return places.size === 1 ? [...places][0] : undefined
     })
 

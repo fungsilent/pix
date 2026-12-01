@@ -13,6 +13,7 @@ import { taskConfig, taskLora, taskPrompt } from '#shared/contract/task'
 const createTaskPayload = z.object({
     name: z.string().trim().min(1).max(120).nullable(),
     workflowId: z.uuid(),
+    projectId: z.uuid().nullable().default(null),
     config: taskConfig.extend({
         seed: taskConfig.shape.seed.nullable(),
     }),

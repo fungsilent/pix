@@ -1,4 +1,5 @@
 import { refreshImageListCache } from '#/data/image/image.cache'
+import { projectKeys } from '#/data/project/project.key'
 import { removeTaskCache, updateCreatedTaskSnapshotCache, updateTaskSnapshotCache } from '#/data/task/task.cache'
 
 import type { Event } from '@silent-pix/shared'
@@ -12,6 +13,7 @@ export function handleTaskChanged(
 ): void {
     updateTaskSnapshotCache(queryClient, event.task)
     refreshImageListCache(queryClient)
+    refreshProjectCounts(queryClient)
 }
 
 export function handleTaskCreated(
@@ -20,6 +22,7 @@ export function handleTaskCreated(
 ): void {
     updateCreatedTaskSnapshotCache(queryClient, event.task)
     refreshImageListCache(queryClient)
+    refreshProjectCounts(queryClient)
 }
 
 export function handleTaskRemoved(
@@ -35,7 +38,12 @@ export function applyTasksRemoved(
 ): void {
     removeTaskCache(queryClient, taskIds)
     refreshImageListCache(queryClient)
+    refreshProjectCounts(queryClient)
     tasksRemovedListeners.forEach(listener => listener(taskIds))
+}
+
+function refreshProjectCounts(queryClient: QueryClient): void {
+    void queryClient.invalidateQueries({ queryKey: projectKeys.list() })
 }
 
 /* 本 client 的刪除與 task.removed 事件都經 applyTasksRemoved；回傳取消訂閱 */

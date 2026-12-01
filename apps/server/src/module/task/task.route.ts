@@ -174,6 +174,40 @@ export const taskRoutes = new Elysia({ name: 'task-routes', prefix: '/task' })
             },
         },
     )
+    .patch(
+        '/project',
+        async ({ body, databaseClient, headers, publishEvent, status }) => {
+            const result = await taskService.moveToProject(databaseClient.database, body)
+
+            if (!result.ok) {
+                return status(404, {
+                    error: {
+                        code: result.error,
+                        message: result.error === 'PROJECT_NOT_FOUND' ? 'Project not found.' : 'Task not found.',
+                    },
+                })
+            }
+
+            const taskSnapshots = await taskService.snapshotMany(databaseClient.database, result.data.taskIds)
+            for (const task of taskSnapshots) {
+                publishEvent('task.changed', { task }, {
+                    excludeClientId: headers['client-id'],
+                })
+            }
+
+            return result.data
+        },
+        {
+            body: taskApi.moveTasksRequest,
+            headers: appApi.clientHeaders,
+            response: {
+                200: taskApi.moveTasksResponse,
+                404: appApi.errorResponse,
+                422: appApi.errorResponse,
+                500: appApi.errorResponse,
+            },
+        },
+    )
     .get(
         '/:taskId',
         async ({ databaseClient, params, status }) => {
@@ -316,6 +350,7 @@ export const taskRoutes = new Elysia({ name: 'task-routes', prefix: '/task' })
 
 const createFailures: Record<string, { status: 404 | 409 | 415 | 422, message: string } | undefined> = {
     WORKFLOW_NOT_FOUND: { status: 404, message: 'Workflow not found.' },
+    PROJECT_NOT_FOUND: { status: 404, message: 'Project not found.' },
     WORKFLOW_ARCHIVED: { status: 409, message: 'This workflow is archived and cannot be used.' },
     REFERENCE_IMAGE_NOT_FOUND: { status: 404, message: 'Reference image not found.' },
     IMAGE_UNSUPPORTED_TYPE: { status: 415, message: 'Reference image must be a PNG or JPEG.' },

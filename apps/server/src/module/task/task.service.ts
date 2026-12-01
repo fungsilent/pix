@@ -5,7 +5,7 @@ import {
     tasks,
     toUUID,
 } from '@silent-pix/db'
-import { and, asc, count, desc, eq, inArray, like, lt, notExists, notInArray, or } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray, isNull, like, lt, notExists, notInArray, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 
 import { resolveSeed } from '#/lib/comfy/comfy.prompt'
@@ -15,6 +15,7 @@ import { imageCleanup } from '#/module/image/image.cleanup'
 import { toImageResource } from '#/module/image/image.model'
 import { withImageMutation } from '#/module/image/image.mutation'
 import { imageService } from '#/module/image/image.service'
+import { projectService } from '#/module/project/project.service'
 import { taskImageService } from '#/module/task/task.image.service'
 import { castTaskModel } from '#/module/task/task.model'
 import { workflowService } from '#/module/workflow/workflow.service'
@@ -167,6 +168,7 @@ export const taskService = {
             id: item.task.id,
             name: item.task.name,
             status: item.task.status,
+            projectId: item.task.projectId,
             errorCode: item.task.errorCode,
             errorMessage: item.task.errorMessage,
             pin: item.task.pin,
@@ -282,6 +284,8 @@ export const taskService = {
 
         if (workflow.archivedAt !== null) return fail('WORKFLOW_ARCHIVED')
 
+        const projectId = payload.projectId === null ? null : toUUID(payload.projectId, 'projectId')
+
         return withImageMutation(async () => {
             const validatedImages = await resolveTaskImageInputs(database, request, workflow.configSchema)
             if (!validatedImages.ok) return validatedImages
@@ -335,11 +339,15 @@ export const taskService = {
 
                 const createdAt = Date.now()
                 const createdTask = await database.transaction(async transaction => {
+                    // 與寫入同一個 transaction，避免 Project 在檢查後被刪
+                    if (projectId && !await projectService.exists(transaction, projectId)) return undefined
+
                     const [inserted] = await transaction
                         .insert(tasks)
                         .values({
                             name: payload.name || null,
                             status: 'queued',
+                            projectId,
                             workflowId: workflow.id,
                             workflowRevision: workflow.revision,
                             config: generateConfig,
@@ -352,6 +360,8 @@ export const taskService = {
                         throw new Error('Task insert returned no row.')
                     }
 
+                    if (projectId) await projectService.touch(transaction, projectId, createdAt)
+
                     for (const reference of references) {
                         await taskImageService.addReference(transaction, {
                             ...reference,
@@ -362,6 +372,7 @@ export const taskService = {
 
                     return inserted
                 })
+                if (!createdTask) return fail('PROJECT_NOT_FOUND')
                 referencesCommitted = true
 
                 return done({
@@ -403,6 +414,25 @@ export const taskService = {
                 pin: task.pin,
                 discard: task.discard,
             })),
+        })
+    },
+
+    async moveToProject(database: Database, request: TaskApi.MoveTasksRequest) {
+        const taskIds = request.taskIds.map(taskId => toUUID(taskId, 'taskId'))
+        const projectId = request.projectId === null ? null : toUUID(request.projectId, 'projectId')
+
+        return database.transaction(async transaction => {
+            if (projectId && !await projectService.exists(transaction, projectId)) return fail('PROJECT_NOT_FOUND')
+
+            /* 先確認全部存在再寫，全部成功或全部不動 */
+            const found = await transaction.$count(tasks, inArray(tasks.id, taskIds))
+            if (found !== taskIds.length) return fail('TASK_NOT_FOUND')
+
+            const now = Date.now()
+            await transaction.update(tasks).set({ projectId, updatedAt: now }).where(inArray(tasks.id, taskIds))
+            if (projectId) await projectService.touch(transaction, projectId, now)
+
+            return done({ taskIds, projectId })
         })
     },
 
@@ -570,6 +600,7 @@ export const taskService = {
                 id: tasks.id,
                 name: tasks.name,
                 status: tasks.status,
+                projectId: tasks.projectId,
                 pin: tasks.pin,
                 discard: tasks.discard,
                 createdAt: tasks.createdAt,
@@ -578,6 +609,11 @@ export const taskService = {
             })
             .from(tasks)
             .where(and(
+                query.project === 'unsorted'
+                    ? isNull(tasks.projectId)
+                    : query.project
+                        ? eq(tasks.projectId, toUUID(query.project, 'project'))
+                        : undefined,
                 query.taskFlags
                     ? or(
                         query.taskFlags.includes('unflag')
@@ -617,6 +653,7 @@ export const taskService = {
             id: row.id,
             name: row.name,
             status: row.status,
+            projectId: row.projectId,
             pin: row.pin,
             discard: row.discard,
             outputCount: row.outputCount,
@@ -659,6 +696,7 @@ export const taskService = {
                 id: item.task.id,
                 name: item.task.name,
                 status: item.task.status,
+                projectId: item.task.projectId,
                 errorCode: item.task.errorCode,
                 errorMessage: item.task.errorMessage,
                 pin: item.task.pin,

@@ -272,7 +272,7 @@
             "results": "Projects · {{count}} of {{total}}",
             "noMatch": "No matching projects",
             "create": "Create “{{name}}”",
-            "noProjects": "No projects yet. Group tasks by idea or workflow test.",
+            "noProjects": "No projects yet.",
             "searchAll": "Search all tasks",
             "moveTo": "Move to",
             "current": "current",

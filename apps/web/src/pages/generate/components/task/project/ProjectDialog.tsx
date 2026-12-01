@@ -1,4 +1,4 @@
-import { createSignal, Match, Show, Switch } from 'solid-js'
+import { createEffect, createSignal, Match, Show, Switch } from 'solid-js'
 
 import { Button } from '#/components/base/Button'
 import { Dialog } from '#/components/base/Dialog'
@@ -8,7 +8,6 @@ import { Text } from '#/components/field/Text'
 import {
     useCreateProjectMutation,
     useDeleteProjectMutation,
-    useProjectActiveCount,
     useProjectListQuery,
     useRenameProjectMutation,
 } from '#/data/project/project.query'
@@ -93,7 +92,7 @@ export function ProjectNameDialog(props: ProjectNameDialogProps) {
         setError()
         try {
             const project = props.project
-                ? await renameMutation.mutateAsync({ id: props.project.id, name: trimmed() })
+                ? await renameMutation.mutateAsync({ projectId: props.project.id, name: trimmed() })
                 : await createMutation.mutateAsync({ name: trimmed() })
             props.onSaved(project)
         }
@@ -166,8 +165,9 @@ type ProjectDeleteDialogProps = {
 
 function ProjectDeleteDialog(props: ProjectDeleteDialogProps) {
     const deleteMutation = useDeleteProjectMutation()
-    const active = useProjectActiveCount(() => props.project.id)
+    const active = () => props.project.activeTaskCount
     const [mode, setMode] = createSignal<'keep' | 'delete'>('keep')
+    createEffect(() => active() > 0 && setMode('keep'))
     const [error, setError] = createSignal<() => string>()
     const count = () => props.project.taskCount
 
@@ -181,7 +181,7 @@ function ProjectDeleteDialog(props: ProjectDeleteDialogProps) {
         if (deleteMutation.isPending) return
         setError()
         try {
-            await deleteMutation.mutateAsync({ id: props.project.id, tasks: mode() })
+            await deleteMutation.mutateAsync({ projectId: props.project.id, tasks: mode() })
             props.onDeleted()
         }
         catch (cause) {

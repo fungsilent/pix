@@ -169,6 +169,10 @@ export function updateTaskFlagsCache(
                 continue
             }
 
+            if (!matchesTaskFeedFlags(source, scope)) {
+                continue
+            }
+
             const insertion = insertTask(data.pages, source)
             if (insertion.pages) {
                 data = { ...data, pages: insertion.pages }
@@ -305,9 +309,13 @@ function updateTaskFeed(
 }
 
 function matchesTaskFeedFlags(
-    item: TaskFlagValues,
+    item: TaskFlagValues & { projectId?: string | null },
     scope: TaskFeedScope,
 ): boolean {
+    if (scope.project !== undefined && item.projectId !== undefined) {
+        if ((scope.project === 'unsorted' ? null : scope.project) !== item.projectId) return false
+    }
+
     return scope.taskFlags === undefined || scope.taskFlags.some(flag => (
         flag === 'unflag'
             ? !item.pin && !item.discard
@@ -363,6 +371,7 @@ function toTaskSnapshot(task: TaskApi.GetTaskResponse): Event.Task.Snapshot {
         id: task.id,
         name: task.name,
         status: task.status,
+        projectId: task.projectId,
         errorCode: task.errorCode,
         errorMessage: task.errorMessage,
         pin: task.pin,
@@ -380,6 +389,7 @@ function applySnapshot(
     if (
         task.name === snapshot.name
         && task.status === snapshot.status
+        && task.projectId === snapshot.projectId
         && task.errorCode === snapshot.errorCode
         && task.errorMessage === snapshot.errorMessage
         && task.pin === snapshot.pin
@@ -393,6 +403,7 @@ function applySnapshot(
         ...task,
         name: snapshot.name,
         status: snapshot.status,
+        projectId: snapshot.projectId,
         errorCode: snapshot.errorCode,
         errorMessage: snapshot.errorMessage,
         pin: snapshot.pin,
@@ -408,6 +419,7 @@ function toTaskListItem(task: Event.Task.Snapshot): TaskApi.TaskListItem {
         id: task.id,
         name: task.name,
         status: task.status,
+        projectId: task.projectId,
         pin: task.pin,
         discard: task.discard,
         outputCount: task.outputCount,
@@ -433,6 +445,7 @@ function sameTaskListItem(left: TaskApi.TaskListItem, right: TaskApi.TaskListIte
     return left.id === right.id
         && left.name === right.name
         && left.status === right.status
+        && left.projectId === right.projectId
         && left.pin === right.pin
         && left.discard === right.discard
         && left.outputCount === right.outputCount

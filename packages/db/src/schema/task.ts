@@ -9,6 +9,7 @@ import {
     uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 
+import { projects } from '#/schema/project'
 import { uuidCheck } from '#/schema/schema.util'
 import { workflows } from '#/schema/workflow'
 import { createUUID } from '#/uuid'
@@ -29,6 +30,10 @@ export const tasks = sqliteTable('tasks', {
         onDelete: 'restrict',
         onUpdate: 'cascade',
     }),
+    projectId: text('project_id').$type<UUID>().references(() => projects.id, {
+        onDelete: 'set null',
+        onUpdate: 'cascade',
+    }),
     config: text('config', { mode: 'json' }).$type<JsonObject>().notNull(),
     workflowRevision: integer('workflow_revision').notNull().default(0),
     createdAt: integer('created_at').notNull(),
@@ -41,6 +46,7 @@ export const tasks = sqliteTable('tasks', {
     check('tasks_workflow_id_uuid_check', uuidCheck(table.workflowId)),
     index('tasks_created_at_id_idx').on(table.createdAt, table.id),
     index('tasks_status_idx').on(table.status),
+    index('tasks_project_id_idx').on(table.projectId),
     uniqueIndex('tasks_comfy_prompt_id_idx').on(table.comfyPromptId),
     check('tasks_config_json_check', sql`json_valid(${table.config})`),
     check(

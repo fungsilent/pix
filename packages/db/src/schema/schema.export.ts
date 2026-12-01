@@ -1,4 +1,5 @@
 export * from '#/schema/image'
+export * from '#/schema/project'
 export * from '#/schema/task'
 export * from '#/schema/task-image'
 export * from '#/schema/workflow'

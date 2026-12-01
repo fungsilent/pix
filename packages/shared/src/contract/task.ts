@@ -61,6 +61,7 @@ export const taskListItem = z.object({
     id: z.uuid(),
     name: z.string().nullable(),
     status: taskStatus,
+    projectId: z.uuid().nullable(),
     pin: z.boolean(),
     discard: z.boolean(),
     outputCount: z.number().int().nonnegative(),

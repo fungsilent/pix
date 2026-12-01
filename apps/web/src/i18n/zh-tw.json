@@ -271,7 +271,7 @@
             "results": "Project · {{count}} / {{total}}",
             "noMatch": "沒有符合的 Project",
             "create": "建立「{{name}}」",
-            "noProjects": "還沒有 Project。可以依想法或 workflow 測試把 task 分組。",
+            "noProjects": "還沒有 Project。",
             "searchAll": "搜尋全部 Task",
             "moveTo": "移到",
             "current": "目前",
