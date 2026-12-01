@@ -9,6 +9,7 @@ type TaskBatchDeleteDialogProps = {
     open: boolean
     scope: 'selected' | 'discard'
     selectedCount: number
+    scopeName?: string | undefined
     pending: boolean
     onOpenChange: (open: boolean) => void
     onConfirm: () => Promise<void>
@@ -37,10 +38,16 @@ export function TaskBatchDeleteDialog(props: TaskBatchDeleteDialogProps) {
     return (
         <Dialog
             open={props.open}
-            title={isSelected() ? t('task.deleteSelectedTitle') : t('task.deleteMarkedTitle')}
+            title={isSelected()
+                ? t('task.deleteSelectedTitle')
+                : props.scopeName
+                    ? t('task.deleteDiscardedInTitle', { name: props.scopeName })
+                    : t('task.deleteMarkedTitle')}
             description={isSelected()
                 ? t('task.deleteSelectedDescription', { count: props.selectedCount })
-                : t('task.deleteDiscardedDescription')}
+                : props.scopeName
+                    ? <ScopeDescription name={props.scopeName} />
+                    : t('task.deleteDiscardedDescription')}
             closeDisabled={props.pending}
             onOpenChange={props.onOpenChange}
             classes={{ content: 'w-[420px] max-w-full' }}
@@ -71,5 +78,16 @@ export function TaskBatchDeleteDialog(props: TaskBatchDeleteDialogProps) {
                     : t('task.deleteDiscardedHint')}
             </p>
         </Dialog>
+    )
+}
+
+function ScopeDescription(props: { name: string }) {
+    const parts = () => t('task.deleteDiscardedInDescription', { name: '\u0000' }).split('\u0000')
+    return (
+        <>
+            {parts()[0]}
+            <span class='font-medium text-fg'>{props.name}</span>
+            {parts()[1]}
+        </>
     )
 }

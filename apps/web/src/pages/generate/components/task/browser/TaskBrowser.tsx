@@ -137,8 +137,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
 
     const showPermanentDelete = () => {
         const taskFlags = generateSession.state.feedTaskFlags
-        // 刪的是全部 discarded，只在 All tasks 提供
-        return projectScope.scope() === 'all' && taskFlags?.length === 1 && taskFlags[0] === 'discard'
+        return taskFlags?.length === 1 && taskFlags[0] === 'discard'
     }
 
     const setSelectedFlags = (flag: TaskApi.TaskFlag | null) => {
@@ -194,7 +193,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
             selection.clear()
         }
         else {
-            const result = await discardedDeleteMutation.mutateAsync()
+            const result = await discardedDeleteMutation.mutateAsync(projectScope.scope())
             selection.remove(result.ids)
         }
 
@@ -314,6 +313,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
                         open={batchDeleteOpen()}
                         scope={batchDeleteScope()}
                         selectedCount={selectedTaskIds().length}
+                        scopeName={projectScope.scope() === 'all' ? undefined : projectScope.name()}
                         pending={deletePending()}
                         onOpenChange={setBatchDeleteOpen}
                         onConfirm={confirmBatchDelete}

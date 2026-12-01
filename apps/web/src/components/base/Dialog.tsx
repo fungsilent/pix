@@ -17,7 +17,7 @@ import type { JSX } from 'solid-js'
 type DialogProps = {
     open: boolean
     title: string
-    description?: string
+    description?: JSX.Element
     children: JSX.Element
     footer?: JSX.Element
     error?: string | undefined

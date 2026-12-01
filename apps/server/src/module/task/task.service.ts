@@ -520,6 +520,11 @@ export const taskService = {
                 const discardCondition = and(
                     eq(tasks.discard, true),
                     notInArray(tasks.status, ['queued', 'running']),
+                    request.project === 'unsorted'
+                        ? isNull(tasks.projectId)
+                        : request.project
+                            ? eq(tasks.projectId, toUUID(request.project, 'project'))
+                            : undefined,
                 )
                 const targetsQuery = database
                     .select({ id: tasks.id })

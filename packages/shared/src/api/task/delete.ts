@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { projectScope } from '#shared/contract/project'
+
 /* MARK: request */
 
 export const deleteTasksRequest = z.discriminatedUnion('scope', [
@@ -12,6 +14,7 @@ export const deleteTasksRequest = z.discriminatedUnion('scope', [
     }),
     z.object({
         scope: z.literal('discard'),
+        project: projectScope.optional(),
     }),
 ])
 

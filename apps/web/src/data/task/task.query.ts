@@ -163,7 +163,10 @@ export function useDeleteDiscardedTasksMutation() {
     const queryClient = useQueryClient()
 
     return useMutation(() => ({
-        mutationFn: () => taskApi.removeTasks({ scope: 'discard' }),
+        mutationFn: (project: ProjectScope) => taskApi.removeTasks({
+            scope: 'discard',
+            ...(project === 'all' ? {} : { project }),
+        }),
         onSuccess: result => {
             applyTasksRemoved(queryClient, result.ids)
         },
