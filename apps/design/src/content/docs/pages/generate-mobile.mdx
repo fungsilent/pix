@@ -95,7 +95,7 @@ Task 頁內的 Prompt 區：Positive 與 Negative 上下排，editor 照內容�
 <Rule component="generate-mobile-bar" id="layout">一顆浮動膠囊：寬度依內容、水平置中，離視窗底部 12px（再加裝置的安全區），不佔版面，內容從它後面捲過。不透明 `bg-elevated`、`border-line` 細框、popover 陰影，內距 4px。按鈕高 32px、全圓角、13px 字、16px icon，整顆高 42px。Tasks 與 Generate 之間是 20px 高的分隔線，兩側各留 8px。</Rule>
 <Rule component="generate-mobile-bar" id="clearance">膠囊下方的內容要捲得出來，留白 72px（膠囊 42px＋底距 12px＋18px 間隙）：Task 頁的內容卡把留白放在卡片外面（margin），捲到底時卡片底緣停在離視窗底部 72px 處，下方是 shell；Task 清單與 Browser 的卡片照樣填滿到視窗底部，留白放在捲動內容的底部（padding），最後一列停在膠囊上方。捲動途中內容照樣從膠囊後面經過。留白只在膠囊顯示時存在：畫面沒有膠囊時，內容卡照樣捲到底，底緣停在離視窗底部 4px（同其他卡片的邊距），捲動內容的底部也不加這 72px。</Rule>
 <Rule component="generate-mobile-bar" id="default">左側 Tasks（ghost，寬度依文字）開關 Task 清單：開著時用 selected 樣式，再按一次滑回、露出原本的 Task 頁。右側 Generate（accent solid，左右內距 20px），Task 頁與 Task 清單都按得到；送出中改「Creating...」並停用，停用與 Issue 的規則同桌面版 prompt-panel。</Rule>
-<Rule component="generate-mobile-bar" id="selection">Browser 有勾選時整列換成批次操作：左側「✕ N selected」（按下清空勾選、回到原本的列），分隔線後依序 Pin、Discard（ghost，44px 寬）、刪除（danger soft）。膠囊形狀與位置不變，只換內容。各動作與確認 dialog 同桌面版 Task browser 的批次操作。勾選數只顯示在這裡，手機版工具列不放 selected chip。</Rule>
+<Rule component="generate-mobile-bar" id="selection">Browser 有勾選時整列換成批次操作：左側「✕ N selected」（按下清空勾選、回到原本的列），分隔線後依序 Move to（FolderInput）、Pin、Discard（ghost，44px 寬）、刪除（danger soft）；Move to 的選單內容同桌面 task-toolbar 的 move，往上開在膠囊上方。膠囊形狀與位置不變，只換內容。各動作與確認 dialog 同桌面版 Task browser 的批次操作。勾選數只顯示在這裡，手機版工具列不放 selected chip。</Rule>
 </ul>
 
 </Rules>
@@ -106,6 +106,7 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
 
 <Gallery min="480px">
 <State component="task-list" state="mobile" label="mobile · full width" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-surface" />
+<State component="task-list" state="mobile-project" label="mobile · Project picker" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-surface" />
 <State component="task-item" state="touch" label="touch · flag actions always shown" frame="w-[334px] overflow-hidden rounded-lg border border-line-subtle bg-surface p-2 pr-3" />
 <State component="task-item" state="touch-selected" label="touch · selected" frame="w-[334px] overflow-hidden rounded-lg border border-line-subtle bg-surface p-2 pr-3" />
 </Gallery>
@@ -113,7 +114,8 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
 <Rules component="task-list" part="mobile">
 
 <ul class="ds-rules">
-<Rule component="task-list" id="mobile-width">40px 直條（New draft、Grid view、篩選），清單欄撐滿剩餘寬度。沒有收合鈕，清單一直是展開的樣子；直條頂端的 48px 照樣保留，與搜尋列對齊。</Rule>
+<Rule component="task-list" id="mobile-width">40px 直條（New draft、Grid view、篩選），清單欄撐滿剩餘寬度。沒有收合鈕，清單一直是展開的樣子；直條頂端的 48px 照樣保留，與切換鈕同中線。</Rule>
+<Rule component="task-list" id="mobile-project">清單欄頂端同桌面：第一行 **task-project** 切換鈕（同桌面 28px，名稱後多一個 muted task 數），第二行搜尋欄。點切換鈕不開浮動選單，而是用 Project 選單取代切換鈕以下的整個清單欄（沒有外框與陰影，直條不動），切換鈕保持 `bg-selected`、箭頭改向上。選單內容與順序同桌面 task-project 的 menu，搜尋欄的位置與大小同清單的搜尋欄（28px，切換時不跳動），動作鈕同高 28px，列高與段距同桌面（32px、10px）；開啟時不自動聚焦搜尋欄（避免鍵盤蓋住選單）；Recent 撐滿剩餘高度、在區內捲動。選一個範圍或再點切換鈕回到清單。Task browser 工具列的切換鈕 148px，選單同樣取代格狀區。New／Rename／Delete 開的 dialog 照 Dialog 的 mobile-confirm 維持置中。</Rule>
 <Rule component="task-list" id="mobile-select">點列選取 task 後清單滑回、Task 頁從頂端顯示它；New draft 同樣關閉清單並回到頂端。只按 Tasks 關閉時保留原本的捲動位置。</Rule>
 <Rule component="task-item" id="touch">觸控裝置上 Pin／Discard 鈕常駐在名稱那一行右側（不等 hover），名稱一直讓位；點一下就改該筆 flag，不必經過勾選。</Rule>
 </ul>
@@ -194,7 +196,7 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
             <Case state="tasks" label="task list">
                 <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
                     <Fixed component="generate-mobile-task" state="config" />
-                    <div class="absolute inset-0 flex overflow-hidden rounded-lg border border-line-subtle"><Fixed component="task-list" state="mobile" /></div>
+                    <div class="absolute inset-0 flex overflow-hidden rounded-lg border border-line-subtle"><Slot name="list" component="task-list" states="mobile,mobile-project" /></div>
                 </div>
                 <div class="absolute inset-x-3 bottom-3 z-30"><Fixed component="generate-mobile-bar" state="tasks" /></div>
             </Case>

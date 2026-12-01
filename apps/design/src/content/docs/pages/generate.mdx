@@ -15,15 +15,48 @@ import Fixed from '@silent-pix/blueprint/components/Fixed.astro'
 import Switch from '@silent-pix/blueprint/components/Switch.astro'
 import Case from '@silent-pix/blueprint/components/Case.astro'
 
+## Project
+
+Task 清單與 Task browser 搜尋旁的 Project 切換鈕：切換目前看的 Project，清單、browser、搜尋與新 task 都跟著這個範圍。它畫在 **task-list** 與 **task-toolbar** 裡，這裡只列它自己的狀態。
+
+<Gallery min="280px">
+<State component="task-project" state="default" label="project" frame="w-[250px] bg-surface p-2" />
+<State component="task-project" state="all" label="All tasks" frame="w-[250px] bg-surface p-2" />
+<State component="task-project" state="unsorted" label="Unsorted" frame="w-[250px] bg-surface p-2" />
+<State component="task-project" state="open" label="menu · in a project" frame="relative h-[500px] w-[250px] bg-surface p-2" />
+<State component="task-project" state="open-filter" label="menu · finding" frame="relative h-[320px] w-[250px] bg-surface p-2" />
+<State component="task-project" state="open-none" label="menu · no match" frame="relative h-[280px] w-[250px] bg-surface p-2" />
+<State component="task-project" state="open-all" label="menu · All tasks" frame="relative h-[500px] w-[250px] bg-surface p-2" />
+<State component="task-project" state="open-empty" label="menu · no projects yet" frame="relative h-[260px] w-[250px] bg-surface p-2" />
+</Gallery>
+
+<Rules component="task-project">
+
+<ul class="ds-rules">
+<Rule component="task-project" id="chip">切換鈕像 L0 Select 的觸發鈕：28px 高、`border-field-border bg-field`，依序是範圍 icon（Project 為 Folder、All tasks 為 Layers、Unsorted 為 Inbox）、`font-medium` 名稱（放不下時截斷）、ChevronDown；選單開著時 `bg-selected`。寬度由放置的地方決定：**task-list** 是清單欄寬，**task-toolbar** 固定 200px。</Rule>
+<Rule component="task-project" id="scopes">範圍有三種：All tasks（全部 task）、Unsorted（不屬於任何 Project 的 task）、某個 Project。一個 task 最多屬於一個 Project，一次只看一個範圍（不多選）。Project 只有名稱，沒有自己的設定或預設 Workflow。Project 數量不設上限。</Rule>
+<Rule component="task-project" id="menu">選單 234px（與清單欄的切換鈕同寬），貼齊切換鈕左下，依 L0 Menu，由上而下：搜尋欄「Find project...」（開啟時聚焦）；一列三顆動作鈕；分隔線；All tasks、Unsorted；分隔線；「Recent」小標與最近使用的 Project。各段之間一律 10px（分隔線也算一段，與切換鈕到搜尋欄的間距相同），同一段內的列彼此相貼。目前的範圍用 selected 樣式，每列右側是 muted task 數。變動的列表放在最底，上方的搜尋、動作與固定範圍位置永遠不動。</Rule>
+<Rule component="task-project" id="actions">動作鈕平分寬度：soft neutral「New」（Plus）、「Rename」（Pencil）與 soft danger「Delete」（Trash），三顆都開 dialog（New／Rename 開 **generate-project-dialog**，Delete 開 **generate-confirm-dialog** 的 project-delete），文字不加刪節號。Rename 與 Delete 作用在目前的 Project；範圍是 All tasks 或 Unsorted 時停用。</Rule>
+<Rule component="task-project" id="recent">Recent 依最近使用排序（最近在其中送出 task 或切換過去的在前），最多 8 列、超過在區內捲動；目前的 Project 一定列入。還沒有任何 Project 時沒有搜尋欄與 Recent，只有動作列、All tasks 與一行說明（此時 Unsorted 等於 All tasks，不列出）。</Rule>
+<Rule component="task-project" id="find">在搜尋欄輸入時，Recent 換成全部 Project 中名稱包含該字（不分大小寫）的結果，小標改成「Projects · 符合數 of 總數」。沒有結果時是 muted「No matching projects」與「Create “輸入的字”」（Plus），按下（或 Enter）直接用這個名稱建立 Project 並切過去，名稱規則同 generate-project-dialog 的 validate。上下鍵移動、Enter 選取、Esc 關閉。</Rule>
+<Rule component="task-project" id="switch">切換範圍時搜尋字與 flag 篩選保留、套到新範圍，清單回到頂端；Task browser 的勾選清空（同 selection-reset）。選取中的 task 不在新範圍時照樣留在 Detail。範圍記在這台裝置，重開時回到上次的範圍；那個 Project 已被刪除時回到 All tasks。</Rule>
+<Rule component="task-project" id="new-task">在某個 Project 裡送出的新 task 歸入該 Project；範圍是 All tasks 或 Unsorted 時歸入 Unsorted。從舊 task 修改再送出時同樣看目前範圍，不沿用舊 task 的 Project。</Rule>
+</ul>
+
+</Rules>
+
 ## Task list
 
 Generate 左側可收合的 task 面板：頂端 Bar（標題 Tasks、展開到 Task browser、收合鈕）、icon 版 flag 篩選、可捲動的 task item 清單。
 
 <Gallery min="320px">
 <State component="task-list" state="default" label="default · 8 tasks" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-list" state="project-menu" label="Project menu open" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="draft" label="draft exists · selected" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="collapsed" label="collapsed · thumbnail only" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="empty" label="empty · no tasks yet" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-list" state="empty-project" label="empty · project has no tasks" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-list" state="no-match-project" label="empty · search in a project" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="empty-pin" label="empty · Pin filter" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="empty-filter" label="empty · Unflag + Discard filter" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="loading" label="loading · skeleton rows" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
@@ -40,11 +73,12 @@ Generate 左側可收合的 task 面板：頂端 Bar（標題 Tasks、展開到 
 
 <ul class="ds-rules">
 <Rule component="task-list" id="panel">面板分兩欄，外框右側 `border-r border-line`、`bg-surface`：左側是 40px 直條（與 Detail 收合直條同寬，以 `border-r border-line-subtle` 與清單分隔），右側是清單欄（展開 250px）。直條由上而下：頂端 48px 區放收合／展開鈕（展開時 ChevronsLeft、收合時 ChevronsRight，與 Detail 收合直條的切換鈕同高）、Grid view（LayoutGrid icon，15px，切換到 **task-browser** 格狀檢視）、分隔線、四個 flag 篩選，全部是 28px ghost 圖示鈕，名稱只在 hover 時以提示顯示。面板沒有標題列，清單上方沒有任何控制項會隨收合改變。</Rule>
-<Rule component="task-list" id="filter">篩選（All／Unflag／Pin／Discard，規則見 **task-toolbar** 的篩選）直排在直條上，選中的用 selected 樣式；展開與收合都看得到、都能操作。清單欄頂端 48px 區放搜尋欄，底部有一條透明底線（`border-b border-transparent`），與 task-browser 工具列一樣是 48px 含 1px 底線，兩邊搜尋欄的位置與 baseline 一致（同 **task-toolbar**：28px 高、左側 Search icon、placeholder「task name or task ID...」），與 task-browser 共用同一個搜尋字。清單內距 8px（右側 12px 讓出捲軸），列距 4px，捲軸平常隱藏。</Rule>
+<Rule component="task-list" id="filter">篩選（All／Unflag／Pin／Discard，規則見 **task-toolbar** 的篩選）直排在直條上，選中的用 selected 樣式；展開與收合都看得到、都能操作。清單欄由上而下排 **task-project** 切換鈕、搜尋欄、清單，彼此間距 10px，頂端也留 10px，讓切換鈕與直條的收合鈕同高、同中線。切換鈕撐滿清單欄寬；搜尋欄同 **task-toolbar**（28px 高、左側 Search icon、placeholder「task name or task ID...」），與 task-browser 共用同一個搜尋字。清單左右內距 8px（右側 12px 讓出捲軸），上下不留內距，列距 4px，捲軸平常隱藏。</Rule>
 <Rule component="task-list" id="new-draft">直條最上方（收合鈕之下）是 New draft 鈕：`size-7` ghost、15px SquarePen，下方一條分隔線再接 Grid view 與篩選。清單與 Task browser 共用同一條直條，所以兩種檢視都看得到。按下開一份預設值的新草稿並選取它（在 Task browser 時同時回到清單）；已有草稿時照 **task-detail** 的 draft-lifecycle 直接取代，不跳確認。</Rule>
 <Rule component="task-list" id="draft-row">草稿存在時，清單第一列是草稿列，跟清單一起捲動，不受搜尋與篩選影響；沒有草稿時不顯示。點它回到草稿（不清空）。整份 App 只有一份草稿，來源有三種：New draft、在 task 上修改、Metadata 的 Copy to Generate。收合時第一格是草稿的縮圖。</Rule>
-<Rule component="task-list" id="collapsed">收合等於把清單欄右側裁掉：直條不變，清單欄寬度固定為縮圖欄寬（106px＝內距 8＋列 86＋右側 12），清單是空的時也不變窄，頂端 48px 區照樣放搜尋欄，寬度跟著縮圖欄（不撐寬清單欄，placeholder 被截掉也無妨），縮圖的位置、尺寸與選取底都不動，只藏起文字與 flag 操作鈕。收合時放不下 StatusMessage：清單沒有東西時，在第一張縮圖的位置放一個同尺寸的虛線方塊（`border-dashed border-line`、muted icon 22px），依原因換 icon——沒有 task 為 Inbox、篩選無結果為 FunnelX、搜尋無結果為 SearchX，完整文案放在 hover 提示；載入失敗收合時仍留白，展開後才顯示訊息與 Retry。</Rule>
+<Rule component="task-list" id="collapsed">收合等於把清單欄右側裁掉：直條不變，清單欄寬度固定為縮圖欄寬（106px＝內距 8＋列 86＋右側 12），清單是空的時也不變窄，頂端兩行照樣放切換鈕與搜尋欄，寬度跟著縮圖欄（不撐寬清單欄，placeholder 被截掉也無妨），縮圖的位置、尺寸與選取底都不動，只藏起文字與 flag 操作鈕。收合時放不下 StatusMessage：清單沒有東西時，在第一張縮圖的位置放一個同尺寸的虛線方塊（`border-dashed border-line`、muted icon 22px），依原因換 icon——沒有 task 為 Inbox、篩選無結果為 FunnelX、搜尋無結果為 SearchX，完整文案放在 hover 提示；載入失敗收合時仍留白，展開後才顯示訊息與 Retry。</Rule>
 <Rule component="task-list" id="empty-error">空狀態與載入失敗用 L0 StatusMessage compact：沒有 task 時是「No tasks yet」＋說明；只篩一個 flag 時各有專屬標題與說明（如 No pinned tasks）；多個 flag 篩選無結果時是「No matching tasks / Try a different task filter.」。載入失敗只有一句 muted 訊息＋預設 Retry 按鈕，不用紅色。</Rule>
+<Rule component="task-list" id="project-empty">清單只列目前 **task-project** 範圍內的 task。範圍是 Project 而且沒有 task 時是「No tasks in this project / Tasks you generate here are added to it.」。範圍是 Project 或 Unsorted、有搜尋字而無結果時，說明改成「Nothing in &lt;範圍名稱&gt; matches this search.」並多一顆 soft「Search all tasks」（Search icon）：按下把範圍切到 All tasks，搜尋字保留。搜尋只在目前範圍內找，貼上其他 Project 的 task ID 也要靠這顆鈕。收合時沿用 collapsed 的虛線方塊。</Rule>
 <Rule component="task-list" id="loading">首次載入用 6 列骨架整組替換清單（收合時用只有縮圖的骨架）。捲到底載入下一頁時，清單尾端附加 2 列同型骨架（收合時為只有縮圖的骨架）。已有資料時下一頁失敗，錯誤訊息＋Retry 附加在清單尾端，既有的列保留。</Rule>
 <Rule component="task-list" id="narrow">視窗寬度小於 720px 時整個面板隱藏。</Rule>
 </ul>
@@ -120,6 +154,8 @@ Generate 左側 task 清單的單列：72px 縮圖＋名稱／狀態／建立時
 <State component="task-browser" state="selection-limit" label="selection limit · 200 checked" frame="min-w-[1120px] flex h-[520px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-browser" state="empty" label="empty · no tasks yet" frame="min-w-[1120px] flex h-[520px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-browser" state="no-match" label="empty · search no match" frame="min-w-[1120px] flex h-[520px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-browser" state="no-match-project" label="empty · search in a project" frame="min-w-[1120px] flex h-[520px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-toolbar" state="move" label="toolbar · Move to open" frame="min-w-[1120px] h-[480px] rounded-lg border border-line-subtle bg-surface" />
 <State component="task-browser" state="empty-discard" label="empty · Discard filter" frame="min-w-[1120px] flex h-[520px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-browser" state="empty-unflag" label="empty · Unflag filter" frame="min-w-[1120px] flex h-[520px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-browser" state="empty-pin" label="empty · Pin filter" frame="min-w-[1120px] flex h-[520px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
@@ -144,7 +180,7 @@ Generate 左側 task 清單的單列：72px 縮圖＋名稱／狀態／建立時
 <Rule component="task-browser" id="layout">整塊 `bg-surface`、填滿可用寬高。左側保留 **task-list** 的 40px 直條（篩選與 Grid view 不變；Grid view 用 selected 樣式表示目前是格狀檢視，再按一次回到清單；頂端收合鈕在 browser 模式不放，留白），右側是工具列加格狀區：工具列固定在上方，格狀區獨立捲動（細捲軸）；工具列的縮圖大小滑桿調的是欄數：卡片永遠撐滿寬度（`repeat(<欄數>, 1fr)`），滑桿每一格換一個欄數，往右放大＝欄數變少；可選欄數依格狀區寬度算出，上限讓卡寬不低於 190px（最寬的狀態 badge 加日期與時間仍放得下一列），下限讓卡寬不超過 400px，初始取接近 200px 的卡寬，偏好的欄數記住、寬度變了就夾在範圍內，間距 12px、內距 8px。卡片下方資訊為名稱一列，加上狀態 badge 靠左、10px muted 日期與時間靠右的一列；日期（`YYYY-MM-DD`）與時間之間留 6px，不用逗號串成一串。</Rule>
 <Rule component="task-browser" id="marquee">在格狀區空白處按下拖曳會畫出框選矩形（`border-accent bg-accent/15`），框到的卡片即時變成 checked；拖曳期間不選取文字。從勾選鈕或 flag 鈕起手不會開始框選。</Rule>
 <Rule component="task-browser" id="selection-reset">搜尋或篩選變更時清空勾選；勾選中的 task 因搜尋／篩選離開目前結果時，自動從勾選移除。</Rule>
-<Rule component="task-browser" id="empty-error">空狀態與載入失敗用 L0 StatusMessage regular，在格狀區置中：完全沒有 task 是「No tasks yet / Generated tasks will appear here.」；有搜尋文字而無結果是「No matching tasks / Try another search or filter.」；沒有搜尋、只篩一個 flag 時用該 flag 的專屬文案；沒有搜尋、多個 flag 篩選無結果是「No matching tasks / Try a different task filter.」。空狀態不放按鈕。</Rule>
+<Rule component="task-browser" id="empty-error">空狀態與載入失敗用 L0 StatusMessage regular，在格狀區置中：完全沒有 task 是「No tasks yet / Generated tasks will appear here.」（範圍是沒有 task 的 Project 時用 task-list 的 project-empty 文案）；有搜尋文字而無結果是「No matching tasks / Try another search or filter.」，範圍是 Project 或 Unsorted 時照 task-list 的 project-empty 換說明並加「Search all tasks」；沒有搜尋、只篩一個 flag 時用該 flag 的專屬文案；沒有搜尋、多個 flag 篩選無結果是「No matching tasks / Try a different task filter.」。空狀態不放按鈕。</Rule>
 <Rule component="task-browser" id="loading">首次載入以 16 張骨架卡整組替換格子。捲到底載入下一頁時格子尾端附加 4 張骨架卡。已有資料時下一頁失敗，在格子尾端附加 regular 載入失敗訊息＋Retry，既有卡片保留；沒有資料時失敗則整個格狀區換成置中的失敗訊息。</Rule>
 <Rule component="task-browser" id="overlays">點縮圖開啟審片模式（**task-review**，縮圖上游標為 zoom-in），點下方資訊選取這個 task（右側 Detail 顯示它）；沒有輸出圖的 task（輸出張數 0：queued、running、failed）縮圖不開審片模式，游標維持一般，點縮圖等同點資訊。Ctrl／⌘＋單擊在兩處都是切換勾選，hover 時右上的勾選框照舊可用。卡片未選取、未勾選時 hover 整張加 `bg-hover` 底色。刪除確認 dialog 與審片模式疊在本檢視之上，各自見對應元件。</Rule>
 </ul>
@@ -152,11 +188,12 @@ Generate 左側 task 清單的單列：72px 縮圖＋名稱／狀態／建立時
 #### 工具列
 
 <ul class="ds-rules">
-<Rule component="task-toolbar" id="bar">工具列只有一列 48px（左右 8px，底部 `border-b border-line-subtle` 畫在 48px 內），與 **task-list** 清單欄頂端的搜尋同高、同位置、同 baseline。平常：左側 234px 搜尋欄（與 task-list 的搜尋同寬）（28px 高、左側 14px Search icon，只靠 placeholder「task name or task ID...」說明，不顯示 label，搜尋字與 task-list 共用）；篩選恰好為 Discard 時右側多一顆「Delete discarded」。最右端固定是縮圖大小滑桿（112px：左小格圖示、滑軌、右大格圖示；前面有其他內容時以 20px 直線分隔），設定記在這台裝置。沒有標題、沒有收回鈕（回到清單用直條的 Grid view）。</Rule>
+<Rule component="task-toolbar" id="bar">工具列只有一列 48px（左右 8px，底部 `border-b border-line-subtle` 畫在 48px 內），與 **task-list** 清單欄頂端的切換鈕同高、同中線。平常：最左是 200px **task-project** 切換鈕，接著 234px 搜尋欄（與 task-list 的搜尋同寬；勾選時右側動作放不下，這兩個先縮，最小 120／140px）（28px 高、左側 14px Search icon，只靠 placeholder「task name or task ID...」說明，不顯示 label，搜尋字與 task-list 共用）；篩選恰好為 Discard 時右側多一顆「Delete discarded」。最右端固定是縮圖大小滑桿（112px：左小格圖示、滑軌、右大格圖示；前面有其他內容時以 20px 直線分隔），設定記在這台裝置。沒有標題、沒有收回鈕（回到清單用直條的 Grid view）。</Rule>
 <Rule component="task-toolbar" id="filter-buttons">Flag 篩選在左側直條，只有 icon（見 **task-list**），名稱只在 hover 時以提示顯示；選中用 selected 樣式，未選中 `text-fg-muted`。可多選；全部取消或三項全選都回到 All（不篩選），所以畫面上不會同時亮三個 flag。順序固定 All、Unflag、Pin、Discard。</Rule>
 <Rule component="task-toolbar" id="actions">有勾選時搜尋欄保留在左側（桌面慣例：工具列不因勾選而換掉；勾選中改搜尋字會依 selection-reset 清空勾選）。左側放「範圍」：搜尋欄右邊緊接一個「N selected ✕」chip（`h-7 bg-selected`，✕ 為 20px 取消鈕，Esc 同效），沒有勾選時不出現。右側放「動作」：flag 三段（Unflag／Pin／Discard，意思是把勾選的 task 設成哪一種）、20px 直線分隔、刪除鈕（soft danger「Delete N tasks」），危險按鈕永遠在最右。三段維持各自 flag 的顏色：平常 Pin／Discard 用 soft 色、Unflag 為 muted；勾到的 task 全部是同一狀態時，那一段換成實心色（Pin／Discard 用該 flag 的底色＋ink 字色，Unflag 用 selected 樣式），狀態混合時不亮任何一段。不提供全選。</Rule>
+<Rule component="task-toolbar" id="move">勾選時右側動作最前面是 soft「Move to」（FolderInput icon），與 flag 三段以 20px 直線分隔。按下開與 **task-project** 相同版面的選單（240px，貼齊按鈕左下），差別是動作列只有「New」、沒有 All tasks；勾選的 task 全部已在的那一個停用並以 muted「current」取代數字。選一項就把勾選的 task 一次搬過去（全部成功或全部不動），完成後勾選清空；選 New project… 先開 **generate-project-dialog**，建立後再搬入。搬出目前範圍的 task 從結果中消失；失敗進 Header（error），同批次 flag。</Rule>
 <Rule component="task-toolbar" id="limit">一次最多勾選 200 筆：超出的部分不會被勾入（框選會截斷到 200），同時在 Header 的 Issue chip 加一則 warning；勾選數降回上限以下時自動消失。批次 flag 更新失敗也進 Header（error）。</Rule>
-<Rule component="task-toolbar" id="delete-discarded">「Delete discarded」只在篩選恰好為 Discard、而且沒有勾選時出現，靠右放在搜尋那一列；有勾選時由勾選群組取代。</Rule>
+<Rule component="task-toolbar" id="delete-discarded">「Delete discarded」只在範圍為 All tasks、篩選恰好為 Discard、而且沒有勾選時出現（它刪的是全部 discarded task，不限於某個 Project），靠右放在搜尋那一列；有勾選時由勾選群組取代。</Rule>
 <Rule component="task-toolbar" id="confirm-dialogs">刪除類按鈕一律先開確認 dialog，按鈕文字不加刪節號。執行中按鈕停用，外觀依 L0 Button disabled。</Rule>
 </ul>
 
@@ -503,14 +540,40 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 
 </Rules>
 
+## Project dialog
+
+新增與重新命名 Project 的 dialog。
+
+<Gallery min="520px">
+<State component="generate-project-dialog" state="create" label="new · empty" frame="relative h-[240px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-project-dialog" state="create-filled" label="new · filled" frame="relative h-[240px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-project-dialog" state="saving" label="new · saving" frame="relative h-[240px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-project-dialog" state="rename" label="rename" frame="relative h-[240px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-project-dialog" state="duplicate" label="rename · name taken" frame="relative h-[260px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+</Gallery>
+
+<Rules component="generate-project-dialog">
+
+<ul class="ds-rules">
+<Rule component="generate-project-dialog" id="layout">外框、header、footer 同 **generate-confirm-dialog** 的 structure 與寬度（`w-[420px]`），body 只有一個 L0 Text field「Name」，開啟時聚焦（rename 時全選原名稱）。footer 是 Cancel 與 accent「Create」／「Rename」，Enter 等同按下。</Rule>
+<Rule component="generate-project-dialog" id="validate">名稱去頭尾空白後不可為空（確認鈕停用），最長 80 字。名稱不分大小寫不可與其他 Project 重複：重複時欄位用 L0 Text field error 與 hint「A project named “…” already exists.」，確認鈕停用。Rename 時名稱沒變也停用。</Rule>
+<Rule component="generate-project-dialog" id="submit">送出中依 L0 Dialog pending，確認鈕文案「Creating」／「Renaming」；失敗時 dialog 保持開啟並顯示錯誤條。New project 成功後範圍切到新的 Project（從 Move to 開的則改成把勾選的 task 搬進去，範圍不變）。</Rule>
+</ul>
+
+</Rules>
+
 ## Confirm dialog
 
-刪除 task 前的確認：單一 task、批次刪除選取或標記的 task。
+刪除 task 前的確認：單一 task、批次刪除選取或標記的 task，以及刪除 Project。
 
 <Gallery min="520px">
 <State component="generate-confirm-dialog" state="task-delete" label="task · delete" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="generate-confirm-dialog" state="task-delete-error" label="task · delete · error" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="generate-confirm-dialog" state="batch-delete" label="batch · selected" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-confirm-dialog" state="project-delete" label="project · keep tasks" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-confirm-dialog" state="project-delete-tasks" label="project · delete tasks" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-confirm-dialog" state="project-delete-active" label="project · tasks still generating" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-confirm-dialog" state="project-delete-error" label="project · error" frame="relative h-[340px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="generate-confirm-dialog" state="batch-discard-pending" label="batch · discard · pending" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 </Gallery>
 
@@ -521,6 +584,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <Rule component="generate-confirm-dialog" id="backdrop">Backdrop `bg-backdrop`；dialog 置中，`rounded-lg border-line bg-surface shadow-2xl`。板上以 `absolute` 畫在固定高度的框內。</Rule>
 <Rule component="generate-confirm-dialog" id="width-error">刪除／封存類寬 `w-[420px]`；失敗時用 L0 Dialog 的錯誤條；footer 只放 Cancel（soft neutral）與確認鈕（soft danger），尺寸依 L0 Dialog footer。</Rule>
 <Rule component="generate-confirm-dialog" id="pending">確認進行中依 L0 Dialog pending：兩顆按鈕都用 L0 Button 停用樣式，確認鈕文案換成「Deleting...」；批次刪除在進行中也擋掉關閉，右上關閉鈕一併停用。</Rule>
+<Rule component="generate-confirm-dialog" id="project-delete">刪除 Project：說明寫出 task 數，body 是 L0 SegmentGroup「Keep tasks／Delete tasks」（預設 Keep tasks）加一行隨選項變的說明。Keep tasks：task 移到 Unsorted，task 與圖片都不動，確認鈕「Delete project」；Delete tasks：task 與只被它們用到的圖片一起從磁碟刪除，說明寫出圖片數，確認鈕「Delete project and N tasks」。Project 裡還有 queued／running 的 task 時 Delete tasks 停用，說明補一句還有幾個在生成。成功後範圍是被刪的 Project 時回到 All tasks。</Rule>
 <Rule component="generate-confirm-dialog" id="close-on-success">失敗時 dialog 保持開啟並在 footer 顯示錯誤；成功才關閉。</Rule>
 </ul>
 
@@ -533,14 +597,14 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
     <div class="flex min-h-0 flex-1 gap-1 overflow-hidden bg-shell px-1 pb-1">
         <Switch name="view">
             <Case state="workspace" label="workspace">
-                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none"><Slot name="list" component="task-list" states="default,empty,empty-pin,empty-filter,loading,error,loading-more,page-error,collapsed,collapsed-loading,collapsed-empty,collapsed-empty-filter,collapsed-no-match,draft" /></div>
+                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none"><Slot name="list" component="task-list" states="default,empty,empty-pin,empty-filter,loading,error,loading-more,page-error,collapsed,collapsed-loading,collapsed-empty,collapsed-empty-filter,collapsed-no-match,draft,project-menu,empty-project,no-match-project" /></div>
                 <section class="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-1">
                     <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none flex-col"><Slot name="prompt" component="prompt-panel" states="default,gutter-hidden,submitting,loading,issues" /></div>
                     <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-1 flex-col"><Slot name="stage" component="image-stage" states="multiple,single,empty,loading,source" /></div>
                 </section>
             </Case>
             <Case state="browser" label="task browser">
-                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle min-w-0 flex-1"><Slot name="browser" component="task-browser" states="default,search,filter-unflag,filter-pin,filter-multi,filter-discard,selection,selection-one,marquee,discard-selection,selection-limit,empty,no-match,empty-unflag,empty-pin,empty-filter,empty-discard,loading,error,loading-more,page-error" /></div>
+                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle min-w-0 flex-1"><Slot name="browser" component="task-browser" states="default,search,filter-unflag,filter-pin,filter-multi,filter-discard,selection,selection-one,marquee,discard-selection,selection-limit,empty,no-match,empty-unflag,empty-pin,empty-filter,empty-discard,loading,error,loading-more,page-error,no-match-project" /></div>
             </Case>
         </Switch>
         <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none"><Slot name="detail" component="task-detail" states="view,draft,loading,error,collapsed,failed" /></div>
@@ -558,6 +622,8 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
         <Case state="reference" label="reference image picker"><Slot name="reference" component="generate-reference-picker" states="single,loading,error,empty" /></Case>
         <Case state="delete" label="delete task"><Slot name="delete" component="generate-confirm-dialog" states="task-delete,task-delete-error" /></Case>
         <Case state="batch-delete" label="delete selected"><Fixed component="generate-confirm-dialog" state="batch-delete" /></Case>
+        <Case state="project-new" label="new project"><Slot name="project-dialog" component="generate-project-dialog" states="create,create-filled,saving,rename,duplicate" /></Case>
+        <Case state="project-delete" label="delete project"><Slot name="project-delete" component="generate-confirm-dialog" states="project-delete,project-delete-tasks,project-delete-active,project-delete-error" /></Case>
         <Case state="batch-discard" label="delete discarded"><Fixed component="generate-confirm-dialog" state="batch-discard-pending" /></Case>
     </Switch>
 </Screen>
@@ -567,6 +633,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <ul class="ds-rules">
 <Rule component="generate-screen" id="columns">Header 固定 36px；其下三欄以 `border-r`／`border-l border-line` 分隔，不留縫。</Rule>
 <Rule component="generate-screen" id="widths">Task list 是 40px 直條＋清單欄：展開時清單欄 250px（合計 290px），收合時清單欄寬度由縮圖撐開；Task detail 展開寬度固定（見 task-detail panel）、收合 40px。兩側各自收合，工作區吃掉其餘寬度。</Rule>
+<Rule component="generate-screen" id="project">Project 切換鈕（**task-project**）是 Task 面板的一部分：清單在搜尋上方、Task browser 在搜尋左側，切換檢視時都在面板左上。範圍只影響 Task 面板，不改變 Detail、Prompt 與 Stage 顯示的 task。其他裝置新增、改名、刪除 Project 或搬移 task 時即時同步。</Rule>
 <Rule component="generate-screen" id="workspace">工作區 Prompt panel 在上、Image stage 填滿剩餘高度；Stage 永遠存在，沒有圖時顯示自己的空狀態，不收掉。</Rule>
 <Rule component="generate-screen" id="browser">Task browser 取代 Task list 的清單欄與工作區，左側直條與右側 Task detail 都保留，選取的 task 兩邊同步。</Rule>
 <Rule component="generate-screen" id="browser-toolbar">Task browser 的篩選、搜尋與勾選都在工具列；各篩選下的卡片組成、空狀態文案與批次操作見 L1 Task browser，控制列的 browser 選單可逐一切換。</Rule>

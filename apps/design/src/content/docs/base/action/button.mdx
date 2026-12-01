@@ -27,6 +27,7 @@ import Rules from '@silent-pix/blueprint/components/Rules.astro'
 <ul class="ds-rules">
 <Rule component="button" id="variant-tone">Variant 表示視覺重量，tone 表示語意色：`solid` 是畫面上唯一的主要動作（Generate、Save、Add images、Save and connect），一個區塊最多一顆；`soft` 是一般動作與 dialog 的取消／確認；`ghost` 是低重量的次要動作（Clear、Show all）與工具列文字鈕。</Rule>
 <Rule component="button" id="tones">Tone 只有 `accent`／`neutral`／`danger`。破壞性動作（刪除、封存）一律 soft danger，不用 solid danger；solid neutral 與 ghost accent／ghost danger 已定義但目前畫面不使用，新增前先確認 soft 是否足夠。未指定時預設為 soft neutral。</Rule>
+<Rule component="button" id="on-elevated">放在 elevated 表面（選單、popover）裡的 soft neutral 改用 `bg-hover text-fg-secondary`、hover `bg-selected`：預設的 `bg-elevated` 與底色相同會看不見。accent 與 danger 不變。</Rule>
 <Rule component="button" id="outline">Outline 是 ghost 加上 `border-line`：實線用於獨立的次要動作（Clear、參考圖來源連結），虛線用於「從其他地方挑選」的入口（Search image library），與 L0 file-drop 的虛線框成對出現。</Rule>
 <Rule component="button" id="flag-tones">Task flag 的 Pin／Discard 是唯二的額外 tone，只用 soft 重量（`bg-pin/22`、`bg-discard/22`），Unflag 是 ghost neutral；顏色只在 flag 動作上出現，不挪作他用。</Rule>
 </ul>
