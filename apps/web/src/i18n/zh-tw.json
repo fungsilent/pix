@@ -205,7 +205,10 @@
             "message": "生成的任務會顯示在此。",
             "noMatchTitle": "沒有符合條件的任務",
             "filterMessage": "請嘗試其他任務篩選條件。",
-            "searchMessage": "請嘗試其他搜尋字詞或篩選條件。"
+            "searchMessage": "請嘗試其他搜尋字詞或篩選條件。",
+            "projectTitle": "這個 Project 還沒有 task",
+            "projectMessage": "在這裡生成的 task 會加進這個 Project。",
+            "scopeSearchMessage": "{{name}} 裡沒有符合的 task。"
         },
         "outputs": {
             "loading": "載入任務輸出中…",
@@ -255,7 +258,22 @@
             "details": "詳細"
         },
         "draftSourceTask": "task",
-        "discardDraft": "捨棄草稿"
+        "discardDraft": "捨棄草稿",
+        "project": {
+            "title": "Project",
+            "all": "全部 Task",
+            "unsorted": "未分類",
+            "find": "搜尋 Project...",
+            "new": "新增",
+            "rename": "重新命名",
+            "delete": "刪除",
+            "recent": "最近使用",
+            "results": "Project · {{count}} / {{total}}",
+            "noMatch": "沒有符合的 Project",
+            "create": "建立「{{name}}」",
+            "noProjects": "還沒有 Project。可以依想法或 workflow 測試把 task 分組。",
+            "searchAll": "搜尋全部 Task"
+        }
     },
     "image": {
         "title": "圖片",

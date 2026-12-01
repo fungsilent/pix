@@ -1,3 +1,4 @@
+import { Search } from 'lucide-solid'
 import { createMemo, createReaction, createSignal, Show } from 'solid-js'
 import { Portal } from 'solid-js/web'
 
@@ -17,13 +18,16 @@ import { TaskBatchDeleteDialog } from '#/pages/generate/components/task/browser/
 import { TaskBrowserGrid } from '#/pages/generate/components/task/browser/TaskBrowserGrid'
 import { TaskBrowserToolbar } from '#/pages/generate/components/task/browser/TaskBrowserToolbar'
 import { TaskBrowserViewer } from '#/pages/generate/components/task/browser/TaskBrowserViewer'
+import { TaskProjectMobileChip, TaskProjectPicker, TaskProjectSwitcher } from '#/pages/generate/components/task/project/TaskProject'
 import { taskFilterEmptyCopy } from '#/pages/generate/components/task/TaskFilterChips'
 import { TaskRail } from '#/pages/generate/components/task/TaskRail'
+import { createProjectScope } from '#/pages/generate/hooks/createProjectScope'
 import { useGenerateSession } from '#/pages/generate/state/session'
 import { createIssueSource, toFailureIssue } from '#/store/issue'
 import { mergeClasses } from '#/utils/style'
 
 import type { TaskApi } from '@silent-pix/shared'
+import type { ProjectScope } from '#/data/task/task.query'
 import type { SelectedFlag } from '#/pages/generate/components/task/browser/TaskBrowserToolbar'
 import type { AppIssue } from '#/store/issue'
 import type { JSX } from 'solid-js'
@@ -103,9 +107,35 @@ export function TaskBrowser(props: TaskBrowserProps) {
         generateSession.setFeedSearch(search)
     }
 
+    const projectScope = createProjectScope()
+    const [pickerOpen, setPickerOpen] = createSignal(false)
+    const changeProject = (scope: ProjectScope) => {
+        selection.clear()
+        projectScope.select(scope)
+    }
+    const emptyCopy = () => {
+        const copy = taskFilterEmptyCopy(generateSession.feedFilter(), projectScope.name())
+        return copy.searchAll
+            ? {
+                ...copy, action: {
+                    label: t('task.project.searchAll'),
+                    icon: (
+                        <Search
+                            size={14}
+                            strokeWidth={1.8}
+                        />
+                    ),
+                    soft: true,
+                    onClick: () => changeProject('all'),
+                },
+            }
+            : copy
+    }
+
     const showPermanentDelete = () => {
         const taskFlags = generateSession.state.feedTaskFlags
-        return taskFlags?.length === 1 && taskFlags[0] === 'discard'
+        // 刪的是全部 discarded，只在 All tasks 提供
+        return projectScope.scope() === 'all' && taskFlags?.length === 1 && taskFlags[0] === 'discard'
     }
 
     const setSelectedFlags = (flag: TaskApi.TaskFlag | null) => {
@@ -159,6 +189,20 @@ export function TaskBrowser(props: TaskBrowserProps) {
                 class='flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface'
             >
                 <TaskBrowserToolbar
+                    project={props.mobile
+                        ? (
+                            <TaskProjectMobileChip
+                                scope={projectScope}
+                                open={pickerOpen()}
+                                onToggle={() => setPickerOpen(open => !open)}
+                            />
+                        )
+                        : (
+                            <TaskProjectSwitcher
+                                scope={projectScope}
+                                onSelect={changeProject}
+                            />
+                        )}
                     search={generateSession.state.feedSearch}
                     selectedCount={selectedTaskIds().length}
                     selectedFlag={selectedFlag()}
@@ -174,13 +218,22 @@ export function TaskBrowser(props: TaskBrowserProps) {
                     mobile={props.mobile}
                 />
 
+                <Show when={props.mobile && pickerOpen()}>
+                    <TaskProjectPicker
+                        scope={projectScope}
+                        onSelect={changeProject}
+                        classes={{ root: 'flex-1 pt-2.5 pb-[72px]' }}
+                        onClose={() => setPickerOpen(false)}
+                    />
+                </Show>
                 <TaskBrowserGrid
+                    hidden={props.mobile && pickerOpen()}
                     taskIds={taskIds}
                     taskById={taskById}
                     focusedTaskId={() => generateSession.state.selectedTaskId}
                     thumbnailGrid={thumbnailGrid}
                     selectedTaskIds={selectedTaskIds}
-                    emptyCopy={taskFilterEmptyCopy(generateSession.feedFilter())}
+                    emptyCopy={emptyCopy()}
                     loading={taskFeedQuery.isLoading}
                     hasData={taskFeedQuery.data !== undefined}
                     error={taskFeedQuery.isError}

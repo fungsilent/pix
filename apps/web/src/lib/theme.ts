@@ -7,6 +7,7 @@ export const theme = {
     },
     selected: 'bg-selected text-fg hover:bg-selected',
     card: 'overflow-hidden rounded-lg border border-line-subtle',
+    softOnElevated: 'bg-hover hover:bg-selected',
     mobilePill: 'mobile-pill fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto flex w-fit items-center gap-1 rounded-full border border-line bg-elevated p-1 shadow-popover',
     /*
      * Flag 分兩件事：縮圖左上的角摺是「狀態」，常駐且不可點；

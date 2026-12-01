@@ -12,6 +12,7 @@ type StatusMessageSize = 'regular' | 'compact'
 type StatusMessageAction = {
     label: string
     icon?: JSX.Element
+    soft?: boolean
     onClick: () => void
 }
 
@@ -122,8 +123,8 @@ export function StatusMessage(props: StatusMessageProps) {
             <Show when={action()}>
                 {value => (
                     <Button
-                        variant={props.kind === 'empty' ? 'solid' : 'soft'}
-                        tone={props.kind === 'empty' ? 'accent' : 'neutral'}
+                        variant={props.kind === 'empty' && !value().soft ? 'solid' : 'soft'}
+                        tone={props.kind === 'empty' && !value().soft ? 'accent' : 'neutral'}
                         size={compact() ? 'compact' : undefined}
                         classes={{ root: compact() ? '' : 'mt-1' }}
                         onClick={() => value().onClick()}

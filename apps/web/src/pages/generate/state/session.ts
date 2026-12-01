@@ -5,6 +5,7 @@ import { reconcile } from 'solid-js/store'
 import { v4 as uuidv4 } from 'uuid'
 import { z } from 'zod'
 
+import { useProjectListQuery } from '#/data/project/project.query'
 import { subscribeTasksRemoved } from '#/data/task/task.event'
 import { useCreateTaskMutation } from '#/data/task/task.query'
 import { useRefreshWorkflowList } from '#/data/workflow/workflow.query'
@@ -23,7 +24,7 @@ import { createPromptLayout } from '#/pages/generate/state/prompt-layout'
 import { createReferenceImage } from '#/pages/generate/state/reference-image'
 
 import type { TaskApi } from '@silent-pix/shared'
-import type { TaskFeedFilter } from '#/data/task/task.query'
+import type { ProjectScope, TaskFeedFilter } from '#/data/task/task.query'
 import type { GenerateValues } from '#/pages/generate/form'
 import type { GenerateIssue } from '#/pages/generate/issue'
 
@@ -56,6 +57,7 @@ type GenerateUiState = {
     selectedTaskId: string | undefined
     feedTaskFlags: TaskApi.TaskFilterFlag[] | undefined
     feedSearch: string
+    feedProject: ProjectScope
     browserOpen: boolean
     submitIssues: GenerateIssue[]
     submitToken: number
@@ -70,6 +72,7 @@ function createGenerateSession() {
         selectedTaskId: undefined,
         feedTaskFlags: undefined,
         feedSearch: '',
+        feedProject: readStorage(storageKeys.generate.taskProject, z.string()) ?? 'all',
         browserOpen: readStorage(storageKeys.generate.taskBrowserOpen, z.boolean()) ?? false,
         submitIssues: [],
         submitToken: 0,
@@ -99,6 +102,11 @@ function createGenerateSession() {
                 store.set('feedSearch', search)
             },
 
+            setFeedProject(project: ProjectScope) {
+                store.set('feedProject', project)
+                writeStorage(storageKeys.generate.taskProject, project)
+            },
+
             setBrowserOpen(open: boolean) {
                 store.set('browserOpen', open)
                 writeStorage(storageKeys.generate.taskBrowserOpen, open)
@@ -118,7 +126,21 @@ function createGenerateSession() {
     const promptLayout = createPromptLayout()
 
     // MARK: Task selection
-    const feedFilter = (): TaskFeedFilter => ({ search: uiStore.state.feedSearch, taskFlags: uiStore.state.feedTaskFlags })
+    const feedFilter = (): TaskFeedFilter => ({
+        search: uiStore.state.feedSearch,
+        taskFlags: uiStore.state.feedTaskFlags,
+        project: uiStore.state.feedProject,
+    })
+
+    // 記住的 Project 已被刪除時回到 All tasks
+    const projectListQuery = useProjectListQuery()
+    createEffect(() => {
+        const scope = uiStore.state.feedProject
+        const projects = projectListQuery.data
+        if (projects && scope !== 'all' && scope !== 'unsorted' && !projects.some(project => project.id === scope)) {
+            uiStore.setFeedProject('all')
+        }
+    })
 
     onCleanup(subscribeTasksRemoved(taskIds => {
         const selectedTaskId = uiStore.state.selectedTaskId

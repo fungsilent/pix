@@ -13,6 +13,7 @@ export const storageKeys = {
         taskBrowserOpen: 'generate.task-browser-open',
         taskBrowserColumns: 'generate.task-browser-columns',
         taskListCollapsed: 'generate.task-list-collapsed',
+        taskProject: 'generate.task-project',
         detailCollapsed: 'generate.detail-collapsed',
     },
     compare: {

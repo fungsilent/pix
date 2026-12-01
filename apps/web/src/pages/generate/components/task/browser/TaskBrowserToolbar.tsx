@@ -17,10 +17,12 @@ import { mergeClasses } from '#/utils/style'
 
 import type { TaskApi } from '@silent-pix/shared'
 import type { ThumbnailGrid } from '#/components/image/ThumbnailSize'
+import type { JSX } from 'solid-js'
 
 export type SelectedFlag = 'unflag' | TaskApi.TaskFlag | undefined
 
 type TaskBrowserToolbarProps = {
+    project: JSX.Element
     search: string
     selectedCount: number
     selectedFlag: SelectedFlag
@@ -42,10 +44,6 @@ const flagSegment = {
     discard: { active: theme.taskFlag.discard.active, idle: 'bg-discard/22 text-discard-fg hover:bg-discard/32' },
 }
 
-/*
- * 一列 48px（底線畫在 48px 內），與 Task list 頂端的搜尋同高、同寬、同 baseline。左側是「範圍」（搜尋、勾選 chip），
- * 右側是「動作」（flag 三段、刪除），最右固定是縮圖大小滑桿。
- */
 export function TaskBrowserToolbar(props: TaskBrowserToolbarProps) {
     const segment = (flag: 'unflag' | TaskApi.TaskFlag) => mergeClasses(
         'h-6 gap-1.5 rounded px-2.5 text-xs font-medium',
@@ -54,7 +52,10 @@ export function TaskBrowserToolbar(props: TaskBrowserToolbarProps) {
 
     return (
         <div class='flex h-12 shrink-0 items-center gap-3 border-b border-line-subtle bg-surface px-2'>
-            <div class={props.mobile ? 'flex min-w-0 flex-1' : 'flex w-[234px] shrink-0'}>
+            <div class={props.mobile ? 'flex w-[148px] shrink-0' : 'flex w-[200px] min-w-[120px] shrink'}>
+                {props.project}
+            </div>
+            <div class={props.mobile ? 'flex min-w-0 flex-1' : 'flex w-[234px] min-w-[140px] shrink'}>
                 <Text
                     label={t('task.search')}
                     value={props.search}

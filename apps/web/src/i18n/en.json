@@ -205,7 +205,10 @@
             "message": "Generated tasks will appear here.",
             "noMatchTitle": "No matching tasks",
             "filterMessage": "Try a different task filter.",
-            "searchMessage": "Try another search or filter."
+            "searchMessage": "Try another search or filter.",
+            "projectTitle": "No tasks in this project",
+            "projectMessage": "Tasks you generate here are added to it.",
+            "scopeSearchMessage": "Nothing in {{name}} matches this search."
         },
         "outputs": {
             "loading": "Loading task outputs...",
@@ -256,7 +259,22 @@
             "details": "Details"
         },
         "draftSourceTask": "task",
-        "discardDraft": "Discard draft"
+        "discardDraft": "Discard draft",
+        "project": {
+            "title": "Project",
+            "all": "All tasks",
+            "unsorted": "Unsorted",
+            "find": "Find project...",
+            "new": "New",
+            "rename": "Rename",
+            "delete": "Delete",
+            "recent": "Recent",
+            "results": "Projects · {{count}} of {{total}}",
+            "noMatch": "No matching projects",
+            "create": "Create “{{name}}”",
+            "noProjects": "No projects yet. Group tasks by idea or workflow test.",
+            "searchAll": "Search all tasks"
+        }
     },
     "image": {
         "title": "Image",

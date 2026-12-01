@@ -47,26 +47,27 @@ export function TaskFilterChips(props: TaskFilterChipsProps) {
     )
 }
 
-/*
- * 目前 feed 篩選下的空狀態文案，Task list 與 Task browser 共用：
- * 有搜尋字串 → 搜尋無結果；只篩一個 flag → 該 flag 專屬文案；多個 flag → 篩選無結果；都沒有 → 尚無 task。
- */
-export function taskFilterEmptyCopy(filter: TaskFeedFilter) {
+export function taskFilterEmptyCopy(filter: TaskFeedFilter, scopeName: string) {
     const flags = filter.taskFlags
+    const scoped = filter.project !== 'all'
 
     if (filter.search.trim() !== '') {
-        return { title: t('task.empty.noMatchTitle'), message: t('task.empty.searchMessage') }
+        return scoped
+            ? { title: t('task.empty.noMatchTitle'), message: t('task.empty.scopeSearchMessage', { name: scopeName }), searchAll: true }
+            : { title: t('task.empty.noMatchTitle'), message: t('task.empty.searchMessage'), searchAll: false }
     }
 
     if (flags === undefined) {
-        return { title: t('task.empty.title'), message: t('task.empty.message') }
+        return scoped && filter.project !== 'unsorted'
+            ? { title: t('task.empty.projectTitle'), message: t('task.empty.projectMessage'), searchAll: false }
+            : { title: t('task.empty.title'), message: t('task.empty.message'), searchAll: false }
     }
 
     if (flags.length === 1) {
         const flag = flags[0]!
 
-        return { title: t(`task.empty.${flag}Title`), message: t(`task.empty.${flag}Message`) }
+        return { title: t(`task.empty.${flag}Title`), message: t(`task.empty.${flag}Message`), searchAll: false }
     }
 
-    return { title: t('task.empty.noMatchTitle'), message: t('task.empty.filterMessage') }
+    return { title: t('task.empty.noMatchTitle'), message: t('task.empty.filterMessage'), searchAll: false }
 }

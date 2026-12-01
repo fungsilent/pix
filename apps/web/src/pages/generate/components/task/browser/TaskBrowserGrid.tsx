@@ -10,7 +10,7 @@ import { mergeClasses } from '#/utils/style'
 
 import type { TaskApi } from '@silent-pix/shared'
 import type { ThumbnailGrid } from '#/components/image/ThumbnailSize'
-import type { Accessor } from 'solid-js'
+import type { Accessor, JSX } from 'solid-js'
 
 const taskSkeletonCells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 const nextPageSkeletonCells = [0, 1, 2, 3]
@@ -21,7 +21,8 @@ type TaskBrowserGridProps = {
     focusedTaskId: Accessor<string | undefined>
     thumbnailGrid: ThumbnailGrid
     selectedTaskIds: Accessor<readonly string[]>
-    emptyCopy: { title: string, message: string }
+    emptyCopy: { title: string, message: string, action?: { label: string, icon: JSX.Element, soft: boolean, onClick: () => void } }
+    hidden?: boolean | undefined
     loading: boolean
     hasData: boolean
     error: boolean
@@ -90,6 +91,7 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
             class={mergeClasses(
                 'scrollbar-thin relative min-h-0 flex-1 overflow-y-auto bg-surface [scrollbar-gutter:stable]',
                 dragSelection.tracking() && 'select-none',
+                props.hidden && 'hidden',
             )}
             onPointerDown={props.mobile ? undefined : dragSelection.onPointerDown}
         >
@@ -130,6 +132,7 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
                                             kind='empty'
                                             title={props.emptyCopy.title}
                                             message={props.emptyCopy.message}
+                                            {...(props.emptyCopy.action ? { action: props.emptyCopy.action } : {})}
                                         />
                                     </div>
                                 </Show>

@@ -1,5 +1,5 @@
 import { FunnelX, Inbox, Search, SearchX } from 'lucide-solid'
-import { createMemo, For, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, For, on, Show } from 'solid-js'
 
 import { Loading } from '#/components/base/Loading'
 import { CollapseButton, createStoredCollapse, Panel, PanelContent } from '#/components/base/Panel'
@@ -11,8 +11,10 @@ import { createLoadOnScroll } from '#/lib/load-on-scroll'
 import { storageKeys } from '#/lib/storage'
 import { theme } from '#/lib/theme'
 import { TaskDraftItem, TaskItem, TaskItemSkeleton } from '#/pages/generate/components/task/list/TaskItem'
+import { TaskProjectMobileChip, TaskProjectPicker, TaskProjectSwitcher } from '#/pages/generate/components/task/project/TaskProject'
 import { taskFilterEmptyCopy } from '#/pages/generate/components/task/TaskFilterChips'
 import { TaskRail } from '#/pages/generate/components/task/TaskRail'
+import { createProjectScope } from '#/pages/generate/hooks/createProjectScope'
 import { useGenerateSession } from '#/pages/generate/state/session'
 import { createIssueSource, toFailureIssue } from '#/store/issue'
 import { mergeClasses } from '#/utils/style'
@@ -34,6 +36,26 @@ export function TaskList(props: TaskListProps) {
     const collapse = createStoredCollapse(storageKeys.generate.taskListCollapsed)
     const taskFeedQuery = useTaskFeedQuery(generateSession.feedFilter)
     const flagMutation = useTaskFlagMutation()
+    const projectScope = createProjectScope()
+    const [pickerOpen, setPickerOpen] = createSignal(false)
+    const emptyCopy = () => taskFilterEmptyCopy(generateSession.feedFilter(), projectScope.name())
+    const searchAllAction = () => emptyCopy().searchAll
+        ? {
+            action: {
+                label: t('task.project.searchAll'),
+                soft: true,
+                icon: (
+                    <Search
+                        size={13}
+                        strokeWidth={1.8}
+                    />
+                ),
+                onClick: () => projectScope.select('all'),
+            },
+        }
+        : {}
+    let viewport: HTMLElement | undefined
+    createEffect(on(projectScope.scope, () => viewport?.scrollTo({ top: 0 }), { defer: true }))
     createIssueSource(() => toFailureIssue('task-list-flag', () => t('task.title'), flagMutation.error, () => flagMutation.reset()))
     const loadOnScroll = createLoadOnScroll({
         canLoad: () => taskFeedQuery.hasNextPage
@@ -73,8 +95,32 @@ export function TaskList(props: TaskListProps) {
                             onFilterChange={generateSession.setFeedTaskFlags}
                             onNewDraft={props.onOpen}
                         />
-                        <div class={mergeClasses('flex min-h-0 min-w-0 flex-col', collapsed() ? 'w-[106px]' : props.fill ? 'flex-1' : 'w-[250px]')}>
-                            <div class='flex h-12 shrink-0 items-center border-b border-transparent px-2'>
+                        <div class={mergeClasses('flex min-h-0 min-w-0 flex-col gap-2.5 pt-2.5', collapsed() ? 'w-[106px]' : props.fill ? 'flex-1' : 'w-[250px]')}>
+                            <div class='flex shrink-0 px-2'>
+                                <div class='flex w-0 min-w-full'>
+                                    <Show
+                                        when={props.fill}
+                                        fallback={<TaskProjectSwitcher scope={projectScope} />}
+                                    >
+                                        <TaskProjectMobileChip
+                                            scope={projectScope}
+                                            open={pickerOpen()}
+                                            onToggle={() => setPickerOpen(open => !open)}
+                                        />
+                                    </Show>
+                                </div>
+                            </div>
+                            <Show when={props.fill && pickerOpen()}>
+                                <TaskProjectPicker
+                                    scope={projectScope}
+                                    classes={{ root: 'flex-1 pb-[72px]' }}
+                                    onClose={() => setPickerOpen(false)}
+                                />
+                            </Show>
+                            <div
+                                class='flex shrink-0 px-2'
+                                classList={{ hidden: props.fill && pickerOpen() }}
+                            >
                                 <div class='flex w-0 min-w-full'>
                                     <Text
                                         label={t('task.search')}
@@ -92,9 +138,13 @@ export function TaskList(props: TaskListProps) {
                                 </div>
                             </div>
                             <PanelContent
-                                viewportRef={loadOnScroll.setViewport}
+                                viewportRef={element => {
+                                    viewport = element
+                                    loadOnScroll.setViewport(element)
+                                }}
                                 classes={{
-                                    content: mergeClasses('gap-1', props.fill && 'pb-[72px]'),
+                                    root: mergeClasses(props.fill && pickerOpen() && 'hidden'),
+                                    content: mergeClasses('gap-1 py-0', props.fill && 'pb-[72px]'),
                                 }}
                             >
                                 <Show when={generateSession.state.draft}>
@@ -140,13 +190,19 @@ export function TaskList(props: TaskListProps) {
                                             fallback={(
                                                 <Show
                                                     when={!collapsed()}
-                                                    fallback={<CollapsedEmpty filter={generateSession.feedFilter()} />}
+                                                    fallback={(
+                                                        <CollapsedEmpty
+                                                            filter={generateSession.feedFilter()}
+                                                            copy={emptyCopy()}
+                                                        />
+                                                    )}
                                                 >
                                                     <StatusMessage
                                                         kind='empty'
                                                         size='compact'
-                                                        title={taskFilterEmptyCopy(generateSession.feedFilter()).title}
-                                                        message={taskFilterEmptyCopy(generateSession.feedFilter()).message}
+                                                        title={emptyCopy().title}
+                                                        message={emptyCopy().message}
+                                                        {...searchAllAction()}
                                                     />
                                                 </Show>
                                             )}
@@ -202,8 +258,8 @@ export function TaskList(props: TaskListProps) {
     )
 }
 
-function CollapsedEmpty(props: { filter: TaskFeedFilter }) {
-    const copy = () => taskFilterEmptyCopy(props.filter)
+function CollapsedEmpty(props: { filter: TaskFeedFilter, copy: { title: string, message: string } }) {
+    const copy = () => props.copy
     const icon = { size: 22, strokeWidth: 1.6 }
 
     return (

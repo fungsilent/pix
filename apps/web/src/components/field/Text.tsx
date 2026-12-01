@@ -13,6 +13,8 @@ type TextProps = {
     action?: JSX.Element
     icon?: JSX.Element
     onInput?: (value: string) => void
+    onKeyDown?: (event: KeyboardEvent) => void
+    inputRef?: (element: HTMLInputElement) => void
     placeholder?: string
     classes?: {
         root?: string
@@ -41,6 +43,7 @@ export function Text(props: TextProps) {
                         </span>
                     )}
                     <Field.Input
+                        ref={props.inputRef}
                         type='text'
                         value={props.value}
                         disabled={props.disabled}
@@ -53,6 +56,7 @@ export function Text(props: TextProps) {
                             props.classes?.input,
                         )}
                         onInput={event => props.onInput?.(event.currentTarget.value)}
+                        onKeyDown={event => props.onKeyDown?.(event)}
                     />
                 </div>
                 {props.action && (
