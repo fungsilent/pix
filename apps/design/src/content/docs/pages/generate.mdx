@@ -193,7 +193,7 @@ Generate 左側 task 清單的單列：72px 縮圖＋名稱／狀態／建立時
 <Rule component="task-toolbar" id="actions">有勾選時搜尋欄保留在左側（桌面慣例：工具列不因勾選而換掉；勾選中改搜尋字會依 selection-reset 清空勾選）。左側放「範圍」：搜尋欄右邊緊接一個「N selected ✕」chip（`h-7 bg-selected`，✕ 為 20px 取消鈕，Esc 同效），沒有勾選時不出現。右側放「動作」：flag 三段（Unflag／Pin／Discard，意思是把勾選的 task 設成哪一種）、20px 直線分隔、刪除鈕（soft danger「Delete N tasks」），危險按鈕永遠在最右。三段維持各自 flag 的顏色：平常 Pin／Discard 用 soft 色、Unflag 為 muted；勾到的 task 全部是同一狀態時，那一段換成實心色（Pin／Discard 用該 flag 的底色＋ink 字色，Unflag 用 selected 樣式），狀態混合時不亮任何一段。不提供全選。</Rule>
 <Rule component="task-toolbar" id="move">勾選時右側動作最前面是 soft「Move to」（FolderInput icon），與 flag 三段以 20px 直線分隔。按下開與 **task-project** 相同版面的選單（240px，貼齊按鈕左下），差別是動作列只有「New」、沒有 All tasks；勾選的 task 全部已在的那一個停用並以 muted「current」取代數字。選一項就把勾選的 task 一次搬過去（全部成功或全部不動），完成後勾選清空；選 New project… 先開 **generate-project-dialog**，建立後再搬入。搬出目前範圍的 task 從結果中消失；失敗進 Header（error），同批次 flag。</Rule>
 <Rule component="task-toolbar" id="limit">一次最多勾選 200 筆：超出的部分不會被勾入（框選會截斷到 200），同時在 Header 的 Issue chip 加一則 warning；勾選數降回上限以下時自動消失。批次 flag 更新失敗也進 Header（error）。</Rule>
-<Rule component="task-toolbar" id="delete-discarded">「Delete discarded」只在範圍為 All tasks、篩選恰好為 Discard、而且沒有勾選時出現（它刪的是全部 discarded task，不限於某個 Project），靠右放在搜尋那一列；有勾選時由勾選群組取代。</Rule>
+<Rule component="task-toolbar" id="delete-discarded">「Delete discarded」在篩選恰好為 Discard、而且沒有勾選時出現，刪的是目前範圍內的 discarded task（All tasks 是全部，Project 或 Unsorted 只刪那一區），靠右放在搜尋那一列；有勾選時由勾選群組取代。</Rule>
 <Rule component="task-toolbar" id="confirm-dialogs">刪除類按鈕一律先開確認 dialog，按鈕文字不加刪節號。執行中按鈕停用，外觀依 L0 Button disabled。</Rule>
 </ul>
 
@@ -575,6 +575,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <State component="generate-confirm-dialog" state="project-delete-active" label="project · tasks still generating" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="generate-confirm-dialog" state="project-delete-error" label="project · error" frame="relative h-[340px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="generate-confirm-dialog" state="batch-discard-pending" label="batch · discard · pending" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="generate-confirm-dialog" state="batch-discard-scope" label="batch · discard · in project" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 </Gallery>
 
 <Rules component="generate-confirm-dialog">
@@ -585,6 +586,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <Rule component="generate-confirm-dialog" id="width-error">刪除／封存類寬 `w-[420px]`；失敗時用 L0 Dialog 的錯誤條；footer 只放 Cancel（soft neutral）與確認鈕（soft danger），尺寸依 L0 Dialog footer。</Rule>
 <Rule component="generate-confirm-dialog" id="pending">確認進行中依 L0 Dialog pending：兩顆按鈕都用 L0 Button 停用樣式，確認鈕文案換成「Deleting...」；批次刪除在進行中也擋掉關閉，右上關閉鈕一併停用。</Rule>
 <Rule component="generate-confirm-dialog" id="project-delete">刪除 Project：說明寫出 task 數，body 是 L0 SegmentGroup「Keep tasks／Delete tasks」（預設 Keep tasks）加一行隨選項變的說明。Keep tasks：task 移到 Unsorted，task 與圖片都不動，確認鈕「Delete project」；Delete tasks：task 與只被它們用到的圖片一起從磁碟刪除，說明寫出圖片數，確認鈕「Delete project and N tasks」。Project 裡還有 queued／running 的 task 時 Delete tasks 停用，說明補一句還有幾個在生成。成功後範圍是被刪的 Project 時回到 All tasks。</Rule>
+<Rule component="generate-confirm-dialog" id="delete-discarded">刪除 discarded：範圍是 Project 或 Unsorted 時，標題改成「Delete discarded tasks in 〈範圍名稱〉?」，說明第一句改成「Permanently delete every discarded task in 〈範圍名稱〉.」，範圍名稱用 `font-medium text-fg` 標出，方便確認刪的是哪一區（見 batch-discard-scope）；All tasks 與其餘部分同 batch-discard-pending。</Rule>
 <Rule component="generate-confirm-dialog" id="close-on-success">失敗時 dialog 保持開啟並在 footer 顯示錯誤；成功才關閉。</Rule>
 </ul>
 
@@ -624,7 +626,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
         <Case state="batch-delete" label="delete selected"><Fixed component="generate-confirm-dialog" state="batch-delete" /></Case>
         <Case state="project-new" label="new project"><Slot name="project-dialog" component="generate-project-dialog" states="create,create-filled,saving,rename,duplicate" /></Case>
         <Case state="project-delete" label="delete project"><Slot name="project-delete" component="generate-confirm-dialog" states="project-delete,project-delete-tasks,project-delete-active,project-delete-error" /></Case>
-        <Case state="batch-discard" label="delete discarded"><Fixed component="generate-confirm-dialog" state="batch-discard-pending" /></Case>
+        <Case state="batch-discard" label="delete discarded"><Slot name="batch-discard" component="generate-confirm-dialog" states="batch-discard-pending,batch-discard-scope" /></Case>
     </Switch>
 </Screen>
 
