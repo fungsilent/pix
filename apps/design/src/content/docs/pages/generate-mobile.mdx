@@ -127,7 +127,7 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
 <Rule component="task-list" id="mobile-width">40px 直條（New draft、Grid view、篩選、Refresh），清單欄撐滿剩餘寬度。沒有收合鈕，清單一直是展開的樣子；直條頂端的 48px 照樣保留，與切換鈕同中線。</Rule>
 <Rule component="task-list" id="mobile-project">清單欄頂端同桌面：第一行 **task-project** 切換鈕（同桌面 28px，名稱後多一個 muted task 數），第二行搜尋欄。點切換鈕不開浮動選單，而是用 Project 選單取代切換鈕以下的整個清單欄（沒有外框與陰影，直條不動），切換鈕保持 `bg-selected`、箭頭改向上。選單內容與順序同桌面 task-project 的 menu，搜尋欄的位置與大小同清單的搜尋欄（28px，切換時不跳動），動作鈕同高 28px，列高與段距同桌面（32px、10px）；開啟時不自動聚焦搜尋欄（避免鍵盤蓋住選單）；Recent 撐滿剩餘高度、在區內捲動。選一個範圍或再點切換鈕回到清單。Task browser 工具列的切換鈕 148px，選單同樣取代格狀區。New／Rename／Delete 開的 dialog 照 Dialog 的 mobile-confirm 維持置中。</Rule>
 <Rule component="task-list" id="mobile-select">點列選取 task 後清單滑回、Task 頁從頂端顯示它；New draft 同樣關閉清單並回到頂端。只按 Tasks 關閉時保留原本的捲動位置。</Rule>
-<Rule component="task-list" id="mobile-refresh">直條上的 Refresh 鈕同桌面。另外在清單或 Browser 的捲動區頂端往下拉可以刷新：拉動時頂端出現 16px muted RefreshCw icon（沒有底色與外框），icon 隨拉動距離轉動；拉過 64px 放開就刷新，指示停在原位轉動，完成後收回；拉不到 64px 放開就收回、不刷新。刷新內容與失敗處理同桌面的 refresh。勾選模式中不能下拉刷新。</Rule>
+<Rule component="task-list" id="mobile-refresh">直條上的 Refresh 鈕同桌面。另外在清單或 Browser 的捲動區頂端往下拉可以刷新：拉動時頂端出現 16px muted RefreshCw icon（沒有底色與外框），表示可以下拉刷新，icon 隨拉動距離轉動；拉過 64px 放開就刷新，頂端指示收回，進行中改由直條的 Refresh 鈕表示（icon 轉動、按鈕停用，同按下 Refresh）；拉不到 64px 放開就收回、不刷新。刷新內容與失敗處理同桌面的 refresh。勾選模式中不能下拉刷新。</Rule>
 <Rule component="task-item" id="touch">觸控裝置上 Pin／Discard 鈕常駐在名稱那一行右側（不等 hover），名稱一直讓位；點一下就改該筆 flag，不必經過勾選。</Rule>
 </ul>
 
