@@ -160,6 +160,7 @@
         "title": "任務",
         "singular": "任務",
         "draft": "草稿",
+        "refresh": "重新整理",
         "archived": "已封存",
         "status": {
             "queued": "排隊中",

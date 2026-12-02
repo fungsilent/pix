@@ -5,9 +5,10 @@ import { Loading } from '#/components/base/Loading'
 import { CollapseButton, createStoredCollapse, Panel, PanelContent } from '#/components/base/Panel'
 import { StatusMessage } from '#/components/base/StatusMessage'
 import { Text } from '#/components/field/Text'
-import { useTaskFeedQuery, useTaskFlagMutation } from '#/data/task/task.query'
+import { useRefreshTasks, useTaskFeedQuery, useTaskFlagMutation } from '#/data/task/task.query'
 import { t } from '#/lib/i18n'
 import { createLoadOnScroll } from '#/lib/load-on-scroll'
+import { createPullRefresh, PullRefreshIndicator } from '#/lib/pull-refresh'
 import { storageKeys } from '#/lib/storage'
 import { theme } from '#/lib/theme'
 import { draftSourceLabel, TaskDraftItem, TaskItem, TaskItemSkeleton } from '#/pages/generate/components/task/list/TaskItem'
@@ -35,6 +36,7 @@ export function TaskList(props: TaskListProps) {
     /* 建一次就好：JSX prop 是 getter，寫在 JSX 裡每次讀都會建新的 */
     const collapse = createStoredCollapse(storageKeys.generate.taskListCollapsed)
     const taskFeedQuery = useTaskFeedQuery(generateSession.feedFilter)
+    const pullRefresh = createPullRefresh({ enabled: () => true, onRefresh: useRefreshTasks() })
     const flagMutation = useTaskFlagMutation()
     const projectScope = createProjectScope()
     const [pickerOpen, setPickerOpen] = createSignal(false)
@@ -88,6 +90,7 @@ export function TaskList(props: TaskListProps) {
                             gridActive={false}
                             onFilterChange={generateSession.setFeedTaskFlags}
                             onNewDraft={props.onOpen}
+                            refresh={pullRefresh}
                         />
                         <div class={mergeClasses('flex min-h-0 min-w-0 flex-col gap-2.5 pt-2.5', collapsed() ? 'w-[106px]' : props.fill ? 'flex-1' : 'w-[250px]')}>
                             <div class='flex shrink-0 px-2'>
@@ -135,12 +138,14 @@ export function TaskList(props: TaskListProps) {
                                 viewportRef={element => {
                                     viewport = element
                                     loadOnScroll.setViewport(element)
+                                    if (props.fill) pullRefresh.bind(element)
                                 }}
                                 classes={{
                                     root: mergeClasses(props.fill && pickerOpen() && 'hidden'),
                                     content: mergeClasses('gap-1 py-0', props.fill && 'pb-[72px]'),
                                 }}
                             >
+                                <PullRefreshIndicator pull={pullRefresh} />
                                 <Show when={generateSession.state.draft}>
                                     <TaskDraftItem
                                         selected={generateSession.state.selectedTaskId === undefined}

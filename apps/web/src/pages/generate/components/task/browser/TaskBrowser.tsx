@@ -7,10 +7,12 @@ import { useMoveTasksMutation } from '#/data/project/project.query'
 import {
     useDeleteDiscardedTasksMutation,
     useDeleteSelectedTasksMutation,
+    useRefreshTasks,
     useTaskFeedQuery,
     useTaskFlagMutation,
 } from '#/data/task/task.query'
 import { t } from '#/lib/i18n'
+import { createPullRefresh } from '#/lib/pull-refresh'
 import { storageKeys } from '#/lib/storage'
 import { theme } from '#/lib/theme'
 import { MobileSelectionBar } from '#/pages/generate/components/mobile/MobileBar'
@@ -63,6 +65,10 @@ export function TaskBrowser(props: TaskBrowserProps) {
         viewerOpen,
     })
     const { selectedTaskIds, selectionLimitWarning } = selection
+    const pullRefresh = createPullRefresh({
+        enabled: () => !props.mobile || selectedTaskIds().length === 0,
+        onRefresh: useRefreshTasks(),
+    })
     const issues = createMemo<AppIssue[]>(() => {
         const next: AppIssue[] = []
 
@@ -210,6 +216,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
                 gridActive
                 onFilterChange={changeFilter}
                 onNewDraft={props.onOpen}
+                refresh={pullRefresh}
             />
             <section
                 class='flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface'
@@ -291,6 +298,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
                         else generateSession.setBrowserOpen(false)
                     }}
                     onDiscardDraft={props.onDiscardDraft}
+                    pullRefresh={pullRefresh}
                 />
 
                 <Show when={props.mobile && props.barMount}>

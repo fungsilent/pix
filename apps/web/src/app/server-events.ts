@@ -4,9 +4,8 @@ import { event } from '@silent-pix/shared'
 import { handleHealthSnapshot } from '#/data/app/app.event'
 import { refreshImageListCache } from '#/data/image/image.cache'
 import { handleProjectChanged, handleProjectRemoved } from '#/data/project/project.event'
-import { projectKeys } from '#/data/project/project.key'
+import { refreshTaskQueries } from '#/data/task/task.cache'
 import { handleTaskChanged, handleTaskCreated, handleTaskRemoved } from '#/data/task/task.event'
-import { taskKeys } from '#/data/task/task.key'
 import { handleWorkflowChanged, handleWorkflowRemoved } from '#/data/workflow/workflow.event'
 import { workflowKeys } from '#/data/workflow/workflow.key'
 import { clientId, getApiEndpoint } from '#/lib/api-client'
@@ -37,9 +36,8 @@ export function startServerEvents(queryClient: QueryClient): () => void {
 
             if (hasConnected) {
                 /* 斷線期間錯過的事件，相關 domain 都要補 */
-                void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+                void refreshTaskQueries(queryClient)
                 void queryClient.invalidateQueries({ queryKey: workflowKeys.all })
-                void queryClient.invalidateQueries({ queryKey: projectKeys.all })
                 void refreshImageListCache(queryClient)
                 return
             }

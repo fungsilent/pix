@@ -160,6 +160,7 @@
         "title": "Tasks",
         "singular": "Task",
         "draft": "Draft",
+        "refresh": "Refresh",
         "archived": "archived",
         "status": {
             "queued": "Queued",

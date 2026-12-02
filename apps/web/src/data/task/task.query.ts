@@ -4,6 +4,7 @@ import { refreshImageListCache } from '#/data/image/image.cache'
 import { projectKeys } from '#/data/project/project.key'
 import { taskApi } from '#/data/task/task.api'
 import {
+    refreshTaskQueries,
     updateCreatedTaskCache,
     updateRenamedTaskCache,
     updateTaskFlagsCache,
@@ -58,6 +59,12 @@ export function useTaskFeedQuery(filter: Accessor<TaskFeedFilter>) {
             getNextPageParam: lastPage => lastPage.nextCursor,
         }
     })
+}
+
+export function useRefreshTasks() {
+    const queryClient = useQueryClient()
+
+    return () => refreshTaskQueries(queryClient)
 }
 
 export function useTaskFeedFirstId(filter: Accessor<TaskFeedFilter>) {

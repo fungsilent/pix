@@ -5,11 +5,13 @@ import { StatusMessage } from '#/components/base/StatusMessage'
 import { createDragSelection } from '#/lib/drag-selection'
 import { t } from '#/lib/i18n'
 import { createLoadOnScroll } from '#/lib/load-on-scroll'
+import { PullRefreshIndicator } from '#/lib/pull-refresh'
 import { TaskBrowserCard, TaskDraftCard } from '#/pages/generate/components/task/browser/TaskBrowserCard'
 import { mergeClasses } from '#/utils/style'
 
 import type { TaskApi } from '@silent-pix/shared'
 import type { ThumbnailGrid } from '#/components/image/ThumbnailSize'
+import type { PullRefresh } from '#/lib/pull-refresh'
 import type { Accessor, JSX } from 'solid-js'
 
 const taskSkeletonCells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
@@ -42,6 +44,7 @@ type TaskBrowserGridProps = {
     draftFocused: boolean
     onSelectDraft: () => void
     onDiscardDraft: () => void
+    pullRefresh: PullRefresh
 }
 
 export function TaskBrowserGrid(props: TaskBrowserGridProps) {
@@ -100,7 +103,8 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
             ref={element => {
                 setSelectionContainerElement(element)
                 loadOnScroll.setViewport(element)
-                if (!props.mobile) props.thumbnailGrid.observe(element)
+                if (props.mobile) props.pullRefresh.bind(element)
+                else props.thumbnailGrid.observe(element)
             }}
             class={mergeClasses(
                 'scrollbar-thin relative min-h-0 flex-1 overflow-y-auto bg-surface [scrollbar-gutter:stable]',
@@ -109,6 +113,7 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
             )}
             onPointerDown={props.mobile ? undefined : dragSelection.onPointerDown}
         >
+            <PullRefreshIndicator pull={props.pullRefresh} />
             <Show
                 when={!props.loading}
                 fallback={(
