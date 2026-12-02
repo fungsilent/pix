@@ -289,6 +289,7 @@ Generate 工作區中央的成品展示區：目前選取 task 的大圖、右�
 <State component="image-stage" state="queued" label="queued · no output yet" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="running" label="running · no output yet" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="failed" label="failed · no output" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="image-stage" state="draft" label="draft · no source images" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="loading" label="loading" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="source" label="draft · source task images" frame="flex h-80 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 </Gallery>
@@ -300,9 +301,9 @@ Generate 工作區中央的成品展示區：目前選取 task 的大圖、右�
 <Rule component="image-stage" id="actions">右上三顆依序是 expand、compare（加入比較）、use as reference（設為參考圖），全部 size-8 L0 glass recipe、icon 15／stroke 1.8。</Rule>
 <Rule component="image-stage" id="paging-strip">左右切換（`size-8` glass、icon 18）與縮圖列只在 2 張以上出現。縮圖列 `h-20 bg-stage-strip`，選取縮圖 `opacity-100 ring-2 ring-stage-fg`，其他 `opacity-60 hover:opacity-100`，右端 `n / total`。鍵盤 ←／→ 循環切換，焦點在輸入框時不攔。</Rule>
 <Rule component="image-stage" id="loading">Loading 時不鋪 skeleton、也不說 No image（還不知道有沒有圖）：只留底色，右上控制項 invisible 保留位置，整區不可互動。</Rule>
-<Rule component="image-stage" id="empty">沒圖、不是 loading、也不屬於下方 status 的情況時，置中放 L0 StatusMessage regular empty：中性 icon 方塊（Image）＋標題「No image」，不放按鈕；右上控制項仍然在，不隨 empty 隱藏。</Rule>
-<Rule component="image-stage" id="status">Task 是 queued、running，或 failed 而且沒有輸出時，不顯示「No image」，改顯示狀態 placeholder，色調與 icon 同 task-item 的 placeholder：整區鋪該狀態色的斜向淡漸層（`from-\{tone\}/[0.14] to-\{tone\}/[0.04]`），置中是 StatusMessage 的排法，icon 方塊改成 `bg-\{tone\}-soft`、`border-\{tone\}/25`、`text-\{tone\}-fg`（warning Clock／info LoaderCircle／danger ImageOff），標題就是狀態名稱（Queued／Running／Failed，同狀態 badge），不放說明與按鈕。失敗原因只在 Task info 顯示。右上控制項同 empty。輸出出現後就換成圖片。</Rule>
-<Rule component="image-stage" id="draft-source">草稿來自 task 時，顯示來源 task 的輸出圖（行為與一般相同，可 expand、compare、use as reference），左上加 `h-6` glass 小標「Source」表示這不是草稿的結果；來源 task 還在生成時跟著更新，被刪除後回到 empty。New draft 與 Metadata 草稿沒有來源圖，維持 empty。</Rule>
+<Rule component="image-stage" id="empty">沒圖、不是 loading、也不屬於下方 status（含草稿）的情況時，置中放 L0 StatusMessage regular empty：中性 icon 方塊（Image）＋標題「No image」，不放按鈕；右上控制項仍然在，不隨 empty 隱藏。</Rule>
+<Rule component="image-stage" id="status">Task 是 queued、running，或 failed 而且沒有輸出時，不顯示「No image」，改顯示狀態 placeholder，色調與 icon 同 task-item 的 placeholder：整區鋪該狀態色的斜向淡漸層（`from-\{tone\}/[0.14] to-\{tone\}/[0.04]`），置中是 StatusMessage 的排法，icon 方塊改成 `bg-\{tone\}-soft`、`border-\{tone\}/25`、`text-\{tone\}-fg`（warning Clock／info LoaderCircle／danger ImageOff），標題就是狀態名稱（Queued／Running／Failed，同狀態 badge），不放說明與按鈕。失敗原因只在 Task info 顯示。右上控制項同 empty。輸出出現後就換成圖片。草稿沒有來源圖時同樣不說「No image」，改顯示 Draft placeholder：不鋪漸層，icon 方塊同 empty 但改虛線框（`border-dashed border-line`）與 Pencil，標題「Draft」，與 task-item 的草稿縮圖同一套。</Rule>
+<Rule component="image-stage" id="draft-source">草稿來自 task 時，顯示來源 task 的輸出圖（行為與一般相同，可 expand、compare、use as reference），左上加 `h-6` glass 小標「Source」表示這不是草稿的結果；來源 task 還在生成時跟著更新，被刪除後回到 empty。New draft、Metadata 草稿，以及來源 task 還沒有輸出時，顯示 status 的 Draft placeholder。</Rule>
 </ul>
 
 </Rules>
@@ -610,7 +611,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
                 <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none"><Slot name="list" component="task-list" states="default,empty,empty-pin,empty-filter,loading,error,loading-more,page-error,refreshing,collapsed,collapsed-loading,collapsed-empty,collapsed-empty-filter,collapsed-no-match,draft,project-menu,empty-project,no-match-project" /></div>
                 <section class="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-1">
                     <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none flex-col"><Slot name="prompt" component="prompt-panel" states="default,gutter-hidden,submitting,loading,issues" /></div>
-                    <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-1 flex-col"><Slot name="stage" component="image-stage" states="multiple,single,empty,queued,running,failed,loading,source" /></div>
+                    <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-1 flex-col"><Slot name="stage" component="image-stage" states="multiple,single,empty,queued,running,failed,draft,loading,source" /></div>
                 </section>
             </Case>
             <Case state="browser" label="task browser">

@@ -49,9 +49,11 @@ import Case from '@silent-pix/blueprint/components/Case.astro'
 <State component="generate-mobile-stage" state="queued-top" label="queued · top · 240px" frame="w-[382px] bg-shell" />
 <State component="generate-mobile-stage" state="running-top" label="running · top · 240px" frame="w-[382px] bg-shell" />
 <State component="generate-mobile-stage" state="failed-top" label="failed · top · 240px" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="draft-top" label="draft · top · 240px" frame="w-[382px] bg-shell" />
 <State component="generate-mobile-stage" state="queued-docked" label="queued · docked" frame="w-[382px] bg-shell" />
 <State component="generate-mobile-stage" state="running-docked" label="running · docked" frame="w-[382px] bg-shell" />
 <State component="generate-mobile-stage" state="failed-docked" label="failed · docked" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="draft-docked" label="draft · docked" frame="w-[382px] bg-shell" />
 </Gallery>
 
 <Rules component="generate-mobile-stage">
@@ -61,7 +63,7 @@ import Case from '@silent-pix/blueprint/components/Case.astro'
 <Rule component="generate-mobile-stage" id="fit">在頂端時圖片完整顯示（contain）；內容卡往上蓋時，圖片隨「看得到的高度」（內容卡頂端到圖片卡頂端，從圖片卡高度到 56px）由 contain 連續放大到填滿看得到的範圍（cover：至少與卡片同寬、至少與看得到的高度同高），圖片中心跟著看得到範圍的中心。停靠時露出條一定是圖片中段，沒有黑邊。</Rule>
 <Rule component="generate-mobile-stage" id="motion">放大與位移只跟捲動位置走，沒有額外動畫，往回捲時原路還原。多張時下方縮圖列先被內容卡蓋住，不算在看得到的高度內。</Rule>
 <Rule component="generate-mobile-stage" id="controls">右上的控制列、多張時的左右切換鈕位置不變，不跟圖片縮放；點圖片放大仍看完整原圖（Image viewer）。</Rule>
-<Rule component="generate-mobile-stage" id="status">沒有圖片時的狀態 placeholder（queued、running、failed）同 Generate 的 [image-stage status](/pages/generate/#image-stage/rules/status)，置中在看得到的範圍內；看得到的高度小於 120px 時（包含停靠）換成單行：左側距 12px，16px 狀態 icon 加 12px 狀態名稱，與右上控制列同一條中線，所以捲到哪裡都看得到目前狀態。漸層底照樣鋪滿，不隨捲動縮放。</Rule>
+<Rule component="generate-mobile-stage" id="status">沒有圖片時的狀態 placeholder（queued、running、failed、draft）同 Generate 的 [image-stage status](/pages/generate/#image-stage/rules/status)，置中在看得到的範圍內；停靠時是單行：左側距 12px，16px 狀態 icon 加 12px 狀態名稱，與右上控制列同一條中線，所以捲到哪裡都看得到目前狀態。看得到的高度從 140px 降到 100px 之間，置中那組依捲動位置淡出、單行同時淡入，同 motion 只跟捲動位置走、往回捲原路還原。漸層底照樣鋪滿，不隨捲動縮放。</Rule>
 </ul>
 
 </Rules>
