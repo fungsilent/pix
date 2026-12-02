@@ -22,6 +22,12 @@ export function GenerateStage(props: GenerateStageProps) {
     const imageTask = () => detail.task() ?? detail.sourceTask()
     const images = createMemo(() => imageTask()?.images ?? [])
     const [expanded, setExpanded] = createSignal(false)
+    const status = () => {
+        if (images().length > 0) return undefined
+        const task = detail.task()
+        if (task) return task.status === 'done' ? undefined : task.status
+        return detail.draft() ? 'draft' as const : undefined
+    }
 
     createEffect(on(() => imageTask()?.id, () => setExpanded(false)))
 
@@ -31,6 +37,7 @@ export function GenerateStage(props: GenerateStageProps) {
                 images={images()}
                 loading={detail.loading()}
                 source={detail.task() === undefined && detail.sourceTask() !== undefined}
+                status={status()}
                 keyboardEnabled={!overlayStore.isActive() && !expanded() && !detail.loading()}
                 selectedIndex={detail.imageIndex()}
                 onCompare={image => {

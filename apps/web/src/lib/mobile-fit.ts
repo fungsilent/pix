@@ -29,6 +29,11 @@ export function createMobileFit(options: MobileFitOptions) {
         return ratio ? Math.min(fitHeight.max, Math.max(fitHeight.min, width() / ratio)) : fitHeight.empty
     }
     const stageHeight = () => areaHeight() + (options.strip() ? stripHeight : 0)
+    /* 縮圖列在下方，先被蓋住 */
+    const visible = () => {
+        const fit = options.fit()
+        return fit ? Math.min(areaHeight(), Math.max(fit.peek, stageHeight() - fit.covered)) : undefined
+    }
     const box = createMemo(() => {
         const fit = options.fit()
         const ratio = options.aspect()
@@ -36,9 +41,8 @@ export function createMobileFit(options: MobileFitOptions) {
         if (!fit || !ratio || areaWidth === 0) return undefined
 
         const height = areaHeight()
-        /* 縮圖列在下方，先被蓋住 */
-        const visible = Math.min(height, Math.max(fit.peek, stageHeight() - fit.covered))
-        const progress = (height - visible) / (height - fit.peek)
+        const shown = visible() ?? height
+        const progress = (height - shown) / (height - fit.peek)
         const contain = Math.min(areaWidth, height * ratio)
         const cover = Math.max(areaWidth, fit.peek * ratio)
         const imageWidth = contain + (cover - contain) * progress
@@ -46,11 +50,11 @@ export function createMobileFit(options: MobileFitOptions) {
 
         return {
             left: `${(areaWidth - imageWidth) / 2}px`,
-            top: `${visible / 2 - imageHeight / 2}px`,
+            top: `${shown / 2 - imageHeight / 2}px`,
             width: `${imageWidth}px`,
             height: `${imageHeight}px`,
         }
     })
 
-    return { setArea, stageHeight, box }
+    return { setArea, stageHeight, visible, box }
 }

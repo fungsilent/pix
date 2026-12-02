@@ -29,22 +29,44 @@ type TaskThumbnailProps = {
     children?: JSX.Element
 }
 
-/* 沒縮圖時依狀態顯示：狀態色的斜向淡漸層底＋同色 icon；done 維持中性 */
+export type TaskPendingStatus = Exclude<TaskApi.TaskStatus, 'done'>
+
+export const taskStatusTone: Record<TaskPendingStatus, { gradient: string, border: string, iconBox: string, text: string }> = {
+    queued: {
+        gradient: 'bg-gradient-to-br from-warning/[0.14] to-warning/[0.04]',
+        border: 'border-warning/15',
+        iconBox: 'border-warning/25 bg-warning-soft',
+        text: 'text-warning-fg',
+    },
+    running: {
+        gradient: 'bg-gradient-to-br from-info/[0.14] to-info/[0.04]',
+        border: 'border-info/15',
+        iconBox: 'border-info/25 bg-info-soft',
+        text: 'text-info-fg',
+    },
+    failed: {
+        gradient: 'bg-gradient-to-br from-danger/[0.14] to-danger/[0.04]',
+        border: 'border-danger/15',
+        iconBox: 'border-danger/25 bg-danger-soft',
+        text: 'text-danger-fg',
+    },
+}
+
 const placeholderMap: Record<TaskApi.TaskStatus, TaskPlaceholderMeta> = {
     done: {
         class: 'border-line-subtle bg-elevated text-fg-muted',
         label: () => t('task.thumbnail.none'),
     },
     queued: {
-        class: 'border-warning/15 bg-gradient-to-br from-warning/[0.14] to-warning/[0.04] text-warning-fg',
+        class: mergeClasses(taskStatusTone.queued.border, taskStatusTone.queued.gradient, taskStatusTone.queued.text),
         label: () => t('task.thumbnail.queued'),
     },
     running: {
-        class: 'border-info/15 bg-gradient-to-br from-info/[0.14] to-info/[0.04] text-info-fg',
+        class: mergeClasses(taskStatusTone.running.border, taskStatusTone.running.gradient, taskStatusTone.running.text),
         label: () => t('task.thumbnail.running'),
     },
     failed: {
-        class: 'border-danger/15 bg-gradient-to-br from-danger/[0.14] to-danger/[0.04] text-danger-fg',
+        class: mergeClasses(taskStatusTone.failed.border, taskStatusTone.failed.gradient, taskStatusTone.failed.text),
         label: () => t('task.thumbnail.failed'),
     },
 }
@@ -96,7 +118,7 @@ type TaskPlaceholderIconProps = {
     size: number
 }
 
-function TaskPlaceholderIcon(props: TaskPlaceholderIconProps) {
+export function TaskPlaceholderIcon(props: TaskPlaceholderIconProps) {
     const iconProps = () => ({
         class: props.class,
         size: props.size,

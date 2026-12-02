@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Columns2, Expand, Image as ImageIcon, ImagePlus } from 'lucide-solid'
+import { ChevronLeft, ChevronRight, Columns2, Expand, Image as ImageIcon, ImagePlus, Pencil } from 'lucide-solid'
 import { For, Show } from 'solid-js'
 
 import { Button } from '#/components/base/Button'
@@ -10,16 +10,19 @@ import { t } from '#/lib/i18n'
 import { createHotkeys } from '#/lib/interaction'
 import { createMobileFit } from '#/lib/mobile-fit'
 import { theme } from '#/lib/theme'
+import { TaskPlaceholderIcon, taskStatusTone } from '#/pages/generate/components/task/TaskThumbnail'
 import { mergeClasses } from '#/utils/style'
 
 import type { ImageApi } from '@silent-pix/shared'
 import type { MobileFit } from '#/lib/mobile-fit'
+import type { TaskPendingStatus } from '#/pages/generate/components/task/TaskThumbnail'
 
 type ImageStageProps = {
     images: ImageApi.ImageResource[]
     keyboardEnabled: boolean
     loading: boolean
     source?: boolean
+    status?: StageStatusKind | undefined
     selectedIndex: number
     onCompare: (image: ImageApi.ImageResource) => void
     onExpand: () => void
@@ -88,16 +91,28 @@ export function ImageStage(props: ImageStageProps) {
                     when={selectedImage()}
                     fallback={(
                         <Show when={!props.loading}>
-                            <StatusMessage
-                                kind='empty'
-                                title={t('generate.noImage')}
-                                icon={(
-                                    <ImageIcon
-                                        size={21}
-                                        strokeWidth={1.5}
+                            <Show
+                                when={props.status}
+                                fallback={(
+                                    <StatusMessage
+                                        kind='empty'
+                                        title={t('generate.noImage')}
+                                        icon={(
+                                            <ImageIcon
+                                                size={21}
+                                                strokeWidth={1.5}
+                                            />
+                                        )}
                                     />
                                 )}
-                            />
+                            >
+                                {status => (
+                                    <StageStatus
+                                        status={status()}
+                                        visible={mobileFit.visible()}
+                                    />
+                                )}
+                            </Show>
                         </Show>
                     )}
                 >
@@ -214,5 +229,85 @@ export function ImageStage(props: ImageStageProps) {
                 </div>
             </Show>
         </section>
+    )
+}
+
+type StageStatusKind = TaskPendingStatus | 'draft'
+
+type StageStatusProps = {
+    status: StageStatusKind
+    visible: number | undefined
+}
+
+const statusFade = { from: 140, to: 100 }
+const draftTone = { gradient: '', iconBox: 'border-dashed border-line bg-elevated', text: 'text-fg-muted' }
+
+function StageStatusIcon(props: { status: StageStatusKind, size: number }) {
+    return (
+        <Show
+            when={props.status !== 'draft' && props.status}
+            fallback={(
+                <Pencil
+                    size={props.size}
+                    strokeWidth={1.6}
+                />
+            )}
+        >
+            {status => (
+                <TaskPlaceholderIcon
+                    status={status()}
+                    class=''
+                    size={props.size}
+                />
+            )}
+        </Show>
+    )
+}
+
+function StageStatus(props: StageStatusProps) {
+    const tone = () => props.status === 'draft' ? draftTone : taskStatusTone[props.status]
+    const label = () => props.status === 'draft' ? t('task.draft') : t(`task.status.${props.status}`)
+    /* 1 = 置中、0 = 單行；桌面沒有 visible，一直置中 */
+    const centered = () => props.visible === undefined
+        ? 1
+        : Math.min(1, Math.max(0, (props.visible - statusFade.to) / (statusFade.from - statusFade.to)))
+
+    return (
+        <>
+            <div class={mergeClasses('pointer-events-none absolute inset-0', tone().gradient)} />
+            <Show when={centered() > 0}>
+                <div
+                    class='pointer-events-none absolute inset-x-0 top-0 flex h-full items-center justify-center'
+                    style={{
+                        'height': props.visible === undefined ? undefined : `${props.visible}px`,
+                        'opacity': centered(),
+                    }}
+                >
+                    <StatusMessage
+                        kind='empty'
+                        title={label()}
+                        icon={(
+                            <StageStatusIcon
+                                status={props.status}
+                                size={22}
+                            />
+                        )}
+                        classes={{ icon: mergeClasses(tone().iconBox, tone().text) }}
+                    />
+                </div>
+            </Show>
+            <Show when={centered() < 1}>
+                <div
+                    class={mergeClasses('pointer-events-none absolute left-3 top-4 flex h-6 items-center gap-2', tone().text)}
+                    style={{ opacity: 1 - centered() }}
+                >
+                    <StageStatusIcon
+                        status={props.status}
+                        size={16}
+                    />
+                    <span class='text-xs font-medium text-fg'>{label()}</span>
+                </div>
+            </Show>
+        </>
     )
 }
