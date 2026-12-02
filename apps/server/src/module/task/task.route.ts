@@ -118,7 +118,7 @@ export const taskRoutes = new Elysia({ name: 'task-routes', prefix: '/task' })
 
             const taskSnapshot = await taskService.snapshot(databaseClient.database, taskId)
             if (taskSnapshot) {
-                publishEvent('task.changed', { task: taskSnapshot }, {
+                publishEvent('task.changed', { tasks: [taskSnapshot] }, {
                     excludeClientId: headers['client-id'],
                 })
             }
@@ -155,8 +155,8 @@ export const taskRoutes = new Elysia({ name: 'task-routes', prefix: '/task' })
                 databaseClient.database,
                 result.data.tasks.map(task => task.id),
             )
-            for (const task of taskSnapshots) {
-                publishEvent('task.changed', { task }, {
+            if (taskSnapshots.length > 0) {
+                publishEvent('task.changed', { tasks: taskSnapshots }, {
                     excludeClientId: headers['client-id'],
                 })
             }
@@ -189,8 +189,8 @@ export const taskRoutes = new Elysia({ name: 'task-routes', prefix: '/task' })
             }
 
             const taskSnapshots = await taskService.snapshotMany(databaseClient.database, result.data.taskIds)
-            for (const task of taskSnapshots) {
-                publishEvent('task.changed', { task }, {
+            if (taskSnapshots.length > 0) {
+                publishEvent('task.changed', { tasks: taskSnapshots }, {
                     excludeClientId: headers['client-id'],
                 })
             }

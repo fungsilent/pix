@@ -81,22 +81,36 @@ export function updateCreatedTaskSnapshotCache(
         : updateTaskFeed(current, scope, toTaskListItem(task)))
 }
 
-export function updateTaskSnapshotCache(
+export function updateTaskSnapshotsCache(
     queryClient: QueryClient,
-    task: Event.Task.Snapshot,
+    tasks: readonly Event.Task.Snapshot[],
 ): void {
-    queryClient.setQueryData<Event.Task.Snapshot>(
-        taskKeys.snapshot(task.id),
-        task,
-    )
+    for (const task of tasks) {
+        queryClient.setQueryData<Event.Task.Snapshot>(
+            taskKeys.snapshot(task.id),
+            task,
+        )
+        queryClient.setQueryData<TaskApi.GetTaskResponse>(
+            taskKeys.detail({ taskId: task.id }),
+            current => current ? applySnapshot(current, task) : current,
+        )
+    }
 
-    writeTaskFeeds(queryClient, (current, scope) => scope.search
-        ? { data: current, invalidate: true }
-        : updateTaskFeed(current, scope, toTaskListItem(task)))
-    queryClient.setQueryData<TaskApi.GetTaskResponse>(
-        taskKeys.detail({ taskId: task.id }),
-        current => current ? applySnapshot(current, task) : current,
-    )
+    const items = tasks.map(toTaskListItem)
+    writeTaskFeeds(queryClient, (current, scope) => {
+        if (scope.search) {
+            return { data: current, invalidate: true }
+        }
+
+        let data = current
+        let invalidate = false
+        for (const item of items) {
+            const result = updateTaskFeed(data, scope, item)
+            data = result.data
+            invalidate ||= result.invalidate
+        }
+        return { data, invalidate }
+    })
 }
 
 export function updateTaskFlagsCache(

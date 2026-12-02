@@ -39,7 +39,7 @@ export const taskExecution = {
 
             const task = await taskService.snapshot(database, taskId)
             if (task) {
-                publishEvent('task.changed', { task })
+                publishEvent('task.changed', { tasks: [task] })
             }
         }
         const failTask = async (error: unknown): Promise<void> => {

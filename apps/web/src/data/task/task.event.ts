@@ -1,6 +1,6 @@
 import { refreshImageListCache } from '#/data/image/image.cache'
 import { projectKeys } from '#/data/project/project.key'
-import { removeTaskCache, updateCreatedTaskSnapshotCache, updateTaskSnapshotCache } from '#/data/task/task.cache'
+import { removeTaskCache, updateCreatedTaskSnapshotCache, updateTaskSnapshotsCache } from '#/data/task/task.cache'
 
 import type { Event } from '@silent-pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
@@ -11,7 +11,7 @@ export function handleTaskChanged(
     queryClient: QueryClient,
     event: Event.Task.Changed,
 ): void {
-    updateTaskSnapshotCache(queryClient, event.task)
+    updateTaskSnapshotsCache(queryClient, event.tasks)
     refreshImageListCache(queryClient)
     refreshProjectCounts(queryClient)
 }

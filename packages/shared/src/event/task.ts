@@ -20,7 +20,7 @@ export const created = z.object({
 
 export const changed = z.object({
     type: z.literal('task.changed'),
-    task: snapshot,
+    tasks: z.array(snapshot).min(1),
 })
 
 export const removed = z.object({
