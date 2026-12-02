@@ -46,15 +46,22 @@ import Case from '@silent-pix/blueprint/components/Case.astro'
 <State component="generate-mobile-stage" state="tall-top" label="2:3 · top · 360px (max) · contain" frame="w-[382px] bg-shell" />
 <State component="generate-mobile-stage" state="tall-mid" label="2:3 · halfway" frame="w-[382px] bg-shell" />
 <State component="generate-mobile-stage" state="tall-docked" label="2:3 · docked · cover" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="queued-top" label="queued · top · 240px" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="running-top" label="running · top · 240px" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="failed-top" label="failed · top · 240px" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="queued-docked" label="queued · docked" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="running-docked" label="running · docked" frame="w-[382px] bg-shell" />
+<State component="generate-mobile-stage" state="failed-docked" label="failed · docked" frame="w-[382px] bg-shell" />
 </Gallery>
 
 <Rules component="generate-mobile-stage">
 
 <ul class="ds-rules">
-<Rule component="generate-mobile-stage" id="height">圖片區高度 = 卡片寬 × 圖片高／寬，最高 360px、最低 160px：寬圖變矮、上下不留底色，直圖與方圖停在 360px、左右留底色。多張時另加 80px 縮圖列；沒有圖片或載入中時 240px。高度取自圖片資料，不等圖片載入；換張時跟著換。</Rule>
+<Rule component="generate-mobile-stage" id="height">圖片區高度 = 卡片寬 × 圖片高／寬，最高 360px、最低 160px：寬圖變矮、上下不留底色，直圖與方圖停在 360px、左右留底色。多張時另加 80px 縮圖列；沒有圖片或載入中時 240px。圖片載入完成前就是正確高度，載入後版面不跳動；換張時跟著換。</Rule>
 <Rule component="generate-mobile-stage" id="fit">在頂端時圖片完整顯示（contain）；內容卡往上蓋時，圖片隨「看得到的高度」（內容卡頂端到圖片卡頂端，從圖片卡高度到 56px）由 contain 連續放大到填滿看得到的範圍（cover：至少與卡片同寬、至少與看得到的高度同高），圖片中心跟著看得到範圍的中心。停靠時露出條一定是圖片中段，沒有黑邊。</Rule>
 <Rule component="generate-mobile-stage" id="motion">放大與位移只跟捲動位置走，沒有額外動畫，往回捲時原路還原。多張時下方縮圖列先被內容卡蓋住，不算在看得到的高度內。</Rule>
 <Rule component="generate-mobile-stage" id="controls">右上的控制列、多張時的左右切換鈕位置不變，不跟圖片縮放；點圖片放大仍看完整原圖（Image viewer）。</Rule>
+<Rule component="generate-mobile-stage" id="status">沒有圖片時的狀態 placeholder（queued、running、failed）同 Generate 的 [image-stage status](/pages/generate/#image-stage/rules/status)，置中在看得到的範圍內；看得到的高度小於 120px 時（包含停靠）換成單行：左側距 12px，16px 狀態 icon 加 12px 狀態名稱，與右上控制列同一條中線，所以捲到哪裡都看得到目前狀態。漸層底照樣鋪滿，不隨捲動縮放。</Rule>
 </ul>
 
 </Rules>
@@ -107,6 +114,7 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
 <Gallery min="480px">
 <State component="task-list" state="mobile" label="mobile · full width" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-surface" />
 <State component="task-list" state="mobile-project" label="mobile · Project picker" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-surface" />
+<State component="task-list" state="mobile-pull" label="mobile · pull to refresh" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-surface" />
 <State component="task-item" state="touch" label="touch · flag actions always shown" frame="w-[334px] overflow-hidden rounded-lg border border-line-subtle bg-surface p-2 pr-3" />
 <State component="task-item" state="touch-selected" label="touch · selected" frame="w-[334px] overflow-hidden rounded-lg border border-line-subtle bg-surface p-2 pr-3" />
 </Gallery>
@@ -114,9 +122,10 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
 <Rules component="task-list" part="mobile">
 
 <ul class="ds-rules">
-<Rule component="task-list" id="mobile-width">40px 直條（New draft、Grid view、篩選），清單欄撐滿剩餘寬度。沒有收合鈕，清單一直是展開的樣子；直條頂端的 48px 照樣保留，與切換鈕同中線。</Rule>
+<Rule component="task-list" id="mobile-width">40px 直條（New draft、Grid view、篩選、Refresh），清單欄撐滿剩餘寬度。沒有收合鈕，清單一直是展開的樣子；直條頂端的 48px 照樣保留，與切換鈕同中線。</Rule>
 <Rule component="task-list" id="mobile-project">清單欄頂端同桌面：第一行 **task-project** 切換鈕（同桌面 28px，名稱後多一個 muted task 數），第二行搜尋欄。點切換鈕不開浮動選單，而是用 Project 選單取代切換鈕以下的整個清單欄（沒有外框與陰影，直條不動），切換鈕保持 `bg-selected`、箭頭改向上。選單內容與順序同桌面 task-project 的 menu，搜尋欄的位置與大小同清單的搜尋欄（28px，切換時不跳動），動作鈕同高 28px，列高與段距同桌面（32px、10px）；開啟時不自動聚焦搜尋欄（避免鍵盤蓋住選單）；Recent 撐滿剩餘高度、在區內捲動。選一個範圍或再點切換鈕回到清單。Task browser 工具列的切換鈕 148px，選單同樣取代格狀區。New／Rename／Delete 開的 dialog 照 Dialog 的 mobile-confirm 維持置中。</Rule>
 <Rule component="task-list" id="mobile-select">點列選取 task 後清單滑回、Task 頁從頂端顯示它；New draft 同樣關閉清單並回到頂端。只按 Tasks 關閉時保留原本的捲動位置。</Rule>
+<Rule component="task-list" id="mobile-refresh">直條上的 Refresh 鈕同桌面。另外在清單或 Browser 的捲動區頂端往下拉可以刷新：拉動時頂端出現 16px muted RefreshCw icon（沒有底色與外框），icon 隨拉動距離轉動；拉過 64px 放開就刷新，指示停在原位轉動，完成後收回；拉不到 64px 放開就收回、不刷新。刷新內容與失敗處理同桌面的 refresh。勾選模式中不能下拉刷新。</Rule>
 <Rule component="task-item" id="touch">觸控裝置上 Pin／Discard 鈕常駐在名稱那一行右側（不等 hover），名稱一直讓位；點一下就改該筆 flag，不必經過勾選。</Rule>
 </ul>
 
@@ -128,10 +137,12 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
 
 <Gallery min="480px">
 <State component="task-browser" state="mobile" label="mobile · 2 columns" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-browser" state="mobile-draft" label="mobile · draft card" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-browser" state="mobile-selection" label="mobile · selection mode" frame="flex h-[640px] w-[382px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-card" state="touch" label="card · touch" frame="w-[170px] bg-surface p-2" />
 <State component="task-card" state="touch-select" label="card · selection mode" frame="w-[170px] bg-surface p-2" />
 <State component="task-card" state="touch-checked" label="card · checked" frame="w-[170px] bg-surface p-2" />
+<State component="task-card" state="touch-draft" label="card · draft" frame="w-[170px] bg-surface p-2" />
 </Gallery>
 
 <Rules component="task-browser" part="mobile">
@@ -139,6 +150,7 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
 <ul class="ds-rules">
 <Rule component="task-browser" id="mobile-grid">固定兩欄，間距與內距同桌面版；沒有縮圖大小滑桿，工具列只剩全寬搜尋。卡片資訊分兩列：狀態 badge 一列、日期與時間一列。</Rule>
 <Rule component="task-browser" id="mobile-tap">點縮圖開審片模式；點下方資訊選取 task 並回到 Task 頁。卡片上的 Pin／Discard 鈕同 task-item 的觸控規則常駐。</Rule>
+<Rule component="task-browser" id="mobile-draft">草稿卡同桌面的 draft-card；點卡片回到 Task 頁顯示草稿，右上的 × 常駐（觸控沒有 hover）。勾選模式中草稿卡不能勾選，點它不做任何事。</Rule>
 <Rule component="task-browser" id="mobile-selection">長按卡片進入勾選模式並勾選該卡；勾選模式中所有卡片右上的勾選框常駐，點卡片任何地方都是切換勾選（不開審片、不選取）。勾選數歸零或按下底部列的 ✕ 時離開勾選模式。沒有拖曳框選與 Ctrl／⌘＋單擊；搜尋或篩選變更時清空勾選，同桌面版。</Rule>
 </ul>
 
@@ -196,14 +208,14 @@ Tasks 開啟時從左側滑出、蓋住 Task 頁的清單：與桌面版相同�
             <Case state="tasks" label="task list">
                 <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
                     <Fixed component="generate-mobile-task" state="config" />
-                    <div class="absolute inset-0 flex overflow-hidden rounded-lg border border-line-subtle"><Slot name="list" component="task-list" states="mobile,mobile-project" /></div>
+                    <div class="absolute inset-0 flex overflow-hidden rounded-lg border border-line-subtle"><Slot name="list" component="task-list" states="mobile,mobile-project,mobile-pull" /></div>
                 </div>
                 <div class="absolute inset-x-3 bottom-3 z-30"><Fixed component="generate-mobile-bar" state="tasks" /></div>
             </Case>
             <Case state="browser" label="task browser">
                 <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
                     <Fixed component="generate-mobile-task" state="config" />
-                    <div class="absolute inset-0 flex overflow-hidden rounded-lg border border-line-subtle"><Slot name="browser" component="task-browser" states="mobile,mobile-selection" /></div>
+                    <div class="absolute inset-0 flex overflow-hidden rounded-lg border border-line-subtle"><Slot name="browser" component="task-browser" states="mobile,mobile-draft,mobile-selection" /></div>
                 </div>
                 <div class="absolute inset-x-3 bottom-3 z-30"><Slot name="browser-bar" component="generate-mobile-bar" states="tasks,selection" /></div>
             </Case>

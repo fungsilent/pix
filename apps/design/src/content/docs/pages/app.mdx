@@ -64,7 +64,7 @@ App 最上方 36px 的全域列，同時是視窗的標題列：模式選單、T
 <ul class="ds-rules">
 <Rule component="app-header" id="service-status">服務狀態燈：Server／DB／Comfy 全部正常時是 `size-7` ghost 鈕內一顆 8px 的 `bg-success` 光暈點，沒有文字。有服務斷線時點換成 6px `bg-danger`；從未連上時是 6px muted 點。鈕本身一律 ghost（不加紅底），展開時 `bg-selected`。任何狀態都不顯示文字，哪個服務斷線看 Popover。</Rule>
 <Rule component="app-header" id="status-popover">點狀態燈展開 `w-60` 的 Popover（靠右緣 bottom-end，見 L0 Popover）：Server／DB／Comfy 各一列，6px 狀態點、名稱、右側狀態文字（Connected／Not reachable／Unknown，一律 `text-fg-muted`；斷線由紅色狀態點表示）；下方分隔線後是 soft「Recheck」重新檢查。</Rule>
-<Rule component="app-header" id="status-source">Server 跟即時連線走。DB／Comfy 在即時連線首次建立前先用一次查詢結果墊著，之後只認即時狀態；斷線時 DB／Comfy 一律轉 unknown，不沿用最後一份結果。從未連上過時三段都是 unknown。</Rule>
+<Rule component="app-header" id="status-source">Server 跟即時連線走。DB／Comfy 在即時連線首次建立前先顯示一次檢查結果，連上後隨即時狀態更新；斷線時 DB／Comfy 一律轉 unknown，不沿用最後一份結果。從未連上過時三段都是 unknown。</Rule>
 </ul>
 
 </Rules>
@@ -113,7 +113,7 @@ Image viewer、dialog、picker 共用的疊加層區域，以及疊加層開著�
 <Rules component="app-overlay">
 
 <ul class="ds-rules">
-<Rule component="app-overlay" id="area">所有疊加層（Image viewer、dialog、picker）都放在同一個疊加層區域內：Desktop 是 Header 以下的整個視窗（標題列永遠露出，拖曳與視窗控制照常），Web 是整個視窗。疊加層的大小、置中、留白與最大高度都以這個區域為準，各元件不自己判斷平台。</Rule>
+<Rule component="app-overlay" id="area">所有疊加層（Image viewer、dialog、picker）都放在同一個疊加層區域內：Desktop 是 Header 以下的整個視窗（標題列永遠露出，拖曳與視窗控制照常），Web 是整個視窗。疊加層的大小、置中、留白與最大高度都以這個區域為準。</Rule>
 <Rule component="app-shell" id="cards">標題列以下的工作區是「外框＋卡片」：外框底色 `bg-shell`（比卡片暗一階但不是 canvas 的黑：dark `#121212`、light `#f5f5f5`），標題列也用同一個底色、不畫底線，兩者連成一片。能各自捲動、各自收合或用途獨立的區塊各自是一張 `rounded-lg border border-line-subtle` 的卡片（例如 Task list、Prompt、圖片區、Detail、Metadata 的檔案欄與結果欄），卡片之間與左右、底部留 4px，頂端直接接標題列，卡片之間不畫分隔線；同一區塊內的標題列、工具列與內容（例如 Compare 工作區的工具列與縮圖列、Task browser 的工具列與格狀區）仍在同一張卡片內用線分隔。疊加層與 dialog 不套用卡片外框。</Rule>
 <Rule component="app-header" id="overlay-open">Desktop 有疊加層開著時，整條標題列（含 Windows／Linux 的視窗控制）蓋上與下方疊加層同一層 `bg-backdrop` 遮罩，整個 App 一致變暗（同 VS Code）。遮罩只負責外觀、不攔截點擊：拖曳、雙擊放大／還原與視窗控制照常可用；App 控制（模式選單、Tools、Issue chip、服務狀態、Settings）另外停用，不可點擊、不可用鍵盤進入。macOS 原生視窗鈕由系統畫在最上層，不受影響。疊加層關閉後遮罩移除。</Rule>
 </ul>

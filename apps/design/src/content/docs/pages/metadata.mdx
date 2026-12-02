@@ -28,7 +28,7 @@ import Fixed from '@silent-pix/blueprint/components/Fixed.astro'
 <ul class="ds-rules">
 <Rule component="metadata-opening-screen" id="opening-screen">尚未開檔時沒有左側面板，整個工作區是開啟畫面：L0 StatusMessage regular guide，說明寫出可拖放的格式與「只在本機讀取、不上傳」，引導鈕是「Choose image」。本機處理只寫在這裡，不另外放標章。</Rule>
 <Rule component="metadata-opening-screen" id="drag-overlay">拖曳檔案經過視窗時，整個工作區上方疊一層 `border-2 border-dashed border-accent bg-accent/10`（內縮 12px），開啟畫面的標題換成「Drop to read metadata」，icon 方塊維持原色（狀態由疊層的框與底表達，圖示不轉色）；已開檔時同一層蓋在面板與結果區上。放開才開始讀取。</Rule>
-<Rule component="metadata-opening-screen" id="read-error">讀取失敗（格式不支援、檔案過大、無法讀取）：回到開啟畫面，引導鈕下方放 L0 Callout box，與說明同寬：標題「Can’t read」加檔名，說明寫原因與怎麼做。不是檔案本身的問題（例如讀取元件載入失敗）時不帶標題，只寫原因並請使用者重新載入 App。換檔或開始拖曳時移除。</Rule>
+<Rule component="metadata-opening-screen" id="read-error">讀取失敗（格式不支援、檔案過大、無法讀取）：回到開啟畫面，引導鈕下方放 L0 Callout box，與說明同寬：標題「Can’t read」加檔名，說明寫原因與怎麼做。不是檔案本身的問題（例如 App 本身的讀取功能出問題）時不帶標題，只寫原因並請使用者重新載入 App。換檔或開始拖曳時移除。</Rule>
 </ul>
 
 </Rules>
@@ -97,7 +97,7 @@ import Fixed from '@silent-pix/blueprint/components/Fixed.astro'
 <Rule component="metadata-generation-tab" id="prompt-cards">Prompt：從 API 節點圖盡量取出提示詞，每段一張卡片，標頭 `h-9 bg-elevated` 寫節點標題（沒有標題時「Text node」）、mono 的 #節點 ID，右側 24px 複製鈕；內文 `text-xs leading-relaxed`，保留原本的換行。文字編碼節點的每個文字欄位（text、SDXL 的 text_g／text_l 等）各一張，欄位不是 text 時標頭加 mono 欄位名；文字由其他節點連入時順著連線取來源文字，標頭加來源連線（寫法同 Nodes）；同一段來源文字只列一次。不是節點圖的文字（A1111 parameters、無法解析的 prompt）整段一張卡片，標頭寫欄位名稱。</Rule>
 <Rule component="metadata-generation-tab" id="node-cards">Nodes：API 節點圖拆成節點卡，依節點 ID 排序；標頭 `h-8 bg-elevated` 寫節點標題、mono muted 的節點類型（與標題相同時省略）與右側 #ID；下方每個輸入一列（88px mono muted 欄位名＋值）：文字保留換行，數字 mono tabular-nums，連線寫成「ArrowLeft icon（12px、muted）＋來源節點標題＋mono #ID」（沒有標題時用節點類型），只有輸出序號不是 0 時才加分隔點＋「output N」；值本身是 JSON 的字串（以 \{ 或 [ 開頭且能解析）排好縮排，放在 mono 的小 code 框裡（最高 400px，框內捲動）。</Rule>
 <Rule component="metadata-generation-tab" id="link-jump">連線可點：捲到來源節點卡，該卡以 `border-accent ring-2 ring-accent/40` 標亮約 1.5 秒；Nodes 收合時先展開。Prompt 卡片的來源連線同樣可點。</Rule>
-<Rule component="metadata-generation-tab" id="json-groups">Workflow (API) 與 Workflow：展開後是整段 JSON 的 code 框（`bg-elevated font-mono text-[11px]`、不換行、最高 480px 自身捲動），只重排縮排、不重新解析，避免大數值失真。複製給原文。</Rule>
+<Rule component="metadata-generation-tab" id="json-groups">Workflow (API) 與 Workflow：展開後是整段 JSON 的 code 框（`bg-elevated font-mono text-[11px]`、不換行、最高 480px 自身捲動），只重排縮排，大數值照原文顯示、不失真。複製給原文。</Rule>
 </ul>
 
 </Rules>

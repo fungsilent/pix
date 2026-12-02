@@ -32,7 +32,7 @@ import Case from '@silent-pix/blueprint/components/Case.astro'
 <Rules component="workflow-mobile-page">
 
 <ul class="ds-rules">
-<Rule component="workflow-mobile-page" id="tabs">卡片頂端是 48px 分頁列（`border-b`，外觀同 Metadata · Mobile 的分頁列），左側 Detail／API JSON，右側不放東西。往下捲時分頁列停在 Header 正下方，連同卡片的上框與 8px 圓角一起停住（圓角外露出 shell），內容從它下面捲過。分頁名稱同桌面兩欄的 Bar 標題；兩欄的 Bar 不再出現，Save 移到膠囊。切換分頁不重建內容，未儲存的修改與各分頁的捲動位置都保留。</Rule>
+<Rule component="workflow-mobile-page" id="tabs">卡片頂端是 48px 分頁列（`border-b`，外觀同 Metadata · Mobile 的分頁列），左側 Detail／API JSON，右側不放東西。往下捲時分頁列停在 Header 正下方，連同卡片的上框與 8px 圓角一起停住（圓角外露出 shell），內容從它下面捲過。分頁名稱同桌面兩欄的 Bar 標題；兩欄的 Bar 不再出現，Save 移到膠囊。切換分頁時，未儲存的修改與各分頁的捲動位置都保留。</Rule>
 <Rule component="workflow-mobile-page" id="detail">Detail 內容同桌面 workflow-detail（`px-4 pb-5 gap-3`，workflow-info、分隔線、workflow-mapping），Mapping 改用下方的上下排。整張卡隨整頁捲動，卡片外觀與底部留白同 generate-mobile-task 的 sheet 與 generate-mobile-bar 的 clearance。</Rule>
 <Rule component="workflow-mobile-page" id="json">API JSON 分頁的卡片固定填滿 Header 下方到膠囊留白之間，整頁不捲動；編輯器直接接在分頁列下方、貼齊卡片左右，在框內上下與橫向捲動。行號、field gutter、綁定行、token 色、貼上重排與唯讀規則全部同桌面 graph-editor，仍可編輯。</Rule>
 <Rule component="workflow-mobile-page" id="states">載入中、封存、已刪除與 Server 不可用時，兩個分頁的內容同桌面 workflow-detail 與 graph-editor 的對應狀態；只有 Bar 上的動作改到膠囊（見 workflow-mobile-bar）。</Rule>
