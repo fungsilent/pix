@@ -153,6 +153,7 @@ Workflow 頁最右欄：Bar 的 Save，下面依序是 workflow-info 與 workflo
 <Rule component="workflow-mapping" id="field">欄名列（Field／Node／Input，muted）只出現一次，在第一個區段標題下方。每個 field 一列：標籤、Node Select、Input Select；欄名一次就說清楚兩個 Select 各是什麼，不在 Select 內加前綴。</Rule>
 <Rule component="workflow-mapping" id="node-options">Node 選項顯示為「nodeId · 標題」，清單第一項永遠是「Not bound」。未綁定時 Input 位置是虛線空框（`border-dashed border-line`），不是停用的 Select。</Rule>
 <Rule component="workflow-mapping" id="broken-binding">綁到 graph 中已不存在的 node 或 input 時，下拉仍顯示原值並加 danger Badge「missing」，讓使用者看得到原本綁的是什麼；node 失效時 input 一併標 missing。Input 欄加上 badge 後較長的名稱會被截斷，完整名稱見下拉清單與 Issue chip 的訊息，不為這個錯誤狀態加寬欄位。這些問題同時列在 Header 的 Issue chip，Save 停用。</Rule>
+<Rule component="workflow-mapping" id="auto-map">第一個區段標題（Sampler）右側是 ghost 小按鈕「Auto map」（`h-6`、13px WandSparkles、`text-fg-muted`，hover `bg-hover`），作用於整個 Mapping，不只 Sampler 區段。按下時依 graph 的常見結構推斷綁定：第一段 sampler 的 seed／steps／cfg／sampler／denoise，它的 latent 來源的寬、高與 batch，從 sampler 的 positive／negative 往上游找到的 PromptStack node（提示詞只綁到 PromptStack，graph 沒有時 Positive／Negative 維持原樣），以及 LoRA 清單 node；Reference image 與 Mask image 不推斷。推斷到的欄位一律覆蓋現有綁定，推斷不到的維持原樣；不確認、不提示，結果照常進入 broken-binding 檢查與 Unsaved 狀態。Graph 無法解析、唯讀或載入中時按鈕停用（L0 Button disabled，`opacity-60`）。</Rule>
 <Rule component="workflow-mapping" id="auto-input">換 node 時自動選該 node 的第一個 input，避免留下必定失效的綁定。</Rule>
 <Rule component="workflow-mapping" id="read-only">Archived workflow 或 Server 不可用時整區唯讀：每個 Select 改 disabled 外觀，佈局不變。</Rule>
 <Rule component="workflow-mapping" id="loading">載入中區段標題、欄名與 field 標籤保留，Node 與 Input 兩格各自蓋上 skeleton 遮罩。</Rule>
