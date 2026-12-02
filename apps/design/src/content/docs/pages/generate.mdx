@@ -63,10 +63,11 @@ Generate 左側可收合的 task 面板：頂端 Bar（標題 Tasks、展開到 
 <State component="task-list" state="error" label="load error" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="loading-more" label="loading next page" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="page-error" label="next page failed · rows kept" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
-<State component="task-list" state="refreshing" label="refreshing" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-list" state="refreshing" label="refreshing · skeleton rows" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="collapsed-loading" label="collapsed · loading" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="collapsed-empty" label="collapsed · empty · no tasks" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="collapsed-empty-filter" label="collapsed · empty · filter" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="task-list" state="collapsed-error" label="collapsed · load error · rows kept" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="task-list" state="collapsed-no-match" label="collapsed · empty · search" frame="w-max *:border-r-0 flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 </Gallery>
 
@@ -77,11 +78,11 @@ Generate 左側可收合的 task 面板：頂端 Bar（標題 Tasks、展開到 
 <Rule component="task-list" id="filter">篩選（All／Unflag／Pin／Discard，規則見 **task-toolbar** 的篩選）直排在直條上，選中的用 selected 樣式；展開與收合都看得到、都能操作。清單欄由上而下排 **task-project** 切換鈕、搜尋欄、清單，彼此間距 10px，頂端也留 10px，讓切換鈕與直條的收合鈕同高、同中線。切換鈕撐滿清單欄寬；搜尋欄同 **task-toolbar**（28px 高、左側 Search icon、placeholder「task name or task ID...」），與 task-browser 共用同一個搜尋字。清單左右內距 8px（右側 12px 讓出捲軸），上下不留內距，列距 4px，捲軸平常隱藏。</Rule>
 <Rule component="task-list" id="new-draft">直條最上方（收合鈕之下）是 New draft 鈕：`size-7` ghost、15px SquarePen，下方一條分隔線再接 Grid view 與篩選。清單與 Task browser 共用同一條直條，所以兩種檢視都看得到。按下開一份預設值的新草稿並選取它（在 Task browser 時同時回到清單）；已有草稿時照 **task-detail** 的 draft-lifecycle 直接取代，不跳確認。</Rule>
 <Rule component="task-list" id="draft-row">草稿存在時，清單第一列是草稿列，跟清單一起捲動，不受搜尋與篩選影響；沒有草稿時不顯示。點它回到草稿（不清空）。整份 App 只有一份草稿，來源有三種：New draft、在 task 上修改、Metadata 的 Copy to Generate。收合時第一格是草稿的縮圖。</Rule>
-<Rule component="task-list" id="collapsed">收合等於把清單欄右側裁掉：直條不變，清單欄寬度固定為縮圖欄寬（106px＝內距 8＋列 86＋右側 12），清單是空的時也不變窄，頂端兩行照樣放切換鈕與搜尋欄，寬度跟著縮圖欄（不撐寬清單欄，placeholder 被截掉也無妨），縮圖的位置、尺寸與選取底都不動，只藏起文字與 flag 操作鈕。收合時放不下 StatusMessage：清單沒有東西時，在第一張縮圖的位置放一個同尺寸的虛線方塊（`border-dashed border-line`、muted icon 22px），依原因換 icon——沒有 task 為 Inbox、篩選無結果為 FunnelX、搜尋無結果為 SearchX，完整文案放在 hover 提示；載入失敗收合時仍留白，展開後才顯示訊息與 Retry。</Rule>
+<Rule component="task-list" id="collapsed">收合等於把清單欄右側裁掉：直條不變，清單欄寬度固定為縮圖欄寬（106px＝內距 8＋列 86＋右側 12），清單是空的時也不變窄，頂端兩行照樣放切換鈕與搜尋欄，寬度跟著縮圖欄（不撐寬清單欄，placeholder 被截掉也無妨），縮圖的位置、尺寸與選取底都不動，只藏起文字與 flag 操作鈕。收合時放不下 StatusMessage：清單沒有東西時，在第一張縮圖的位置放一個同尺寸的虛線方塊（`border-dashed border-line`、muted icon 22px），依原因換 icon——沒有 task 為 Inbox、篩選無結果為 FunnelX、搜尋無結果為 SearchX，完整文案放在 hover 提示。載入失敗收合時也用同尺寸的虛線方塊，icon 換成 20px TriangleAlert（`text-danger-fg`，同載入失敗訊息裡的 icon），hover 提示是載入失敗訊息加「Click to retry.」，整塊可點，按下等於 Retry（hover 時 `bg-hover`）；沒有資料時放在第一格，已有資料（下一頁失敗）時附加在清單尾端，既有的縮圖保留。</Rule>
 <Rule component="task-list" id="empty-error">空狀態與載入失敗用 L0 StatusMessage compact：沒有 task 時是「No tasks yet」＋說明；只篩一個 flag 時各有專屬標題與說明（如 No pinned tasks）；多個 flag 篩選無結果時是「No matching tasks / Try a different task filter.」。載入失敗只有一句 muted 訊息＋預設 Retry 按鈕，不用紅色。</Rule>
 <Rule component="task-list" id="project-empty">清單只列目前 **task-project** 範圍內的 task。範圍是 Project 而且沒有 task 時是「No tasks in this project / Tasks you generate here are added to it.」。範圍是 Project 或 Unsorted、有搜尋字而無結果時，說明改成「Nothing in &lt;範圍名稱&gt; matches this search.」並多一顆 soft「Search all tasks」（Search icon）：按下把範圍切到 All tasks，搜尋字保留。搜尋只在目前範圍內找，貼上其他 Project 的 task ID 也要靠這顆鈕。收合時沿用 collapsed 的虛線方塊。</Rule>
 <Rule component="task-list" id="loading">首次載入用 6 列骨架整組替換清單（收合時用只有縮圖的骨架）。捲到底載入下一頁時，清單尾端附加 2 列同型骨架（收合時為只有縮圖的骨架）。已有資料時下一頁失敗，錯誤訊息＋Retry 附加在清單尾端，既有的列保留。</Rule>
-<Rule component="task-list" id="refresh">直條上篩選之後，一條分隔線再接 Refresh 鈕（`size-7` ghost、15px RefreshCw），清單與 Task browser 共用，所以兩種檢視都按得到。按下後清單（或格狀區）、目前顯示的 Task 頁與 Project 選單（含 task 數）都換成最新內容，與重新連線後看到的結果相同；Workflow 頁與參考圖選擇器不受影響。重新載入期間圖示轉動、按鈕停用，既有的列照常顯示、不換成骨架。選取、勾選與草稿都不動；選取或勾選的 task 已經不在結果裡時，照原本的規則處理。失敗時用 loading 規則裡「已有資料時」的載入失敗訊息，既有的列保留。</Rule>
+<Rule component="task-list" id="refresh">直條上篩選之後，一條分隔線再接 Refresh 鈕（`size-7` ghost、15px RefreshCw），清單與 Task browser 共用，所以兩種檢視都按得到。按下後清單（或格狀區）丟掉現有內容重新載入，期間用 loading 規則的首次載入骨架（收合時是只有縮圖的骨架），草稿列／草稿卡照常顯示在最前面；目前顯示的 Task 頁與 Project 選單（含 task 數）在背景換成最新內容，不清空也不換骨架。Workflow 頁與參考圖選擇器不受影響。重新載入期間圖示轉動、按鈕停用。選取、勾選與草稿都不動；選取或勾選的 task 已經不在結果裡時，照原本的規則處理。失敗時同首次載入失敗（沒有既有的列可保留）。</Rule>
 <Rule component="task-list" id="narrow">視窗寬度小於 720px 時整個面板隱藏。</Rule>
 </ul>
 
@@ -608,7 +609,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
     <div class="flex min-h-0 flex-1 gap-1 overflow-hidden bg-shell px-1 pb-1">
         <Switch name="view">
             <Case state="workspace" label="workspace">
-                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none"><Slot name="list" component="task-list" states="default,empty,empty-pin,empty-filter,loading,error,loading-more,page-error,refreshing,collapsed,collapsed-loading,collapsed-empty,collapsed-empty-filter,collapsed-no-match,draft,project-menu,empty-project,no-match-project" /></div>
+                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none"><Slot name="list" component="task-list" states="default,empty,empty-pin,empty-filter,loading,error,loading-more,page-error,refreshing,collapsed,collapsed-loading,collapsed-empty,collapsed-empty-filter,collapsed-no-match,collapsed-error,draft,project-menu,empty-project,no-match-project" /></div>
                 <section class="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-1">
                     <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none flex-col"><Slot name="prompt" component="prompt-panel" states="default,gutter-hidden,submitting,loading,issues" /></div>
                     <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-1 flex-col"><Slot name="stage" component="image-stage" states="multiple,single,empty,queued,running,failed,draft,loading,source" /></div>
