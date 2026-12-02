@@ -1,16 +1,18 @@
 import { v4 as uuidv4 } from 'uuid'
 
+import { findGraphParts, graphInputValue } from '#/lib/comfy-graph'
 import { t } from '#/lib/i18n'
 import { cloneGenerateValues, draftGenerateValues, referenceSize } from '#/pages/generate/form'
 
 import type { TaskApi } from '@silent-pix/shared'
+import type { GraphInput } from '#/lib/comfy-graph'
 import type { GenerateValues, ReferenceImage } from '#/pages/generate/form'
 import type { DraftDefaultField } from '#/pages/generate/state/session'
 import type { MetadataEntry, MetadataNode, MetadataNodeValue } from '#/pages/metadata/metadata.parse'
 
 /*
  * 從 ComfyUI API graph 取出 Generate 草稿的值。
- * 只認常見形狀：帶 seed／steps／cfg／sampler_name 的 sampler、它連到的 latent 與 prompt、LoRA loader。
+ * 節點推斷在 lib/comfy-graph，這裡只讀值。
  */
 
 type PromptDocument = TaskApi.TaskPromptDocument
@@ -29,15 +31,9 @@ export type GraphCopy = {
     lora?: { name: string, weight: number }[]
 }
 
-/* 文字編碼節點放提示詞的欄位，加上 Silent Pix 自己的 PromptStack */
-const promptFields = ['PromptStackState', 'text', 'text_g', 'text_l', 'clip_l', 'clip_g', 't5xxl', 'prompt']
-const sourceFields = ['PromptStackState', 'value', 'text', 'string', 'prompt', 'text_g', 'text_l']
-
 export function copyFromGraph(entry: MetadataEntry): GraphCopy {
-    const nodes = new Map(entry.nodes.map(node => [node.id, node]))
-    const input = (node: MetadataNode | undefined, name: string) => node?.inputs.find(item => item.name === name)?.value
-    const has = (node: MetadataNode, names: string[]) => names.every(name => input(node, name) !== undefined)
-    const linked = (value: MetadataNodeValue | undefined) => value?.kind === 'link' ? nodes.get(value.nodeId) : undefined
+    const input = graphInputValue
+    const parts = findGraphParts(entry.nodes)
     const result: GraphCopy = {}
 
     const number = (node: MetadataNode | undefined, name: string) => {
@@ -46,23 +42,9 @@ export function copyFromGraph(entry: MetadataEntry): GraphCopy {
     }
 
     // MARK: sampler
-    const samplers = entry.nodes.filter(node => has(node, ['steps', 'cfg', 'sampler_name']) && (input(node, 'seed') ?? input(node, 'noise_seed')))
-    /* 起點是 latent 上游沒有其他 sampler 的那個；多段重繪（txt2img 後接 img2img、base＋refiner）都會選到第一段 */
-    const afterSampler = (node: MetadataNode) => {
-        const queue = [linked(input(node, 'latent_image'))]
-        const seen = new Set<string>()
-        while (queue.length > 0 && seen.size < 64) {
-            const current = queue.shift()
-            if (!current || seen.has(current.id)) continue
-            if (samplers.includes(current)) return true
-            seen.add(current.id)
-            queue.push(...current.inputs.map(item => linked(item.value)))
-        }
-        return false
-    }
-    const sampler = samplers.find(node => !afterSampler(node)) ?? samplers[0]
+    const { sampler, latent } = parts
     if (sampler) {
-        result.seed = number(sampler, input(sampler, 'seed') ? 'seed' : 'noise_seed')
+        result.seed = number(sampler, parts.seedInput ?? 'seed')
         const steps = number(sampler, 'steps')
         if (steps) result.steps = Number(steps)
         const cfg = number(sampler, 'cfg')
@@ -74,10 +56,6 @@ export function copyFromGraph(entry: MetadataEntry): GraphCopy {
     }
 
     // MARK: latent
-    const latentFrom = linked(input(sampler, 'latent_image'))
-    const latent = latentFrom && has(latentFrom, ['width', 'height'])
-        ? latentFrom
-        : entry.nodes.find(node => node.classType.includes('EmptyLatent') && has(node, ['width', 'height']))
     if (latent) {
         const width = number(latent, 'width')
         const height = number(latent, 'height')
@@ -88,35 +66,19 @@ export function copyFromGraph(entry: MetadataEntry): GraphCopy {
     }
 
     // MARK: prompts
-    const findPrompt = (start: MetadataNode | undefined) => {
-        /* 從 sampler 的 positive／negative 往上游找，第一個帶提示詞欄位的節點就是它；最多 16 個節點 */
-        const queue = start ? [start] : []
-        const seen = new Set<string>()
-        while (queue.length > 0 && seen.size < 16) {
-            const node = queue.shift()!
-            if (seen.has(node.id)) continue
-            seen.add(node.id)
-
-            for (const name of promptFields) {
-                const found = resolveText(nodes, node, name)
-                if (found) return toPromptDocument(found.text, found.input === 'PromptStackState')
-            }
-            for (const item of node.inputs) {
-                const next = linked(item.value)
-                if (next) queue.push(next)
-            }
-        }
-        return undefined
+    const toPrompt = (found: GraphInput | undefined) => {
+        const value = found && input(found.node, found.input)
+        return value && value.kind !== 'link' ? toPromptDocument(value.text, found.input === 'PromptStackState') : undefined
     }
-    result.positive = findPrompt(linked(input(sampler, 'positive')))
-    result.negative = findPrompt(linked(input(sampler, 'negative')))
+    result.positive = toPrompt(parts.positive)
+    result.negative = toPrompt(parts.negative)
 
     // MARK: LoRA
-    const multiLora = entry.nodes.find(node => input(node, 'lora_data') !== undefined)
-    if (multiLora) {
-        result.lora = parseLoraData(input(multiLora, 'lora_data'))
+    if (parts.loraData) {
+        result.lora = parseLoraData(input(parts.loraData, 'lora_data'))
     }
     else {
+        /* 一個 LoraLoader 一個 LoRA 的舊式 graph */
         const loaders = entry.nodes.filter(node => input(node, 'lora_name')?.kind === 'text')
         if (loaders.length > 0) {
             result.lora = loaders.map(node => ({
@@ -127,23 +89,6 @@ export function copyFromGraph(entry: MetadataEntry): GraphCopy {
     }
 
     return result
-}
-
-/* 順著連線找到真正放文字的節點；最多走 8 層 */
-function resolveText(nodes: Map<string, MetadataNode>, start: MetadataNode, field: string) {
-    let node = start
-    let name = field
-    for (let depth = 0; depth < 8; depth += 1) {
-        const value = node.inputs.find(item => item.name === name)?.value
-        if (value?.kind === 'text' || value?.kind === 'json') return { node, input: name, text: value.text }
-        if (value?.kind !== 'link') return undefined
-        const source = nodes.get(value.nodeId)
-        const next = source && sourceFields.find(candidate => source.inputs.some(item => item.name === candidate))
-        if (!source || !next) return undefined
-        node = source
-        name = next
-    }
-    return undefined
 }
 
 /* PromptStack 的每一列成為一個群組；一般文字整段一個群組 */

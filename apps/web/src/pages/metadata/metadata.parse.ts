@@ -2,7 +2,10 @@ import { comfy } from '@silent-pix/shared'
 import { load } from 'exifreader'
 import { z } from 'zod'
 
-import { formatJsonText, getJsonIntegerText, isJsonContainerText, parseJsonPreservingIntegers, stringifyJsonPreservingIntegers } from '#/lib/json'
+import { toGraphNodes } from '#/lib/comfy-graph'
+import { getJsonIntegerText, parseJsonPreservingIntegers } from '#/lib/json'
+
+import type { GraphNode, GraphNodeValue } from '#/lib/comfy-graph'
 
 export const metadataFileLimit = 32 * 1024 * 1024
 const metadataTextLimit = 2 * 1024 * 1024
@@ -38,16 +41,8 @@ export type MetadataPrompt = {
     text: string
 }
 
-export type MetadataNodeValue =
-    | { kind: 'link', nodeId: string, output: number }
-    | { kind: 'text' | 'number' | 'json' | 'other', text: string }
-
-export type MetadataNode = {
-    id: string
-    classType: string
-    title: string | undefined
-    inputs: { name: string, value: MetadataNodeValue }[]
-}
+export type MetadataNodeValue = GraphNodeValue
+export type MetadataNode = GraphNode
 
 export type ImageMetadata = {
     mime: 'image/png' | 'image/jpeg'
@@ -206,26 +201,8 @@ function classifyEntry(source: MetadataEntry['source'], key: string, text: strin
     if (!graph.ok) return entry
     entry.format = 'api-graph'
     entry.prompts = extractPrompts(graph.graph)
-    entry.nodes = Object.entries(graph.graph)
-        .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
-        .map(([id, node]) => ({
-            id,
-            classType: node.class_type,
-            title: node._meta?.title,
-            inputs: Object.entries(node.inputs).map(([name, input]) => ({ name, value: nodeValue(input) })),
-        }))
+    entry.nodes = toGraphNodes(graph.graph)
     return entry
-}
-
-function nodeValue(value: unknown): MetadataNodeValue {
-    if (comfy.isGraphLink(value)) return { kind: 'link', nodeId: value[0], output: value[1] }
-    const integer = getJsonIntegerText(value)
-    if (integer !== undefined) return { kind: 'number', text: integer }
-    if (typeof value === 'string') {
-        return isJsonContainerText(value) ? { kind: 'json', text: formatJsonText(value.trim()) } : { kind: 'text', text: value }
-    }
-    if (typeof value === 'number') return { kind: 'number', text: String(value) }
-    return { kind: 'other', text: stringifyJsonPreservingIntegers(value) }
 }
 
 /* MARK: prompts */

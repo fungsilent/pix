@@ -404,6 +404,7 @@
             "field": "Field",
             "node": "Node",
             "input": "Input",
+            "autoMap": "Auto map",
             "unbound": "Not bound",
             "missing": "missing",
             "nodeLabel": "{{field}} node",

@@ -5,7 +5,7 @@ import { createEffect, createMemo, on } from 'solid-js'
 import { useWorkflowDetailQuery, useWorkflowListQuery } from '#/data/workflow/workflow.query'
 import { t } from '#/lib/i18n'
 import { toLineMarks as createLineMarks } from '#/pages/workflow/components/graph/graph.document'
-import { parseGraphText } from '#/pages/workflow/graph'
+import { inferMapping, parseGraphText } from '#/pages/workflow/graph'
 import { toNodeOptions } from '#/pages/workflow/node-option'
 import { useWorkflowSession } from '#/pages/workflow/state/session'
 import { isColdLoading } from '#/store/dev'
@@ -170,6 +170,13 @@ function createWorkflowStore() {
         })
     }
 
+    const canAutoMap = () => graphState().graph !== undefined && !isReadOnly() && !isDetailLoading()
+    const autoMap = () => {
+        const graph = graphState().graph
+        if (!graph || !canAutoMap()) return
+        form.setFieldValue('configSchema', current => ({ ...current, ...inferMapping(graph) }))
+    }
+
     // MARK: Save Workflow
     const isConflict = () => {
         const current = serverWorkflow()
@@ -221,6 +228,8 @@ function createWorkflowStore() {
         selectWorkflow: workflowSession.selectWorkflow,
         startCreate: workflowSession.startCreate,
         setMapping,
+        autoMap,
+        canAutoMap,
         applyRemoved,
         canSave,
         submit,

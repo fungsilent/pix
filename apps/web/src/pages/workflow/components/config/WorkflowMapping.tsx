@@ -1,5 +1,7 @@
+import { WandSparkles } from 'lucide-solid'
 import { For, Show } from 'solid-js'
 
+import { Button } from '#/components/base/Button'
 import { Line } from '#/components/base/Line'
 import { Loading } from '#/components/base/Loading'
 import { DetailLabel, DetailTitle } from '#/components/detail'
@@ -37,8 +39,22 @@ export function WorkflowMapping(props: WorkflowMappingProps) {
                                 <Line />
                             </div>
                         </Show>
-                        <div class='col-span-3 py-1'>
+                        <div class='col-span-3 flex items-center justify-between py-1'>
                             <DetailTitle>{group.label()}</DetailTitle>
+                            <Show when={index() === 0}>
+                                <Button
+                                    variant='ghost'
+                                    class='-my-1.5 h-6 gap-1.5 rounded px-2 font-medium'
+                                    disabled={!page.canAutoMap()}
+                                    onClick={() => page.autoMap()}
+                                >
+                                    <WandSparkles
+                                        size={13}
+                                        strokeWidth={1.8}
+                                    />
+                                    {t('workflow.mapping.autoMap')}
+                                </Button>
+                            </Show>
                         </div>
                         <Show when={index() === 0 && !props.stacked}>
                             <DetailLabel>{t('workflow.mapping.field')}</DetailLabel>

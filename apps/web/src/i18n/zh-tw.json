@@ -403,6 +403,7 @@
             "field": "欄位",
             "node": "節點",
             "input": "輸入",
+            "autoMap": "自動對應",
             "unbound": "未綁定",
             "missing": "不存在",
             "nodeLabel": "{{field}} 節點",
