@@ -13,6 +13,7 @@ import { formatDate, formatTime } from '#/utils/date'
 import { mergeClasses } from '#/utils/style'
 
 import type { TaskApi } from '@silent-pix/shared'
+import type { DraftSource } from '#/pages/generate/state/session'
 
 type TaskItemProps = {
     selected: boolean
@@ -91,6 +92,12 @@ export function TaskItem(props: TaskItemProps) {
             )}
         </div>
     )
+}
+
+export function draftSourceLabel(source: DraftSource | undefined): string {
+    if (source?.kind === 'task') return t('task.draftFrom', { file: `task ${source.taskId.slice(0, 8)}` })
+    if (source?.kind === 'metadata') return t('task.draftFrom', { file: source.fileName })
+    return t('task.draftNew')
 }
 
 type TaskDraftItemProps = {

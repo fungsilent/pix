@@ -5,7 +5,7 @@ import { StatusMessage } from '#/components/base/StatusMessage'
 import { createDragSelection } from '#/lib/drag-selection'
 import { t } from '#/lib/i18n'
 import { createLoadOnScroll } from '#/lib/load-on-scroll'
-import { TaskBrowserCard } from '#/pages/generate/components/task/browser/TaskBrowserCard'
+import { TaskBrowserCard, TaskDraftCard } from '#/pages/generate/components/task/browser/TaskBrowserCard'
 import { mergeClasses } from '#/utils/style'
 
 import type { TaskApi } from '@silent-pix/shared'
@@ -38,6 +38,10 @@ type TaskBrowserGridProps = {
     onToggleSelected: (taskId: string) => void
     onFlagChange: (taskId: string, flag: TaskApi.TaskFlag | null) => void
     mobile?: boolean | undefined
+    draft: { name: string, source: string } | undefined
+    draftFocused: boolean
+    onSelectDraft: () => void
+    onDiscardDraft: () => void
 }
 
 export function TaskBrowserGrid(props: TaskBrowserGridProps) {
@@ -71,6 +75,16 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
         }
 
         props.onToggleSelected(taskId)
+    }
+
+    const selecting = () => Boolean(props.mobile) && props.selectedTaskIds().length > 0
+
+    const selectDraft = () => {
+        if (dragSelection.consumeSuppressedClick() || selecting()) {
+            return
+        }
+
+        props.onSelectDraft()
     }
 
     const openTask = (taskId: string) => {
@@ -116,6 +130,18 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
                         class={mergeClasses('grid content-start gap-3 p-2', props.mobile && 'pb-[72px]')}
                         style={{ 'grid-template-columns': template() }}
                     >
+                        <Show when={props.draft}>
+                            {draft => (
+                                <TaskDraftCard
+                                    focused={props.draftFocused}
+                                    name={draft().name}
+                                    source={draft().source}
+                                    onSelect={selectDraft}
+                                    onDiscard={props.onDiscardDraft}
+                                    mobile={props.mobile}
+                                />
+                            )}
+                        </Show>
                         <Show
                             when={props.taskIds().length > 0}
                             fallback={(
@@ -151,7 +177,7 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
                                         onToggleByClick={() => toggleTaskByClick(taskId)}
                                         onFlagChange={flag => props.onFlagChange(taskId, flag)}
                                         mobile={props.mobile}
-                                        selecting={props.mobile && props.selectedTaskIds().length > 0}
+                                        selecting={selecting()}
                                     />
                                 )}
                             </For>

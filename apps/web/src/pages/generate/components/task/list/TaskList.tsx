@@ -10,7 +10,7 @@ import { t } from '#/lib/i18n'
 import { createLoadOnScroll } from '#/lib/load-on-scroll'
 import { storageKeys } from '#/lib/storage'
 import { theme } from '#/lib/theme'
-import { TaskDraftItem, TaskItem, TaskItemSkeleton } from '#/pages/generate/components/task/list/TaskItem'
+import { draftSourceLabel, TaskDraftItem, TaskItem, TaskItemSkeleton } from '#/pages/generate/components/task/list/TaskItem'
 import { TaskProjectMobileChip, TaskProjectPicker, TaskProjectSwitcher } from '#/pages/generate/components/task/project/TaskProject'
 import { taskFilterEmptyCopy } from '#/pages/generate/components/task/TaskFilterChips'
 import { TaskRail } from '#/pages/generate/components/task/TaskRail'
@@ -66,12 +66,6 @@ export function TaskList(props: TaskListProps) {
     const tasks = createMemo(() => taskFeedQuery.data?.pages.flatMap(page => page.items) ?? [])
     const taskById = createMemo(() => new Map(tasks().map(task => [task.id, task])))
     const taskIds = createMemo(() => tasks().map(task => task.id))
-    const draftSourceLabel = () => {
-        const source = generateSession.state.draft?.source
-        if (source?.kind === 'task') return t('task.draftFrom', { file: `task ${source.taskId.slice(0, 8)}` })
-        if (source?.kind === 'metadata') return t('task.draftFrom', { file: source.fileName })
-        return t('task.draftNew')
-    }
 
     return (
         <Panel
@@ -152,7 +146,7 @@ export function TaskList(props: TaskListProps) {
                                         selected={generateSession.state.selectedTaskId === undefined}
                                         thumbnailOnly={collapsed()}
                                         name={generateSession.draftName()}
-                                        source={draftSourceLabel()}
+                                        source={draftSourceLabel(generateSession.state.draft?.source)}
                                         onSelect={() => {
                                             generateSession.clearTask()
                                             props.onOpen?.()

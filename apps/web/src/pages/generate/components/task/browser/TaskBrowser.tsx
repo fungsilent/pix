@@ -19,6 +19,7 @@ import { TaskBatchDeleteDialog } from '#/pages/generate/components/task/browser/
 import { TaskBrowserGrid } from '#/pages/generate/components/task/browser/TaskBrowserGrid'
 import { TaskBrowserToolbar } from '#/pages/generate/components/task/browser/TaskBrowserToolbar'
 import { TaskBrowserViewer } from '#/pages/generate/components/task/browser/TaskBrowserViewer'
+import { draftSourceLabel } from '#/pages/generate/components/task/list/TaskItem'
 import { TaskProjectMobileChip, TaskProjectMove, TaskProjectPicker, TaskProjectSwitcher } from '#/pages/generate/components/task/project/TaskProject'
 import { taskFilterEmptyCopy } from '#/pages/generate/components/task/TaskFilterChips'
 import { TaskRail } from '#/pages/generate/components/task/TaskRail'
@@ -38,6 +39,7 @@ type TaskBrowserProps = {
     bar?: JSX.Element
     barMount?: HTMLElement | undefined
     onOpen?: (() => void) | undefined
+    onDiscardDraft: () => void
 }
 
 export function TaskBrowser(props: TaskBrowserProps) {
@@ -278,6 +280,17 @@ export function TaskBrowser(props: TaskBrowserProps) {
                         }
                     }}
                     mobile={props.mobile}
+                    draft={generateSession.state.draft && {
+                        name: generateSession.draftName(),
+                        source: draftSourceLabel(generateSession.state.draft.source),
+                    }}
+                    draftFocused={generateSession.state.selectedTaskId === undefined}
+                    onSelectDraft={() => {
+                        generateSession.clearTask()
+                        if (props.onOpen) props.onOpen()
+                        else generateSession.setBrowserOpen(false)
+                    }}
+                    onDiscardDraft={props.onDiscardDraft}
                 />
 
                 <Show when={props.mobile && props.barMount}>

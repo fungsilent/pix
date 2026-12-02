@@ -1,10 +1,12 @@
-import { Check } from 'lucide-solid'
+import { Check, Pencil, X } from 'lucide-solid'
 import { Show } from 'solid-js'
 
+import { Badge } from '#/components/base/Badge'
 import { Button } from '#/components/base/Button'
 import { CenteredText } from '#/components/base/CenteredText'
 import { TaskFlagOverlay } from '#/components/task/TaskFlagOverlay'
 import { TaskStatus } from '#/components/task/TaskStatus'
+import { t } from '#/lib/i18n'
 import { createLongPress } from '#/lib/interaction'
 import { TaskFlagControls } from '#/pages/generate/components/task/TaskFlag'
 import { TaskThumbnail } from '#/pages/generate/components/task/TaskThumbnail'
@@ -167,6 +169,72 @@ export function TaskBrowserCard(props: TaskBrowserCardProps) {
                     size={14}
                     strokeWidth={2}
                     class={mergeClasses(!props.checked && 'opacity-0')}
+                />
+            </Button>
+        </article>
+    )
+}
+
+type TaskDraftCardProps = {
+    focused: boolean
+    name: string
+    source: string
+    onSelect: () => void
+    onDiscard: () => void
+    mobile?: boolean | undefined
+}
+
+export function TaskDraftCard(props: TaskDraftCardProps) {
+    return (
+        <article
+            class={mergeClasses(
+                'group relative min-w-0 rounded-lg border border-transparent p-2',
+                props.mobile && 'select-none [-webkit-touch-callout:none]',
+                props.focused ? 'bg-selected' : 'hover:bg-hover',
+            )}
+        >
+            <Button
+                variant='ghost'
+                title={t('task.draft')}
+                classes={{
+                    root: mergeClasses(
+                        'block w-full min-w-0 p-0 text-left hover:bg-transparent',
+                        props.focused && 'focus-visible:border-transparent focus-visible:ring-0',
+                    ),
+                }}
+                onClick={props.onSelect}
+            >
+                <span class='grid aspect-square w-full place-items-center rounded-md border border-dashed border-line text-fg-muted'>
+                    <Pencil
+                        size={26}
+                        strokeWidth={1.6}
+                    />
+                </span>
+                <div class='mt-2 flex min-w-0 flex-col gap-2'>
+                    <span class='flex h-7 min-w-0 items-center truncate text-xs font-medium text-fg'>
+                        {props.name || t('common.untitled')}
+                    </span>
+                    <div class='flex min-w-0 items-center justify-between gap-1'>
+                        <Badge tone='neutral'>{t('task.draft')}</Badge>
+                        <span class='min-w-0 truncate text-[10px] leading-none text-fg-muted'>{props.source}</span>
+                    </div>
+                </div>
+            </Button>
+            <Button
+                variant='ghost'
+                data-marquee-control='true'
+                title={t('task.discardDraft')}
+                classes={{
+                    root: mergeClasses(
+                        'absolute right-3.5 top-3.5 size-6 rounded-md p-0 text-fg-muted hover:bg-hover hover:text-fg',
+                        !props.mobile && 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100',
+                    ),
+                }}
+                onClick={props.onDiscard}
+            >
+                <X
+                    size={13}
+                    strokeWidth={1.9}
                 />
             </Button>
         </article>

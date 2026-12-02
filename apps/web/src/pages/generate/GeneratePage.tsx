@@ -74,7 +74,7 @@ function GenerateDesktopLayout(props: GenerateLayoutProps) {
                     </>
                 )}
             >
-                <TaskBrowser />
+                <TaskBrowser onDiscardDraft={props.onDiscardDraft} />
             </Show>
             <GenerateTaskDetail />
         </>
@@ -124,6 +124,7 @@ function GenerateMobileLayout(props: GenerateLayoutProps) {
                         bar={tasksOpen() ? bar() : undefined}
                         barMount={tasksOpen() ? barMount() : undefined}
                         onOpen={openTask}
+                        onDiscardDraft={props.onDiscardDraft}
                     />
                 </Show>
             </div>
