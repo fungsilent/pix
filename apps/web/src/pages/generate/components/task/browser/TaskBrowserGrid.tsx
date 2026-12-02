@@ -114,39 +114,38 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
             onPointerDown={props.mobile ? undefined : dragSelection.onPointerDown}
         >
             <PullRefreshIndicator pull={props.pullRefresh} />
-            <Show
-                when={!props.loading}
-                fallback={(
-                    <div
-                        class='grid content-start gap-3 p-2'
-                        style={{ 'grid-template-columns': template() }}
-                    >
+            <div
+                class={mergeClasses('grid content-start gap-3 p-2', props.mobile && 'pb-[72px]')}
+                style={{ 'grid-template-columns': template() }}
+            >
+                <Show when={props.draft}>
+                    {draft => (
+                        <TaskDraftCard
+                            focused={props.draftFocused}
+                            name={draft().name}
+                            source={draft().source}
+                            onSelect={selectDraft}
+                            onDiscard={props.onDiscardDraft}
+                            mobile={props.mobile}
+                        />
+                    )}
+                </Show>
+                <Show
+                    when={!props.loading}
+                    fallback={(
                         <For each={taskSkeletonCells}>
                             {() => <TaskCardSkeleton />}
                         </For>
-                    </div>
-                )}
-            >
-                <Show
-                    when={!props.error || props.hasData}
-                    fallback={<TaskBrowserLoadError onRetry={props.onRetry} />}
+                    )}
                 >
-                    <div
-                        class={mergeClasses('grid content-start gap-3 p-2', props.mobile && 'pb-[72px]')}
-                        style={{ 'grid-template-columns': template() }}
+                    <Show
+                        when={!props.error || props.hasData}
+                        fallback={(
+                            <div class='col-span-full'>
+                                <TaskBrowserLoadError onRetry={props.onRetry} />
+                            </div>
+                        )}
                     >
-                        <Show when={props.draft}>
-                            {draft => (
-                                <TaskDraftCard
-                                    focused={props.draftFocused}
-                                    name={draft().name}
-                                    source={draft().source}
-                                    onSelect={selectDraft}
-                                    onDiscard={props.onDiscardDraft}
-                                    mobile={props.mobile}
-                                />
-                            )}
-                        </Show>
                         <Show
                             when={props.taskIds().length > 0}
                             fallback={(
@@ -203,9 +202,9 @@ export function TaskBrowserGrid(props: TaskBrowserGridProps) {
                                 class='col-span-full h-px'
                             />
                         </Show>
-                    </div>
+                    </Show>
                 </Show>
-            </Show>
+            </div>
             <Show when={dragSelection.marquee()}>
                 {rect => (
                     <div

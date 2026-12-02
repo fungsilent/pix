@@ -11,6 +11,14 @@ export async function refreshTaskQueries(queryClient: QueryClient): Promise<void
     ])
 }
 
+export async function reloadTaskQueries(queryClient: QueryClient): Promise<void> {
+    await Promise.all([
+        queryClient.resetQueries({ queryKey: taskKeys.feeds() }),
+        queryClient.invalidateQueries({ queryKey: taskKeys.all, predicate: query => query.queryKey[1] !== taskKeys.feeds()[1] }),
+        queryClient.invalidateQueries({ queryKey: projectKeys.all }),
+    ])
+}
+
 type TaskFeedData = InfiniteData<TaskApi.GetTasksResponse, string | undefined>
 type TaskFeedScope = ReturnType<typeof taskKeys.feed>[2]
 type TaskFlagValues = Pick<TaskApi.TaskFlagState, 'pin' | 'discard'>

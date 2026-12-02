@@ -7,7 +7,6 @@ import { useMoveTasksMutation } from '#/data/project/project.query'
 import {
     useDeleteDiscardedTasksMutation,
     useDeleteSelectedTasksMutation,
-    useRefreshTasks,
     useTaskFeedQuery,
     useTaskFlagMutation,
 } from '#/data/task/task.query'
@@ -33,6 +32,7 @@ import { mergeClasses } from '#/utils/style'
 import type { TaskApi } from '@silent-pix/shared'
 import type { ProjectScope } from '#/data/task/task.query'
 import type { SelectedFlag } from '#/pages/generate/components/task/browser/TaskBrowserToolbar'
+import type { TaskRefresh } from '#/pages/generate/components/task/TaskRail'
 import type { AppIssue } from '#/store/issue'
 import type { JSX } from 'solid-js'
 
@@ -42,6 +42,7 @@ type TaskBrowserProps = {
     barMount?: HTMLElement | undefined
     onOpen?: (() => void) | undefined
     onDiscardDraft: () => void
+    taskRefresh: TaskRefresh
 }
 
 export function TaskBrowser(props: TaskBrowserProps) {
@@ -66,8 +67,8 @@ export function TaskBrowser(props: TaskBrowserProps) {
     })
     const { selectedTaskIds, selectionLimitWarning } = selection
     const pullRefresh = createPullRefresh({
-        enabled: () => !props.mobile || selectedTaskIds().length === 0,
-        onRefresh: useRefreshTasks(),
+        enabled: () => !props.taskRefresh.refreshing() && (!props.mobile || selectedTaskIds().length === 0),
+        onRefresh: props.taskRefresh.refresh,
     })
     const issues = createMemo<AppIssue[]>(() => {
         const next: AppIssue[] = []
@@ -216,7 +217,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
                 gridActive
                 onFilterChange={changeFilter}
                 onNewDraft={props.onOpen}
-                refresh={pullRefresh}
+                refresh={props.taskRefresh}
             />
             <section
                 class='flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface'

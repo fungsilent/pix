@@ -175,6 +175,7 @@
         },
         "loadDetailFailed": "載入任務詳細資料失敗。",
         "loadFailed": "載入任務失敗。",
+        "clickToRetry": "點一下重試。",
         "deleteAction": "刪除任務",
         "deleteTitle": "刪除此任務？",
         "deleteWithoutImages": "任務將從磁碟移除，此操作無法復原。",

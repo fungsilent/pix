@@ -8,7 +8,6 @@ import { useGenerateSession } from '#/pages/generate/state/session'
 import { mergeClasses } from '#/utils/style'
 
 import type { TaskApi } from '@silent-pix/shared'
-import type { PullRefresh } from '#/lib/pull-refresh'
 import type { JSX } from 'solid-js'
 
 type TaskRailProps = {
@@ -16,7 +15,12 @@ type TaskRailProps = {
     gridActive: boolean
     onFilterChange: (taskFlags: TaskApi.TaskFilterFlag[] | undefined) => void
     onNewDraft?: (() => void) | undefined
-    refresh: PullRefresh
+    refresh: TaskRefresh
+}
+
+export type TaskRefresh = {
+    refreshing: () => boolean
+    refresh: () => void
 }
 
 export function TaskRail(props: TaskRailProps) {

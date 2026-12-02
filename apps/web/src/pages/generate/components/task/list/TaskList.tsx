@@ -1,11 +1,12 @@
-import { FunnelX, Inbox, Search, SearchX } from 'lucide-solid'
+import { FunnelX, Inbox, Search, SearchX, TriangleAlert } from 'lucide-solid'
 import { createEffect, createMemo, createSignal, For, on, Show } from 'solid-js'
 
+import { Button } from '#/components/base/Button'
 import { Loading } from '#/components/base/Loading'
 import { CollapseButton, createStoredCollapse, Panel, PanelContent } from '#/components/base/Panel'
 import { StatusMessage } from '#/components/base/StatusMessage'
 import { Text } from '#/components/field/Text'
-import { useRefreshTasks, useTaskFeedQuery, useTaskFlagMutation } from '#/data/task/task.query'
+import { useTaskFeedQuery, useTaskFlagMutation } from '#/data/task/task.query'
 import { t } from '#/lib/i18n'
 import { createLoadOnScroll } from '#/lib/load-on-scroll'
 import { createPullRefresh, PullRefreshIndicator } from '#/lib/pull-refresh'
@@ -21,9 +22,11 @@ import { createIssueSource, toFailureIssue } from '#/store/issue'
 import { mergeClasses } from '#/utils/style'
 
 import type { TaskFeedFilter } from '#/data/task/task.query'
+import type { TaskRefresh } from '#/pages/generate/components/task/TaskRail'
 
 type TaskListProps = {
     onDiscardDraft: () => void
+    taskRefresh: TaskRefresh
     fill?: boolean | undefined
     onOpen?: (() => void) | undefined
 }
@@ -36,7 +39,7 @@ export function TaskList(props: TaskListProps) {
     /* 建一次就好：JSX prop 是 getter，寫在 JSX 裡每次讀都會建新的 */
     const collapse = createStoredCollapse(storageKeys.generate.taskListCollapsed)
     const taskFeedQuery = useTaskFeedQuery(generateSession.feedFilter)
-    const pullRefresh = createPullRefresh({ enabled: () => true, onRefresh: useRefreshTasks() })
+    const pullRefresh = createPullRefresh({ enabled: () => !props.taskRefresh.refreshing(), onRefresh: props.taskRefresh.refresh })
     const flagMutation = useTaskFlagMutation()
     const projectScope = createProjectScope()
     const [pickerOpen, setPickerOpen] = createSignal(false)
@@ -68,6 +71,7 @@ export function TaskList(props: TaskListProps) {
     const tasks = createMemo(() => taskFeedQuery.data?.pages.flatMap(page => page.items) ?? [])
     const taskById = createMemo(() => new Map(tasks().map(task => [task.id, task])))
     const taskIds = createMemo(() => tasks().map(task => task.id))
+    const retry = () => void taskFeedQuery.refetch()
 
     return (
         <Panel
@@ -90,7 +94,7 @@ export function TaskList(props: TaskListProps) {
                             gridActive={false}
                             onFilterChange={generateSession.setFeedTaskFlags}
                             onNewDraft={props.onOpen}
-                            refresh={pullRefresh}
+                            refresh={props.taskRefresh}
                         />
                         <div class={mergeClasses('flex min-h-0 min-w-0 flex-col gap-2.5 pt-2.5', collapsed() ? 'w-[106px]' : props.fill ? 'flex-1' : 'w-[250px]')}>
                             <div class='flex shrink-0 px-2'>
@@ -174,14 +178,10 @@ export function TaskList(props: TaskListProps) {
                                     <Show
                                         when={!taskFeedQuery.isError || taskFeedQuery.data}
                                         fallback={(
-                                            <Show when={!collapsed()}>
-                                                <StatusMessage
-                                                    kind='load-error'
-                                                    size='compact'
-                                                    message={t('task.loadFailed')}
-                                                    onRetry={() => void taskFeedQuery.refetch()}
-                                                />
-                                            </Show>
+                                            <TaskListLoadError
+                                                collapsed={collapsed()}
+                                                onRetry={retry}
+                                            />
                                         )}
                                     >
                                         <Show
@@ -226,12 +226,10 @@ export function TaskList(props: TaskListProps) {
                                             </For>
                                         </Show>
 
-                                        <Show when={taskFeedQuery.isError && !collapsed()}>
-                                            <StatusMessage
-                                                kind='load-error'
-                                                size='compact'
-                                                message={t('task.loadFailed')}
-                                                onRetry={() => void taskFeedQuery.refetch()}
+                                        <Show when={taskFeedQuery.isError}>
+                                            <TaskListLoadError
+                                                collapsed={collapsed()}
+                                                onRetry={retry}
                                             />
                                         </Show>
                                     </Show>
@@ -254,6 +252,40 @@ export function TaskList(props: TaskListProps) {
                 )
             }}
         </Panel>
+    )
+}
+
+function TaskListLoadError(props: { collapsed: boolean, onRetry: () => void }) {
+    return (
+        <Show
+            when={!props.collapsed}
+            fallback={<CollapsedLoadError onRetry={props.onRetry} />}
+        >
+            <StatusMessage
+                kind='load-error'
+                size='compact'
+                message={t('task.loadFailed')}
+                onRetry={props.onRetry}
+            />
+        </Show>
+    )
+}
+
+function CollapsedLoadError(props: { onRetry: () => void }) {
+    return (
+        <div class='flex w-full items-center justify-center rounded-lg border border-transparent p-1.5'>
+            <Button
+                variant='ghost'
+                title={`${t('task.loadFailed')} ${t('task.clickToRetry')}`}
+                classes={{ root: 'grid size-18 shrink-0 place-items-center rounded-md border border-dashed border-line p-0 text-danger-fg hover:bg-hover' }}
+                onClick={props.onRetry}
+            >
+                <TriangleAlert
+                    size={20}
+                    strokeWidth={1.6}
+                />
+            </Button>
+        </div>
     )
 }
 

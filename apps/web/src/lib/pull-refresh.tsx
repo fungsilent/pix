@@ -15,45 +15,41 @@ console.assert(pullDistance(10_000) === maxPull, 'pullDistance: capped')
 
 type PullRefreshOptions = {
     enabled: () => boolean
-    onRefresh: () => Promise<unknown>
+    onRefresh: () => void
 }
 
-/* 按鈕與下拉共用同一個刷新狀態（進行中由直條按鈕顯示）；下拉用 touch 事件，因為往下拉時瀏覽器會對 pointer 發 pointercancel */
+/* 只管下拉手勢；刷新進行中的狀態由呼叫端持有。用 touch 事件，因為往下拉時瀏覽器會對 pointer 發 pointercancel */
 export function createPullRefresh(options: PullRefreshOptions) {
     const [pull, setPull] = createSignal(0)
-    const [refreshing, setRefreshing] = createSignal(false)
     let element: HTMLElement | undefined
     let startY: number | undefined
 
-    const refresh = () => {
-        if (refreshing()) return
-        setRefreshing(true)
-        void options.onRefresh().finally(() => setRefreshing(false))
+    const reset = () => {
+        startY = undefined
+        setPull(0)
     }
     const onTouchStart = (event: TouchEvent) => {
-        startY = options.enabled() && !refreshing() && element?.scrollTop === 0 ? event.touches[0]?.clientY : undefined
+        startY = options.enabled() && element?.scrollTop === 0 ? event.touches[0]?.clientY : undefined
     }
     const onTouchMove = (event: TouchEvent) => {
         const y = event.touches[0]?.clientY
         if (startY !== undefined && y !== undefined) setPull(pullDistance(y - startY))
     }
+    /* 放開時再確認一次：手勢中途可能進入勾選模式 */
     const onTouchEnd = () => {
-        if (startY === undefined) return
-        startY = undefined
-        if (pull() >= threshold) refresh()
-        setPull(0)
+        const release = startY !== undefined && pull() >= threshold && options.enabled()
+        reset()
+        if (release) options.onRefresh()
     }
 
     return {
-        refresh,
-        refreshing,
         pull,
         bind(target: HTMLElement) {
             element = target
             target.addEventListener('touchstart', onTouchStart, { passive: true })
             target.addEventListener('touchmove', onTouchMove, { passive: true })
             target.addEventListener('touchend', onTouchEnd)
-            target.addEventListener('touchcancel', onTouchEnd)
+            target.addEventListener('touchcancel', reset)
         },
     }
 }

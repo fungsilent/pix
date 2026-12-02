@@ -1,5 +1,6 @@
 import { createSignal, onCleanup, Show } from 'solid-js'
 
+import { useRefreshTasks } from '#/data/task/task.query'
 import { GenerateTaskDetail } from '#/pages/generate/components/config/GenerateTaskDetail'
 import { MobileBar } from '#/pages/generate/components/mobile/MobileBar'
 import { MobileTaskView } from '#/pages/generate/components/mobile/MobileTaskView'
@@ -13,10 +14,22 @@ import { useGenerateSession } from '#/pages/generate/state/session'
 import { appStore } from '#/store/app'
 import { mergeClasses } from '#/utils/style'
 
+import type { TaskRefresh } from '#/pages/generate/components/task/TaskRail'
+
 export function GeneratePage() {
     const generateSession = useGenerateSession()
     const { detail, discardDraft } = createGenerateTaskSelection()
     createGenerateIssues()
+    const refreshTasks = useRefreshTasks()
+    const [refreshing, setRefreshing] = createSignal(false)
+    const taskRefresh: TaskRefresh = {
+        refreshing,
+        refresh: () => {
+            if (refreshing()) return
+            setRefreshing(true)
+            void refreshTasks().finally(() => setRefreshing(false))
+        },
+    }
     onCleanup(generateSession.cancelReferenceImageUpload)
 
     const handleSubmit = (event: SubmitEvent) => {
@@ -46,9 +59,17 @@ export function GeneratePage() {
             >
                 <Show
                     when={!appStore.state.mobile}
-                    fallback={<GenerateMobileLayout onDiscardDraft={discardDraft} />}
+                    fallback={(
+                        <GenerateMobileLayout
+                            onDiscardDraft={discardDraft}
+                            taskRefresh={taskRefresh}
+                        />
+                    )}
                 >
-                    <GenerateDesktopLayout onDiscardDraft={discardDraft} />
+                    <GenerateDesktopLayout
+                        onDiscardDraft={discardDraft}
+                        taskRefresh={taskRefresh}
+                    />
                 </Show>
             </form>
         </GenerateDetailProvider>
@@ -57,6 +78,7 @@ export function GeneratePage() {
 
 type GenerateLayoutProps = {
     onDiscardDraft: () => void
+    taskRefresh: TaskRefresh
 }
 
 /* MARK: GenerateDesktopLayout */
@@ -69,12 +91,18 @@ function GenerateDesktopLayout(props: GenerateLayoutProps) {
                 when={generateSession.state.browserOpen}
                 fallback={(
                     <>
-                        <TaskList onDiscardDraft={props.onDiscardDraft} />
+                        <TaskList
+                            onDiscardDraft={props.onDiscardDraft}
+                            taskRefresh={props.taskRefresh}
+                        />
                         <GenerateWorkspace />
                     </>
                 )}
             >
-                <TaskBrowser onDiscardDraft={props.onDiscardDraft} />
+                <TaskBrowser
+                    onDiscardDraft={props.onDiscardDraft}
+                    taskRefresh={props.taskRefresh}
+                />
             </Show>
             <GenerateTaskDetail />
         </>
@@ -115,6 +143,7 @@ function GenerateMobileLayout(props: GenerateLayoutProps) {
                         <TaskList
                             fill
                             onDiscardDraft={props.onDiscardDraft}
+                            taskRefresh={props.taskRefresh}
                             onOpen={openTask}
                         />
                     )}
@@ -125,6 +154,7 @@ function GenerateMobileLayout(props: GenerateLayoutProps) {
                         barMount={tasksOpen() ? barMount() : undefined}
                         onOpen={openTask}
                         onDiscardDraft={props.onDiscardDraft}
+                        taskRefresh={props.taskRefresh}
                     />
                 </Show>
             </div>

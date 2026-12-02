@@ -4,7 +4,7 @@ import { refreshImageListCache } from '#/data/image/image.cache'
 import { projectKeys } from '#/data/project/project.key'
 import { taskApi } from '#/data/task/task.api'
 import {
-    refreshTaskQueries,
+    reloadTaskQueries,
     updateCreatedTaskCache,
     updateRenamedTaskCache,
     updateTaskFlagsCache,
@@ -64,7 +64,7 @@ export function useTaskFeedQuery(filter: Accessor<TaskFeedFilter>) {
 export function useRefreshTasks() {
     const queryClient = useQueryClient()
 
-    return () => refreshTaskQueries(queryClient)
+    return () => reloadTaskQueries(queryClient)
 }
 
 export function useTaskFeedFirstId(filter: Accessor<TaskFeedFilter>) {

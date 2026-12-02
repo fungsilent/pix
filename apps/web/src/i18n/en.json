@@ -175,6 +175,7 @@
         },
         "loadDetailFailed": "Failed to load task detail.",
         "loadFailed": "Failed to load tasks.",
+        "clickToRetry": "Click to retry.",
         "deleteAction": "Delete task",
         "deleteTitle": "Delete this task?",
         "deleteWithoutImages": "The task is removed from disk. This cannot be undone.",
