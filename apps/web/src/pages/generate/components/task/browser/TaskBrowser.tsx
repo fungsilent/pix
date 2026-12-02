@@ -66,9 +66,16 @@ export function TaskBrowser(props: TaskBrowserProps) {
         viewerOpen,
     })
     const { selectedTaskIds, selectionLimitWarning } = selection
+    const taskRefresh = {
+        refreshing: () => props.taskRefresh.refreshing(),
+        refresh: () => {
+            selection.clear()
+            props.taskRefresh.refresh()
+        },
+    }
     const pullRefresh = createPullRefresh({
-        enabled: () => !props.taskRefresh.refreshing() && (!props.mobile || selectedTaskIds().length === 0),
-        onRefresh: props.taskRefresh.refresh,
+        enabled: () => !taskRefresh.refreshing() && (!props.mobile || selectedTaskIds().length === 0),
+        onRefresh: taskRefresh.refresh,
     })
     const issues = createMemo<AppIssue[]>(() => {
         const next: AppIssue[] = []
@@ -217,7 +224,7 @@ export function TaskBrowser(props: TaskBrowserProps) {
                 gridActive
                 onFilterChange={changeFilter}
                 onNewDraft={props.onOpen}
-                refresh={props.taskRefresh}
+                refresh={taskRefresh}
             />
             <section
                 class='flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface'
