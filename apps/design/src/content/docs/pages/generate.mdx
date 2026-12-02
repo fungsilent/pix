@@ -82,7 +82,7 @@ Generate 左側可收合的 task 面板：頂端 Bar（標題 Tasks、展開到 
 <Rule component="task-list" id="empty-error">空狀態與載入失敗用 L0 StatusMessage compact：沒有 task 時是「No tasks yet」＋說明；只篩一個 flag 時各有專屬標題與說明（如 No pinned tasks）；多個 flag 篩選無結果時是「No matching tasks / Try a different task filter.」。載入失敗只有一句 muted 訊息＋預設 Retry 按鈕，不用紅色。</Rule>
 <Rule component="task-list" id="project-empty">清單只列目前 **task-project** 範圍內的 task。範圍是 Project 而且沒有 task 時是「No tasks in this project / Tasks you generate here are added to it.」。範圍是 Project 或 Unsorted、有搜尋字而無結果時，說明改成「Nothing in &lt;範圍名稱&gt; matches this search.」並多一顆 soft「Search all tasks」（Search icon）：按下把範圍切到 All tasks，搜尋字保留。搜尋只在目前範圍內找，貼上其他 Project 的 task ID 也要靠這顆鈕。收合時沿用 collapsed 的虛線方塊。</Rule>
 <Rule component="task-list" id="loading">首次載入用 6 列骨架整組替換清單（收合時用只有縮圖的骨架）。捲到底載入下一頁時，清單尾端附加 2 列同型骨架（收合時為只有縮圖的骨架）。已有資料時下一頁失敗，錯誤訊息＋Retry 附加在清單尾端，既有的列保留。</Rule>
-<Rule component="task-list" id="refresh">直條上篩選之後，一條分隔線再接 Refresh 鈕（`size-7` ghost、15px RefreshCw），清單與 Task browser 共用，所以兩種檢視都按得到。按下後清單（或格狀區）丟掉現有內容重新載入，期間用 loading 規則的首次載入骨架（收合時是只有縮圖的骨架），草稿列／草稿卡照常顯示在最前面；目前顯示的 Task 頁與 Project 選單（含 task 數）在背景換成最新內容，不清空也不換骨架。Workflow 頁與參考圖選擇器不受影響。重新載入期間圖示轉動、按鈕停用。選取、勾選與草稿都不動；選取或勾選的 task 已經不在結果裡時，照原本的規則處理。失敗時同首次載入失敗（沒有既有的列可保留）。</Rule>
+<Rule component="task-list" id="refresh">直條上篩選之後，一條分隔線再接 Refresh 鈕（`size-7` ghost、15px RefreshCw），清單與 Task browser 共用，所以兩種檢視都按得到。按下後清單（或格狀區）丟掉現有內容重新載入，期間用 loading 規則的首次載入骨架（收合時是只有縮圖的骨架），草稿列／草稿卡照常顯示在最前面；目前顯示的 Task 頁與 Project 選單（含 task 數）在背景換成最新內容，不清空也不換骨架。Workflow 頁與參考圖選擇器不受影響。重新載入期間圖示轉動、按鈕停用。Refresh 是整份清單清空重拿（從第一頁開始），所以 Task browser 的勾選一起清空；選取與草稿不動，選取的 task 已經不在結果裡時照原本的規則處理。失敗時同首次載入失敗（沒有既有的列可保留）。</Rule>
 <Rule component="task-list" id="narrow">視窗寬度小於 720px 時整個面板隱藏。</Rule>
 </ul>
 
@@ -304,7 +304,7 @@ Generate 工作區中央的成品展示區：目前選取 task 的大圖、右�
 <Rule component="image-stage" id="loading">Loading 時不鋪 skeleton、也不說 No image（還不知道有沒有圖）：只留底色，右上控制項 invisible 保留位置，整區不可互動。</Rule>
 <Rule component="image-stage" id="empty">沒圖、不是 loading、也不屬於下方 status（含草稿）的情況時，置中放 L0 StatusMessage regular empty：中性 icon 方塊（Image）＋標題「No image」，不放按鈕；右上控制項仍然在，不隨 empty 隱藏。</Rule>
 <Rule component="image-stage" id="status">Task 是 queued、running，或 failed 而且沒有輸出時，不顯示「No image」，改顯示狀態 placeholder，色調與 icon 同 task-item 的 placeholder：整區鋪該狀態色的斜向淡漸層（`from-\{tone\}/[0.14] to-\{tone\}/[0.04]`），置中是 StatusMessage 的排法，icon 方塊改成 `bg-\{tone\}-soft`、`border-\{tone\}/25`、`text-\{tone\}-fg`（warning Clock／info LoaderCircle／danger ImageOff），標題就是狀態名稱（Queued／Running／Failed，同狀態 badge），不放說明與按鈕。失敗原因只在 Task info 顯示。右上控制項同 empty。輸出出現後就換成圖片。草稿沒有來源圖時同樣不說「No image」，改顯示 Draft placeholder：不鋪漸層，icon 方塊同 empty 但改虛線框（`border-dashed border-line`）與 Pencil，標題「Draft」，與 task-item 的草稿縮圖同一套。</Rule>
-<Rule component="image-stage" id="draft-source">草稿來自 task 時，顯示來源 task 的輸出圖（行為與一般相同，可 expand、compare、use as reference），左上加 `h-6` glass 小標「Source」表示這不是草稿的結果；來源 task 還在生成時跟著更新，被刪除後回到 empty。New draft、Metadata 草稿，以及來源 task 還沒有輸出時，顯示 status 的 Draft placeholder。</Rule>
+<Rule component="image-stage" id="draft-source">草稿來自 task 時，顯示來源 task 的輸出圖（行為與一般相同，可 expand、compare、use as reference），左上加 `h-6` glass 小標「Source」表示這不是草稿的結果；來源 task 還在生成時跟著更新，被刪除後改顯示 Draft placeholder（草稿本身與 task-info 的 Source 列照舊）。New draft、Metadata 草稿，以及來源 task 還沒有輸出時，顯示 status 的 Draft placeholder。</Rule>
 </ul>
 
 </Rules>
