@@ -43,6 +43,7 @@ export function GeneratePage() {
     return (
         <GenerateDetailProvider value={detail}>
             <form
+                data-browser-refresh={appStore.state.mobile ? '' : undefined}
                 class='flex min-h-0 flex-1'
                 classList={{ 'gap-1 overflow-hidden': !appStore.state.mobile, 'flex-col': appStore.state.mobile }}
                 onKeyDown={event => {

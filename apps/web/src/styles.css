@@ -468,6 +468,10 @@ html:has([data-page-scroll]) {
     overscroll-behavior-y: none;
 }
 
+html:has([data-browser-refresh]):not(:has([data-scroll-lock])) {
+    overscroll-behavior-y: auto;
+}
+
 html:has([data-scroll-lock]) {
     overflow: hidden;
 }
