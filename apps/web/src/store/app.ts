@@ -1,7 +1,7 @@
 import { createStore } from '#/lib/store'
 
-import type { EventConnectionStatus } from '@silent-pix/event/client'
-import type { Event } from '@silent-pix/shared'
+import type { EventConnectionStatus } from '@pix/event/client'
+import type { Event } from '@pix/shared'
 
 type AppState = {
     connection: EventConnectionStatus

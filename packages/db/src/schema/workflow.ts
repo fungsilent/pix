@@ -9,7 +9,7 @@ import {
 import { uuidCheck } from '#/schema/schema.util'
 import { createUUID } from '#/uuid'
 
-import type { Comfy, ConfigSchema } from '@silent-pix/shared'
+import type { Comfy, ConfigSchema } from '@pix/shared'
 import type { UUID } from '#/uuid'
 
 export const workflows = sqliteTable('workflows', {

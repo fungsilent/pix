@@ -30,7 +30,7 @@ import { storageKeys } from '#/lib/storage'
 import { appStore } from '#/store/app'
 import { mergeClasses } from '#/utils/style'
 
-import type { ImageApi, TaskApi } from '@silent-pix/shared'
+import type { ImageApi, TaskApi } from '@pix/shared'
 import type { LucideProps } from 'lucide-solid'
 import type { Component } from 'solid-js'
 

@@ -1,6 +1,6 @@
-import { taskImages } from '@silent-pix/db'
+import { taskImages } from '@pix/db'
 
-import type { Database } from '@silent-pix/db'
+import type { Database } from '@pix/db'
 import type { TaskImageModel } from '#/module/task/task.model'
 
 type NewTaskImage = Pick<

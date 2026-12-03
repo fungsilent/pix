@@ -2,7 +2,7 @@ import { refreshImageListCache } from '#/data/image/image.cache'
 import { projectKeys } from '#/data/project/project.key'
 import { removeTaskCache, updateCreatedTaskSnapshotCache, updateTaskSnapshotsCache } from '#/data/task/task.cache'
 
-import type { Event } from '@silent-pix/shared'
+import type { Event } from '@pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
 
 const tasksRemovedListeners = new Set<(taskIds: string[]) => void>()

@@ -13,7 +13,7 @@ import { theme } from '#/lib/theme'
 import { TaskPlaceholderIcon, taskStatusTone } from '#/pages/generate/components/task/TaskThumbnail'
 import { mergeClasses } from '#/utils/style'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 import type { MobileFit } from '#/lib/mobile-fit'
 import type { TaskPendingStatus } from '#/pages/generate/components/task/TaskThumbnail'
 

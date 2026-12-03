@@ -7,7 +7,7 @@ import { TaskFilterChips } from '#/pages/generate/components/task/TaskFilterChip
 import { useGenerateSession } from '#/pages/generate/state/session'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { JSX } from 'solid-js'
 
 type TaskRailProps = {

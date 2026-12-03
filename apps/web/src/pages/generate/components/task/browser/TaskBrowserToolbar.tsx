@@ -15,7 +15,7 @@ import { t } from '#/lib/i18n'
 import { theme } from '#/lib/theme'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { ThumbnailGrid } from '#/components/image/ThumbnailSize'
 import type { JSX } from 'solid-js'
 

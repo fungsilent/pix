@@ -1,5 +1,5 @@
 {
-    "name": "@silent-pix/db",
+    "name": "@pix/db",
     "private": true,
     "version": "0.1.0",
     "type": "module",
@@ -30,8 +30,8 @@
     },
     "dependencies": {
         "@libsql/client": "^0.17.4",
-        "@silent-pix/env": "workspace:*",
-        "@silent-pix/shared": "workspace:*",
+        "@pix/env": "workspace:*",
+        "@pix/shared": "workspace:*",
         "dotenv": "^17.4.2",
         "drizzle-orm": "^0.45.4",
         "uuid": "^14.0.3"

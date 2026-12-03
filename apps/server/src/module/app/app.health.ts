@@ -1,8 +1,8 @@
-import { event } from '@silent-pix/shared'
+import { event } from '@pix/shared'
 
-import type { DatabaseClient } from '@silent-pix/db'
-import type { EventServer, EventSocket } from '@silent-pix/event/server'
-import type { Event } from '@silent-pix/shared'
+import type { DatabaseClient } from '@pix/db'
+import type { EventServer, EventSocket } from '@pix/event/server'
+import type { Event } from '@pix/shared'
 import type { ComfyClient } from '#/lib/comfy/comfy.client'
 
 type HealthBroadcasterOptions = {

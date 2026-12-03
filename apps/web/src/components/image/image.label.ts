@@ -1,6 +1,6 @@
 import { t } from '#/lib/i18n'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 export function originTaskLabel(origin: ImageApi.ImageUsage): string {
     const taskLabel = origin.taskName ?? origin.taskId.slice(0, 8)

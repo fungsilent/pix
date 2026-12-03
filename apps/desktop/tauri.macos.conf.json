@@ -2,7 +2,7 @@
   "app": {
     "windows": [
       {
-        "title": "Silent Pix",
+        "title": "Pix",
         "width": 1440,
         "height": 960,
         "resizable": true,

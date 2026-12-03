@@ -8,7 +8,7 @@ import { cloneWorkflowValues, createWorkflowForm, emptyWorkflowValues, toWorkflo
 import { parseGraphText } from '#/pages/workflow/graph'
 import { toValidationIssues } from '#/pages/workflow/issue'
 
-import type { WorkflowApi } from '@silent-pix/shared'
+import type { WorkflowApi } from '@pix/shared'
 import type { WorkflowFormValues } from '#/pages/workflow/form'
 import type { AppIssue } from '#/store/issue'
 

@@ -85,7 +85,7 @@
         "invalidServerUrl": "Desktop Server URL 無效。"
     },
     "errors": {
-        "startup": "無法啟動 Silent Pix。",
+        "startup": "無法啟動 Pix。",
         "generic": "發生錯誤。",
         "api": {
             "NETWORK_ERROR": "無法連線至 Server。請啟動後端後再試。",

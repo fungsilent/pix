@@ -1,6 +1,6 @@
 import { getApiClient, getApiEndpoint, requestSignal, unwrap } from '#/lib/api-client'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 export const imageApi = {
     list(query: ImageApi.GetImagesQuery, signal: AbortSignal): Promise<ImageApi.GetImagesResponse> {

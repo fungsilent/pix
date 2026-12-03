@@ -1,5 +1,5 @@
-import { toUUID } from '@silent-pix/db'
-import { appApi, imageApi } from '@silent-pix/shared'
+import { toUUID } from '@pix/db'
+import { appApi, imageApi } from '@pix/shared'
 import { Elysia } from 'elysia'
 
 import { isFileNotFoundError } from '#/lib/error/node.error'
@@ -7,7 +7,7 @@ import { readContent } from '#/lib/image/image.store'
 import { databaseMiddleware } from '#/middleware/database'
 import { imageService } from '#/module/image/image.service'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 export const imageRoutes = new Elysia({ name: 'image-routes', prefix: '/image' })
     .use(databaseMiddleware)

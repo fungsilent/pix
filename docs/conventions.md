@@ -68,7 +68,7 @@ ordering; describe any behavior change separately from structural cleanup.
 Use workspace imports across packages and source aliases within packages:
 
 ```ts
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import { Button } from '#/components/base/Button'
 ```
 
@@ -168,7 +168,7 @@ Binary image responses use native `Response` rather than JSON schemas:
 | 404 | Shared JSON error when the image row or file is missing |
 
 Eden Treaty is used only in Web API modules. Import Server's `Api` through
-`@silent-pix/server/api` with `import type`; annotate exported clients with public
+`@pix/server/api` with `import type`; annotate exported clients with public
 `Treaty.Create<Api>` when portable declarations require it. Keep client/Server
 Elysia versions compatible so inference stays typed. Retain `parseDate: false`
 for ISO strings and `throwHttpError: false` for status-based narrowing.

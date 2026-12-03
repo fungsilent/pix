@@ -1,6 +1,6 @@
-# Silent Pix Design Blueprint
+# Pix Design Blueprint
 
-This app owns Silent Pix's design content. Web implements the blueprint, while
+This app owns Pix's design content. Web implements the blueprint, while
 the reusable components, search, site chrome, and layout checker live in
 [`packages/blueprint`](../../packages/blueprint/README.md). Implementation
 constraints and contribution checks live in the root

@@ -1,7 +1,7 @@
 import { lstat, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-import { images, taskImages } from '@silent-pix/db'
+import { images, taskImages } from '@pix/db'
 import { and, eq, lt, notExists } from 'drizzle-orm'
 
 import { loadConfig } from '#/config'
@@ -10,8 +10,8 @@ import { unlinkContent } from '#/lib/image/image.store'
 import { imageCleanup } from '#/module/image/image.cleanup'
 import { withImageMutation } from '#/module/image/image.mutation'
 
-import type { Database } from '@silent-pix/db'
-import type { ImageApi } from '@silent-pix/shared'
+import type { Database } from '@pix/db'
+import type { ImageApi } from '@pix/shared'
 
 const config = loadConfig()
 const defaultGraceMs = 10 * 60 * 1000

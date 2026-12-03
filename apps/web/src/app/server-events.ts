@@ -1,5 +1,5 @@
-import { createEventClient } from '@silent-pix/event/client'
-import { event } from '@silent-pix/shared'
+import { createEventClient } from '@pix/event/client'
+import { event } from '@pix/shared'
 
 import { handleHealthSnapshot } from '#/data/app/app.event'
 import { refreshImageListCache } from '#/data/image/image.cache'
@@ -11,7 +11,7 @@ import { workflowKeys } from '#/data/workflow/workflow.key'
 import { clientId, getApiEndpoint } from '#/lib/api-client'
 import { appStore } from '#/store/app'
 
-import type { Event } from '@silent-pix/shared'
+import type { Event } from '@pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
 
 export function startServerEvents(queryClient: QueryClient): () => void {

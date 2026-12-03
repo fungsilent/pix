@@ -2,8 +2,8 @@ import { treaty } from '@elysia/eden'
 import { v4 as uuidv4 } from 'uuid'
 
 import type { Treaty } from '@elysia/eden'
-import type { Api } from '@silent-pix/server/api'
-import type { AppApi } from '@silent-pix/shared'
+import type { Api } from '@pix/server/api'
+import type { AppApi } from '@pix/shared'
 
 const requestTimeoutMs = 10_000
 

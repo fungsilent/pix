@@ -1,7 +1,7 @@
 import { projectKeys } from '#/data/project/project.key'
 import { taskKeys } from '#/data/task/task.key'
 
-import type { Event, TaskApi } from '@silent-pix/shared'
+import type { Event, TaskApi } from '@pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
 
 export function handleProjectChanged(queryClient: QueryClient): void {

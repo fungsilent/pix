@@ -1,5 +1,5 @@
-import type { ImageSelect, TaskImageSelect } from '@silent-pix/db'
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageSelect, TaskImageSelect } from '@pix/db'
+import type { ImageApi } from '@pix/shared'
 
 export function toImageResource(image: ImageSelect): ImageApi.ImageResource {
     return {

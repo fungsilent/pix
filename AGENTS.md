@@ -1,4 +1,4 @@
-# Silent Pix Agent Rules
+# Pix Agent Rules
 
 These are implementation constraints. `docs/architecture.md` explains system boundaries, cross-boundary flows, guarantees, and known gaps; `docs/conventions.md` explains reusable implementation practices. An implementation gap does not relax an invariant.
 
@@ -17,12 +17,12 @@ These are implementation constraints. `docs/architecture.md` explains system bou
     - `apps/server`: Elysia app, middleware, routes, services, env, and lifecycle.
     - `apps/desktop`: desktop shell, startup model, and validated native local Server settings.
     - `apps/design`: the design system blueprint content (pages, state fragments, its own token stylesheet), built with `packages/blueprint`. It and `apps/web` never import each other.
-    - `packages/blueprint`: the reusable blueprint framework (Astro integration over Starlight, page components, fragment loading, search, chrome styles, and the `blueprint-check` layout check). It holds no Silent Pix content.
+    - `packages/blueprint`: the reusable blueprint framework (Astro integration over Starlight, page components, fragment loading, search, chrome styles, and the `blueprint-check` layout check). It holds no Pix content.
     - `packages/shared`: canonical domain values and validation shared by REST/WebSocket contracts, plus those transport contracts. No UI projections or runtime integration clients.
     - `packages/event`: generic browser WebSocket client and type-keyed `EventServer` transport helpers only; Elysia adapters remain in `apps/server`.
     - `packages/db`: SQLite driver, Drizzle schema, migrations, database client, and maintenance scripts.
     - `packages/env`: Node-only base env loading and path resolution shared by server and database scripts; server-specific config remains in `apps/server`.
-- Use workspace package imports such as `@silent-pix/shared`; do not use cross-package relative imports.
+- Use workspace package imports such as `@pix/shared`; do not use cross-package relative imports.
 - Use `#/` for source imports, except `packages/shared`, which uses `#shared/` to avoid collisions under the current tsx/tsconfig resolution. Do not use `@/`, `./`, or `../` source imports.
 - Follow the [source naming rules](docs/conventions.md#naming) for component files, other source files, and domain-qualified names.
 - The repository-root `.env` owns the shared development endpoint: `WEB_HOST`/`WEB_PORT` configure Browser Vite, Desktop Vite desktop mode, and the Tauri development URL. Vite must explicitly load that root env; package scripts and Tauri config must not duplicate host/port literals or promise simultaneous independent Vite instances.
@@ -48,7 +48,7 @@ These are implementation constraints. `docs/architecture.md` explains system bou
 - API boundary types use `XxxQuery`, `XxxRequest`, and `XxxResponse`. Use validated Zod output types; never expose coercible `z.input` types containing `unknown`.
 - Export REST contracts by namespace (`taskApi.x` for schemas, `TaskApi.X` for types); do not add duplicate flat REST exports or `XxxSchema` aliases. Keep existing canonical `Comfy`/`config` catalogs and the single flat exports `ConfigSchema`, `GeneratorField`, and `Mapping` as explicit compatibility exceptions; do not add parallel aliases or infer a new flat-export convention from them.
 - Eden Treaty is the only frontend REST transport client. `apps/web/src/lib/api-client.ts` creates the typed client, and `apps/web/src/data/<domain>/*.api.ts` call its endpoints.
-- Export the composed Elysia type as `Api` from `apps/server/src/app.ts`; frontend imports it through `@silent-pix/server/api` with `import type`.
+- Export the composed Elysia type as `Api` from `apps/server/src/app.ts`; frontend imports it through `@pix/server/api` with `import type`.
 - Keep frontend and server Elysia versions compatible. Eden inference must never degrade to `any`.
 - Eden keeps `parseDate: false` so REST datetime values remain ISO strings, and `throwHttpError: false` so callers narrow typed errors by status.
 - For internal Eden APIs, do not re-parse typed inputs, success responses, or error responses in frontend wrappers; construct errors as `(status, code, message)`. Runtime parsing and validation belong at external or otherwise untrusted boundaries. Data produced by an internal typed factory, state owner, or cache-key factory is trusted app data: preserve the factory-derived compile-time type instead of re-parsing it to compensate for a library's `unknown` type. This does not replace validation at API boundaries. Handle transport failures and unexpected response shapes separately from declared internal errors; do not widen all route errors to `unknown` just to parse them again.
@@ -84,7 +84,7 @@ These are implementation constraints. `docs/architecture.md` explains system bou
 
 ## Web UI and State
 
-- Before changing blueprint content or framework behavior, read and follow `apps/design/README.md` for authoring and `packages/blueprint/README.md` for framework contracts. Silent Pix content belongs in `apps/design`, never in the reusable framework; keep component usage, addresses, and style boundaries compatible with those guides.
+- Before changing blueprint content or framework behavior, read and follow `apps/design/README.md` for authoring and `packages/blueprint/README.md` for framework contracts. Pix content belongs in `apps/design`, never in the reusable framework; keep component usage, addresses, and style boundaries compatible with those guides.
 - After changing blueprint pages, fragments, tokens, or framework runtime code, run `pnpm build:design` and `pnpm check:design`. For page moves or rewrites, create and build the replacement successfully before removing the old page; do not combine conversion and deletion in one command. Report affected pages/states with clickable links. Follow the documented Astro lifecycle commands and clean up servers started for validation.
 - The blueprint is independent and leads: Web implements from it and never imports it, and the blueprint never references the implementation (no `data-source`, file names, or i18n keys). Design or change UI appearance on the blueprint first or in the same change; a token change updates both `apps/design/src/styles/tokens.css` and `apps/web/src/styles.css`. Each rule is written once at the level that owns it and describes design only. Boards must not invent dialogs, menu entries, or workflows the product does not intend; Task name editing uses the existing inline Editable, not a rename popup.
 - Accessibility support is explicitly out of scope. Do not add repo-owned `aria-*` attributes, accessibility-only `role` or `tabIndex` values, screen-reader-only content such as `sr-only`, live regions, accessibility-specific copy, dependencies, lint rules, or tests.
@@ -134,7 +134,7 @@ These are implementation constraints. `docs/architecture.md` explains system bou
 - Ingest, reference creation, deletion, and GC must not unlink content another operation has referenced or republished. DB foreign keys and commit-before-unlink alone do not guarantee filesystem concurrency safety. Server image mutations use the process-local `withImageMutation` mutex through reference commit or cleanup unlink; mutation helpers require the caller to hold it and must not reacquire it. Online GC is server-owned at `/api/image/garbage-collection`; the normal `image:gc` CLI only triggers that route. The supported deployment has one server writer per database/storage pair; a second writer is unsupported. `image:gc:offline -- --confirm-server-stopped` is a stopped-server recovery command, and normal GC never falls back to it.
 - Image cleanup and filesystem sweep paths use canonical `config.appStorageDir`; GC has no storage-root override.
 - Image metadata is sniffed from the bytes. Never trust the client's declared type, and never derive it from a filename.
-- Silent Pix supplies reference images to ComfyUI by absolute path into its storage, without uploading bytes or creating a separate reference-image copy for ComfyUI.
+- Pix supplies reference images to ComfyUI by absolute path into its storage, without uploading bytes or creating a separate reference-image copy for ComfyUI.
 - Do not assume cwd is repo root. Resolve runtime paths explicitly and keep production app data overrides possible.
 - Runtime values owned by env/config are read directly by the owning capability. Project-owned APIs must not accept those values as application arguments: `createDatabaseClient()`, `ComfyClient`, image storage helpers, and ComfyUI filesystem helpers load their own canonical config. Environment variables are the supported override boundary; set them before importing the owner in an isolated validation process. Passing a resolved value from its owner into a third-party API such as Elysia, LibSQL, or Drizzle is expected and is not a second project config channel.
 

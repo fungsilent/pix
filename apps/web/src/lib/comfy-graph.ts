@@ -1,8 +1,8 @@
-import { comfy } from '@silent-pix/shared'
+import { comfy } from '@pix/shared'
 
 import { formatJsonText, getJsonIntegerText, isJsonContainerText, stringifyJsonPreservingIntegers } from '#/lib/json'
 
-import type { Comfy } from '@silent-pix/shared'
+import type { Comfy } from '@pix/shared'
 
 /*
  * ComfyUI API graph 的常見形狀推斷：Metadata 用來讀值，Workflow 的 Auto map 用來綁定。
@@ -54,7 +54,7 @@ function toNodeValue(value: unknown): GraphNodeValue {
     return { kind: 'other', text: stringifyJsonPreservingIntegers(value) }
 }
 
-/* 文字編碼節點放提示詞的欄位，加上 Silent Pix 自己的 PromptStack */
+/* 文字編碼節點放提示詞的欄位，加上 Pix 自己的 PromptStack */
 const promptFields = ['PromptStackState', 'text', 'text_g', 'text_l', 'clip_l', 'clip_g', 't5xxl', 'prompt']
 const sourceFields = ['PromptStackState', 'value', 'text', 'string', 'prompt', 'text_g', 'text_l']
 

@@ -1,4 +1,4 @@
-# Silent Pix Desktop
+# Pix Desktop
 
 Tauri 2 desktop shell using the existing SolidJS UI in `apps/web`. The desktop app does not start the backend or ComfyUI.
 
@@ -83,7 +83,7 @@ the setup refuses to overwrite existing files.
 
 ```powershell
 $desktopSource = '\\wsl.localhost\<distribution>\home\<user>\<repository-path>\apps\desktop'
-$desktopDestination = 'C:\<development-directory>\silent-pix-desktop'
+$desktopDestination = 'C:\<development-directory>\pix-desktop'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$desktopSource\script\link-window.ps1" -Source $desktopSource -Destination $desktopDestination
 ```
 
@@ -97,8 +97,8 @@ settings. Keep your previous copied shell until the linked one works.
 Start Vite in a WSL terminal:
 
 ```sh
-pnpm exec turbo run build '--filter=@silent-pix/web^...'
-pnpm --filter @silent-pix/web dev:desktop
+pnpm exec turbo run build '--filter=@pix/web^...'
+pnpm --filter @pix/web dev:desktop
 ```
 
 The WSL Vite process reads `WEB_HOST` and `WEB_PORT` from the WSL
@@ -111,7 +111,7 @@ the Desktop Connection settings.
 In Windows PowerShell:
 
 ```powershell
-Set-Location -LiteralPath 'C:\dev\silent-pix-desktop'
+Set-Location -LiteralPath 'C:\dev\pix-desktop'
 pnpm.cmd install
 .\script\dev-window.bat
 ```
@@ -142,7 +142,7 @@ From the complete repository:
 ```sh
 pnpm check
 pnpm build:web
-pnpm --filter @silent-pix/desktop check:native
+pnpm --filter @pix/desktop check:native
 pnpm build:desktop
 ```
 

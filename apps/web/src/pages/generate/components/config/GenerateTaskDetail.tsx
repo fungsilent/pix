@@ -15,7 +15,7 @@ import { useGenerateDetail } from '#/pages/generate/state/detail'
 import { useGenerateSession } from '#/pages/generate/state/session'
 import { createIssueSource, toFailureIssue } from '#/store/issue'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 import type { TaskConfigActions, TaskConfigCreateData, TaskConfigValues } from '#/components/task/detail/TaskConfig'
 import type { TaskDetailCreateActions, TaskDetailCreateData } from '#/components/task/detail/TaskDetail'
 import type { TaskImageActions, TaskImageCreateData, TaskImageReference } from '#/components/task/detail/TaskImage'

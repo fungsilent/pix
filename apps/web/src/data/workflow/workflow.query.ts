@@ -5,7 +5,7 @@ import { removeWorkflowCache, updateArchivedOrDeletedWorkflowCache, updateSavedW
 import { workflowKeys } from '#/data/workflow/workflow.key'
 import { ApiError } from '#/lib/api-client'
 
-import type { WorkflowApi } from '@silent-pix/shared'
+import type { WorkflowApi } from '@pix/shared'
 import type { Accessor } from 'solid-js'
 
 export function useWorkflowListQuery() {

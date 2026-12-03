@@ -1,4 +1,4 @@
-import { appApi, imageApi } from '@silent-pix/shared'
+import { appApi, imageApi } from '@pix/shared'
 import { Elysia } from 'elysia'
 
 import { databaseMiddleware } from '#/middleware/database'

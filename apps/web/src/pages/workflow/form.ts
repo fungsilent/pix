@@ -1,8 +1,8 @@
-import { config, workflowApi } from '@silent-pix/shared'
+import { config, workflowApi } from '@pix/shared'
 import { createForm } from '@tanstack/solid-form'
 import { z } from 'zod'
 
-import type { WorkflowApi } from '@silent-pix/shared'
+import type { WorkflowApi } from '@pix/shared'
 import type { ZodIssue } from '#/lib/error'
 
 const workflowFormSchema = z.object({

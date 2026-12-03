@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    silent_pix_desktop_lib::run();
+    pix_desktop_lib::run();
 }

@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { t } from '#/lib/i18n'
 
 import type { Text } from '@codemirror/state'
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 
 /* MARK: persistent shape */
 

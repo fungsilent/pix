@@ -1,1 +1,1 @@
-export { collections } from '@silent-pix/blueprint/content'
+export { collections } from '@pix/blueprint/content'

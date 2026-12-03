@@ -1,4 +1,4 @@
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 export type ImageListQueryInput = Omit<ImageApi.GetImagesQuery, 'cursor'>
 

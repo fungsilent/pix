@@ -1,12 +1,12 @@
-import { tasks, workflows } from '@silent-pix/db'
-import { comfy } from '@silent-pix/shared'
+import { tasks, workflows } from '@pix/db'
+import { comfy } from '@pix/shared'
 import { and, asc, count, eq, inArray, isNull } from 'drizzle-orm'
 
 import { done, fail } from '#/lib/service-result'
 import { castWorkflowModel, toWorkflowSummary } from '#/module/workflow/workflow.model'
 
-import type { Database, UUID } from '@silent-pix/db'
-import type { Comfy, ConfigSchema, WorkflowApi } from '@silent-pix/shared'
+import type { Database, UUID } from '@pix/db'
+import type { Comfy, ConfigSchema, WorkflowApi } from '@pix/shared'
 import type { WorkflowModel } from '#/module/workflow/workflow.model'
 
 export const workflowService = {

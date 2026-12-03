@@ -1,7 +1,7 @@
 import { projectKeys } from '#/data/project/project.key'
 import { taskKeys } from '#/data/task/task.key'
 
-import type { Event, ImageApi, TaskApi } from '@silent-pix/shared'
+import type { Event, ImageApi, TaskApi } from '@pix/shared'
 import type { InfiniteData, QueryClient } from '@tanstack/solid-query'
 
 export async function refreshTaskQueries(queryClient: QueryClient): Promise<void> {

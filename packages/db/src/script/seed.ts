@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { comfy, config } from '@silent-pix/shared'
+import { comfy, config } from '@pix/shared'
 import { eq } from 'drizzle-orm'
 
 import { createDatabaseClient } from '#/client'
@@ -9,7 +9,7 @@ import { loadConfig } from '#/config'
 import { workflows } from '#/schema/schema.export'
 import { assertUUID } from '#/uuid'
 
-import type { Comfy, ConfigSchema } from '@silent-pix/shared'
+import type { Comfy, ConfigSchema } from '@pix/shared'
 import type { UUID } from '#/uuid'
 
 const dbConfig = loadConfig()

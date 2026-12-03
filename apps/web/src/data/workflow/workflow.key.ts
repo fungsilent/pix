@@ -1,4 +1,4 @@
-import type { WorkflowApi } from '@silent-pix/shared'
+import type { WorkflowApi } from '@pix/shared'
 
 export const workflowKeys = {
     all: ['workflows'] as const,

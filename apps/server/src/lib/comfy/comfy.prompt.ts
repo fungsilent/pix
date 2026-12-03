@@ -1,4 +1,4 @@
-import type { Comfy, ConfigSchema, TaskApi } from '@silent-pix/shared'
+import type { Comfy, ConfigSchema, TaskApi } from '@pix/shared'
 
 export type ComfyNode = {
     class_type: string

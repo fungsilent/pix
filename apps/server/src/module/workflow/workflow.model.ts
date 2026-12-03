@@ -1,5 +1,5 @@
-import type { WorkflowSelect } from '@silent-pix/db'
-import type { WorkflowApi } from '@silent-pix/shared'
+import type { WorkflowSelect } from '@pix/db'
+import type { WorkflowApi } from '@pix/shared'
 
 export type WorkflowModel = Omit<WorkflowSelect, 'createdAt' | 'updatedAt' | 'archivedAt'> & {
     createdAt: Date

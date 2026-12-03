@@ -1,5 +1,5 @@
 {
-    "name": "@silent-pix/web",
+    "name": "@pix/web",
     "private": true,
     "version": "0.1.0",
     "type": "module",
@@ -20,8 +20,8 @@
         "@elysia/eden": "^1.4.10",
         "@fontsource-variable/manrope": "^5.3.0",
         "@fontsource-variable/noto-sans-tc": "^5.3.1",
-        "@silent-pix/event": "workspace:*",
-        "@silent-pix/shared": "workspace:*",
+        "@pix/event": "workspace:*",
+        "@pix/shared": "workspace:*",
         "@solid-primitives/context": "^0.3.2",
         "@solidjs/router": "^0.16.3",
         "@tanstack/solid-form": "^1.33.5",
@@ -38,7 +38,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@silent-pix/server": "workspace:*",
+        "@pix/server": "workspace:*",
         "@tailwindcss/vite": "^4.3.3",
         "elysia": "^1.4.30",
         "tailwindcss": "^4.3.3",

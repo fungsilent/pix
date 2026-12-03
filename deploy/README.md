@@ -43,13 +43,13 @@ so SQLite and its journal survive container replacement. `APP_STORAGE_DIR`
 remains independently configurable. For example, adapt these paths to your host:
 
 ```dotenv
-APP_DATA_DIR=/home/fung/project/silent-pix/.data
-DATABASE_PATH=/home/fung/project/silent-pix/.data/silent-pix.sqlite
-APP_STORAGE_DIR=/home/fung/project/silent-pix/.data/storage
+APP_DATA_DIR=/home/fung/project/pix/.data
+DATABASE_PATH=/home/fung/project/pix/.data/pix.sqlite
+APP_STORAGE_DIR=/home/fung/project/pix/.data/storage
 COMPOSE_PROFILES=comfyui
-COMFYUI_OUTPUT_DIR=/home/fung/project/silent-pix/.data/comfyui/output
+COMFYUI_OUTPUT_DIR=/home/fung/project/pix/.data/comfyui/output
 COMFYUI_BASE_URL=http://comfyui:8188
-COMFYUI_REFERENCE_DIR=/home/fung/project/silent-pix/.data/storage
+COMFYUI_REFERENCE_DIR=/home/fung/project/pix/.data/storage
 ```
 
 Compose creates missing `APP_DATA_DIR`, `APP_STORAGE_DIR`, and
@@ -84,7 +84,7 @@ mode needs the Windows host IP and a Desktop listener reachable through it
 (see [Microsoft WSL networking](https://learn.microsoft.com/en-us/windows/wsl/networking)). `APP_STORAGE_DIR` is the reference-image storage path seen by Server;
 `COMFYUI_REFERENCE_DIR` is the same directory as seen by ComfyUI. For a WSL
 Server and Windows Desktop, use the Linux path for the former and a Windows
-UNC path such as `\\wsl.localhost\Ubuntu\home\fung\project\silent-pix\.data\storage`
+UNC path such as `\\wsl.localhost\Ubuntu\home\fung\project\pix\.data\storage`
 for the latter. Both point to the same files; no copy or upload is made. Server
 preserves the ComfyUI-side path format rather than resolving it on the Server OS.
 `COMFYUI_OUTPUT_DIR` is the output path visible to Server for cleanup.
@@ -149,9 +149,21 @@ pnpm deploy:down
 
 ```
 
-All three commands use the same `silent-pix` Compose project. Start validates
+All three commands use the same `pix` Compose project. Start validates
 Compose, builds images, and validates Caddy before stopping the existing project
 then runs migrations before recreating its services. Do not run deployment commands concurrently.
+
+When upgrading from the `silent-pix` Compose project, wait for generation to
+finish and stop that project from the repository root before running
+`pnpm deploy:start` for `pix`.
+
+```sh
+docker compose --project-directory . --env-file .env -f deploy/compose.yaml -p silent-pix --profile '*' stop
+```
+
+Keep `DATABASE_PATH` pointed at the existing SQLite file and `APP_STORAGE_DIR`
+at its storage directory. Check those paths in `.env` if you moved the checkout.
+
 Restarting causes a brief interruption. Wait for generation to finish first:
 the current Server does not drain asynchronous generation finalization.
 Docker allows one minute for graceful shutdown before forcing termination.
@@ -195,8 +207,8 @@ idempotence. Stop and down also report the action as changed.
 On the controller (WSL works), use Python 3.13 or newer and a virtual environment:
 
 ```sh
-python3 -m venv ~/.local/share/silent-pix-ansible
-~/.local/share/silent-pix-ansible/bin/pip install -r deploy/ansible/requirements.txt
+python3 -m venv ~/.local/share/pix-ansible
+~/.local/share/pix-ansible/bin/pip install -r deploy/ansible/requirements.txt
 ```
 
 If Python reports missing `venv`/`ensurepip`, install the distribution's matching
@@ -205,16 +217,16 @@ is required. Run these commands from the repository root:
 
 ```sh
 # Read-only preflight; the deployment action is skipped.
-~/.local/share/silent-pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml --check
+~/.local/share/pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml --check
 
 # Build/start/update using the local inventory.
-~/.local/share/silent-pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml
+~/.local/share/pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml
 
 # Stop without deleting persistent data.
-~/.local/share/silent-pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml -e deployment_action=stop
+~/.local/share/pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml -e deployment_action=stop
 
 # Remove containers/network without deleting persistent data.
-~/.local/share/silent-pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml -e deployment_action=down
+~/.local/share/pix-ansible/bin/ansible-playbook -i deploy/ansible/inventory.yml deploy/ansible/deploy.yml -e deployment_action=down
 
 ```
 
@@ -224,12 +236,12 @@ controller. The target needs Python compatible with the pinned Ansible version
 and the SSH account must already have Docker access:
 
 ```yaml
-silent_pix:
+pix:
   hosts:
     production:
       ansible_host: linux.example.com
       ansible_user: deploy
-      silent_pix_root: /srv/silent-pix
+      pix_root: /srv/pix
 ```
 
 No sudo/become is used by the playbook. If Docker group membership was just

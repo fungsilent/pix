@@ -1,8 +1,8 @@
-import { config } from '@silent-pix/shared'
+import { config } from '@pix/shared'
 
 import { t } from '#/lib/i18n'
 
-import type { GeneratorField } from '@silent-pix/shared'
+import type { GeneratorField } from '@pix/shared'
 
 /*
  * 分組純粹是 editor 的排版，shared 不需要知道。

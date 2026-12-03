@@ -39,7 +39,7 @@
   },
   "141": {
     "inputs": {
-      "filename_prefix": "silent-pix",
+      "filename_prefix": "pix",
       "save_mode": "save",
       "image": [
         "99:60",

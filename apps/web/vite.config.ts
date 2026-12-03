@@ -156,7 +156,7 @@ export default defineConfig(({ mode }) => {
         resolve: {
             /*
              * `#` 不能放在這裡：alias 是全域的，會把其他 workspace 套件
-             * 自己的 `#/` subpath imports 一起劫走（例如 @silent-pix/shared
+             * 自己的 `#/` subpath imports 一起劫走（例如 @pix/shared
              * 的 dist 內部就用 `#/event/index`）。改由 package.json 的
              * imports 欄位解析，那是套件範圍的，不會互相污染。
              */

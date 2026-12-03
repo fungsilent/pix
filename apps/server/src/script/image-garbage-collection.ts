@@ -1,4 +1,4 @@
-import { appApi, imageApi } from '@silent-pix/shared'
+import { appApi, imageApi } from '@pix/shared'
 
 import { loadConfig } from '#/config'
 import { isConnectionRefused } from '#/lib/error/node.error'

@@ -29,5 +29,5 @@ app.listen({
 
     process.once('SIGINT', () => void stop())
     process.once('SIGTERM', () => void stop())
-    console.log(`Silent Pix server listening on http://${env.serverHost}:${env.serverPort}`)
+    console.log(`Pix server listening on http://${env.serverHost}:${env.serverPort}`)
 })

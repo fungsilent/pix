@@ -1,4 +1,4 @@
-import { task } from '@silent-pix/shared'
+import { task } from '@pix/shared'
 import { sql } from 'drizzle-orm'
 import {
     check,
@@ -14,7 +14,7 @@ import { uuidCheck } from '#/schema/schema.util'
 import { workflows } from '#/schema/workflow'
 import { createUUID } from '#/uuid'
 
-import type { Task } from '@silent-pix/shared'
+import type { Task } from '@pix/shared'
 import type { JsonObject } from '#/schema/schema.util'
 import type { UUID } from '#/uuid'
 

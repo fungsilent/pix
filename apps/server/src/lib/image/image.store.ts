@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path'
 import { loadConfig } from '#/config'
 import { isFileNotFoundError } from '#/lib/error/node.error'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 const config = loadConfig()
 

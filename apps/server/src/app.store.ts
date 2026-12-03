@@ -1,11 +1,11 @@
-import { createDatabaseClient } from '@silent-pix/db'
-import { createEventServer } from '@silent-pix/event/server'
-import { event } from '@silent-pix/shared'
+import { createDatabaseClient } from '@pix/db'
+import { createEventServer } from '@pix/event/server'
+import { event } from '@pix/shared'
 
 import { ComfyClient } from '#/lib/comfy/comfy.client'
 
-import type { EventServer } from '@silent-pix/event/server'
-import type { Event } from '@silent-pix/shared'
+import type { EventServer } from '@pix/event/server'
+import type { Event } from '@pix/shared'
 
 export type PublishEvent = EventServer<string, Event.ServerEvent>['publish']
 

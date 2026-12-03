@@ -9,7 +9,7 @@ import { PullRefreshIndicator } from '#/lib/pull-refresh'
 import { TaskBrowserCard, TaskDraftCard } from '#/pages/generate/components/task/browser/TaskBrowserCard'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { ThumbnailGrid } from '#/components/image/ThumbnailSize'
 import type { PullRefresh } from '#/lib/pull-refresh'
 import type { Accessor, JSX } from 'solid-js'

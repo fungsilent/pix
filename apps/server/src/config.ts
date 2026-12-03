@@ -1,8 +1,8 @@
 import { isAbsolute, resolve } from 'node:path'
 
-import { envValue, loadBaseConfig } from '@silent-pix/env'
+import { envValue, loadBaseConfig } from '@pix/env'
 
-import type { BaseConfig } from '@silent-pix/env'
+import type { BaseConfig } from '@pix/env'
 
 const config = loadBaseConfig()
 

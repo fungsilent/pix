@@ -1,8 +1,8 @@
-# Silent Pix
+# Pix
 
 Local-first image generation client for ComfyUI workflows.
 
-Silent Pix is designed for long-term personal use:
+Pix is designed for long-term personal use:
 
 - PC desktop mode as the main long-running client.
 - Phone/browser web mode connecting to the local backend.
@@ -67,19 +67,22 @@ Development:
 
 ```txt
 .data/
-    silent-pix.sqlite
+    pix.sqlite
     storage/
         images/
 ```
+
+For an existing checkout, keep `DATABASE_PATH` pointed at the original SQLite
+file. If you moved the checkout, update the directory portion of the path.
 
 Production must explicitly configure persistent paths outside the repository.
 Automatic Desktop app-data path overrides are not implemented. OS app-data
 directory examples:
 
 ```txt
-Windows: %APPDATA%/Silent Pix/
-macOS:   ~/Library/Application Support/Silent Pix/
-Linux:   ~/.config/Silent Pix/
+Windows: %APPDATA%/Pix/
+macOS:   ~/Library/Application Support/Pix/
+Linux:   ~/.config/Pix/
 ```
 
 SQLite records should prefer relative paths.
@@ -191,10 +194,11 @@ cannot mmap the WAL `-shm` file, so every connection fails with `SQLITE_BUSY: da
 Run `pnpm db:studio` inside WSL instead — WSL2 forwards the port, so the browser on Windows works
 while the database file stays local to Linux.
 
-To inspect a copy in a Windows tool anyway, snapshot it first:
+To inspect a copy in a Windows tool, snapshot the file configured by
+`DATABASE_PATH`. The example uses the default path for a new checkout.
 
 ```bash
-cp .data/silent-pix.sqlite /mnt/c/Users/<you>/Desktop/silent-pix-snapshot.sqlite
+cp .data/pix.sqlite /mnt/c/Users/<you>/Desktop/pix-snapshot.sqlite
 ```
 
 The snapshot is read-only in practice; writes there never reach the real database.

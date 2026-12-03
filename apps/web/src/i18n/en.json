@@ -85,7 +85,7 @@
         "invalidServerUrl": "Desktop Server URL is invalid."
     },
     "errors": {
-        "startup": "Could not start Silent Pix.",
+        "startup": "Could not start Pix.",
         "generic": "Something went wrong.",
         "api": {
             "NETWORK_ERROR": "Server is unreachable. Start the backend and try again.",

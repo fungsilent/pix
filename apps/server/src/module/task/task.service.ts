@@ -4,7 +4,7 @@ import {
     taskImages,
     tasks,
     toUUID,
-} from '@silent-pix/db'
+} from '@pix/db'
 import { and, asc, count, desc, eq, inArray, isNull, like, lt, notExists, notInArray, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 
@@ -20,8 +20,8 @@ import { taskImageService } from '#/module/task/task.image.service'
 import { castTaskModel } from '#/module/task/task.model'
 import { workflowService } from '#/module/workflow/workflow.service'
 
-import type { Database, TaskSelect, UUID } from '@silent-pix/db'
-import type { Event, ImageApi, Task, TaskApi } from '@silent-pix/shared'
+import type { Database, TaskSelect, UUID } from '@pix/db'
+import type { Event, ImageApi, Task, TaskApi } from '@pix/shared'
 import type { ComfyClient } from '#/lib/comfy/comfy.client'
 import type { GenerateConfig } from '#/lib/comfy/comfy.prompt'
 import type { TaskImageModel, TaskModel } from '#/module/task/task.model'

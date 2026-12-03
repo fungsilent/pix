@@ -1,6 +1,6 @@
-import { taskApi } from '@silent-pix/shared'
+import { taskApi } from '@pix/shared'
 
-import type { ImageSelect, TaskImageSelect, TaskSelect } from '@silent-pix/db'
+import type { ImageSelect, TaskImageSelect, TaskSelect } from '@pix/db'
 import type { GenerateConfig } from '#/lib/comfy/comfy.prompt'
 
 // Types

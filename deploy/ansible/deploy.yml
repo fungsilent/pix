@@ -1,6 +1,6 @@
 ---
-- name: Manage Silent Pix through Docker Compose
-  hosts: silent_pix
+- name: Manage Pix through Docker Compose
+  hosts: pix
   gather_facts: false
   vars:
     deployment_action: start
@@ -11,14 +11,14 @@
         quiet: true
         that:
           - deployment_action in ['start', 'stop', 'down']
-          - silent_pix_root is defined
-          - silent_pix_root is string
-          - silent_pix_root.startswith('/')
-        fail_msg: Set an absolute silent_pix_root on the target and deployment_action=start, stop, or down.
+          - pix_root is defined
+          - pix_root is string
+          - pix_root.startswith('/')
+        fail_msg: Set an absolute pix_root on the target and deployment_action=start, stop, or down.
 
     - name: Check existing checkout and environment file
       ansible.builtin.stat:
-        path: "{{ silent_pix_root }}/{{ item }}"
+        path: "{{ pix_root }}/{{ item }}"
         follow: true
         get_checksum: false
         get_mime: false
@@ -55,11 +55,11 @@
           - docker
           - compose
           - --project-directory
-          - "{{ silent_pix_root }}"
+          - "{{ pix_root }}"
           - --env-file
-          - "{{ silent_pix_root }}/.env"
+          - "{{ pix_root }}/.env"
           - -f
-          - "{{ silent_pix_root }}/deploy/compose.yaml"
+          - "{{ pix_root }}/deploy/compose.yaml"
           - config
           - --quiet
       changed_when: false
@@ -69,7 +69,7 @@
       ansible.builtin.command:
         argv:
           - /bin/bash
-          - "{{ silent_pix_root }}/deploy/script/{{ deployment_action }}.sh"
+          - "{{ pix_root }}/deploy/script/{{ deployment_action }}.sh"
       changed_when: true
       register: deployment_result
 

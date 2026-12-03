@@ -12,7 +12,7 @@ import {
 import { applyTasksRemoved } from '#/data/task/task.event'
 import { taskKeys } from '#/data/task/task.key'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { InfiniteData } from '@tanstack/solid-query'
 import type { Accessor } from 'solid-js'
 

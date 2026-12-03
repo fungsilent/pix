@@ -1,4 +1,4 @@
-import { image } from '@silent-pix/shared'
+import { image } from '@pix/shared'
 import { sql } from 'drizzle-orm'
 import {
     check,
@@ -12,7 +12,7 @@ import {
 import { uuidCheck } from '#/schema/schema.util'
 import { createUUID } from '#/uuid'
 
-import type { Image } from '@silent-pix/shared'
+import type { Image } from '@pix/shared'
 import type { UUID } from '#/uuid'
 
 /* 內容定址：一張圖只以 sha256 存一份，task 透過 task_images 引用它。 */

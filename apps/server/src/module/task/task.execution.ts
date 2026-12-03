@@ -17,7 +17,7 @@ import { imageService } from '#/module/image/image.service'
 import { taskImageService } from '#/module/task/task.image.service'
 import { taskService } from '#/module/task/task.service'
 
-import type { Database, UUID } from '@silent-pix/db'
+import type { Database, UUID } from '@pix/db'
 import type { PublishEvent } from '#/app.store'
 import type { TaskImageModel, TaskModel } from '#/module/task/task.model'
 import type { WorkflowModel } from '#/module/workflow/workflow.model'

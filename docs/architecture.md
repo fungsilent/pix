@@ -1,6 +1,6 @@
 # Architecture
 
-Silent Pix is a local-first desktop/web app for ComfyUI workflows. The backend
+Pix is a local-first desktop/web app for ComfyUI workflows. The backend
 owns durable task state, persistence, and ComfyUI communication.
 
 This document explains system boundaries, cross-boundary flows, their guarantees,
@@ -33,8 +33,8 @@ become task lifecycle authority.
 | `apps/web` | SolidJS UI, typed Server API client, and a narrow Desktop bridge for fixed native settings and current-window controls |
 | `apps/server` | Elysia on Node.js, HTTP/WebSocket adapters, domain services, runtime configuration, and lifecycle |
 | `apps/desktop` | Tauri shell, startup, and validated native local Server settings |
-| `apps/design` | Silent Pix design blueprint content and tokens, independent of Web |
-| `packages/blueprint` | Reusable Astro/Starlight blueprint framework, without Silent Pix content |
+| `apps/design` | Pix design blueprint content and tokens, independent of Web |
+| `packages/blueprint` | Reusable Astro/Starlight blueprint framework, without Pix content |
 | `packages/shared` | Canonical domain values/validation and REST/event contracts |
 | `packages/event` | Generic browser WebSocket client and type-keyed EventServer transport |
 | `packages/db` | SQLite client, Drizzle schema/migrations, and maintenance scripts |
@@ -202,7 +202,7 @@ external Host by leaving `httpHostHeader` unset.
 ## ComfyUI Boundary
 
 Only Server speaks the ComfyUI protocol. Workflow UI edits shared graph/mapping
-values through Silent Pix APIs without knowing connection or execution details.
+values through Pix APIs without knowing connection or execution details.
 
 ```text
 submit prompt (REST)

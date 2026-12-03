@@ -1,6 +1,6 @@
 import { workflowKeys } from '#/data/workflow/workflow.key'
 
-import type { WorkflowApi } from '@silent-pix/shared'
+import type { WorkflowApi } from '@pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
 
 type WorkflowList = WorkflowApi.GetWorkflowsResponse

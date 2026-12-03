@@ -3,17 +3,17 @@ title: Tokens
 description: 顏色、文字、圖示、尺寸、狀態與動畫的設計 token，以及最上層的 App model。
 ---
 
-import State from '@silent-pix/blueprint/components/State.astro'
-import Gallery from '@silent-pix/blueprint/components/Gallery.astro'
-import Rule from '@silent-pix/blueprint/components/Rule.astro'
-import Rules from '@silent-pix/blueprint/components/Rules.astro'
-import TokenValues from '@silent-pix/blueprint/components/TokenValues.astro'
+import State from '@pix/blueprint/components/State.astro'
+import Gallery from '@pix/blueprint/components/Gallery.astro'
+import Rule from '@pix/blueprint/components/Rule.astro'
+import Rules from '@pix/blueprint/components/Rules.astro'
+import TokenValues from '@pix/blueprint/components/TokenValues.astro'
 
 <TokenValues />
 
 ## App model
 
-Silent Pix 是桌面 App，瀏覽器版用的也是同一套介面。所有畫面一律照桌面 App 的習慣設計，不照網頁。這是最上層的規則，其他規則都在它底下；唯一的例外是觸控與手機寬度（最後兩條）。
+Pix 是桌面 App，瀏覽器版用的也是同一套介面。所有畫面一律照桌面 App 的習慣設計，不照網頁。這是最上層的規則，其他規則都在它底下；唯一的例外是觸控與手機寬度（最後兩條）。
 
 <Rules component="token-app-model">
 

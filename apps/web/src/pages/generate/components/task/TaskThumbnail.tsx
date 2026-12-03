@@ -5,7 +5,7 @@ import { resolveImageUrl } from '#/data/image/image.api'
 import { t } from '#/lib/i18n'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { JSX } from 'solid-js'
 
 type TaskPlaceholderMeta = {

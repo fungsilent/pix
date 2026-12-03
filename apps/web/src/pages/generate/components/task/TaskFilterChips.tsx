@@ -4,7 +4,7 @@ import { FilterChips } from '#/components/base/FilterChips'
 import { t } from '#/lib/i18n'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { TaskFeedFilter } from '#/data/task/task.query'
 import type { LucideProps } from 'lucide-solid'
 import type { Component } from 'solid-js'

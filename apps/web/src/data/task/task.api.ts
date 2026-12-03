@@ -1,6 +1,6 @@
 import { getApiClient, requestSignal, unwrap } from '#/lib/api-client'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 
 export const taskApi = {
     list(query: TaskApi.GetTasksQuery, signal: AbortSignal): Promise<TaskApi.GetTasksResponse> {

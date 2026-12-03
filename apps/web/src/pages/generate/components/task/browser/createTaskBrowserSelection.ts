@@ -3,7 +3,7 @@ import { createEffect, createSignal } from 'solid-js'
 import { createHotkeys } from '#/lib/interaction'
 import { overlayStore } from '#/store/overlay'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { Accessor } from 'solid-js'
 
 export const taskSelectionLimit = 200

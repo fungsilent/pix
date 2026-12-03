@@ -1,9 +1,9 @@
-import { images, taskImages } from '@silent-pix/db'
+import { images, taskImages } from '@pix/db'
 import { and, eq, inArray, notExists } from 'drizzle-orm'
 
 import { unlinkContent } from '#/lib/image/image.store'
 
-import type { Database, UUID } from '@silent-pix/db'
+import type { Database, UUID } from '@pix/db'
 
 type RemovedImageContent = {
     id: UUID

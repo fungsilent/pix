@@ -8,5 +8,5 @@ pub fn run() {
             settings::write_server_url,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Silent Pix");
+        .expect("error while running Pix");
 }

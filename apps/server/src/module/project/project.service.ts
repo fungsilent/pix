@@ -1,4 +1,4 @@
-import { projects, taskImages, tasks } from '@silent-pix/db'
+import { projects, taskImages, tasks } from '@pix/db'
 import { and, desc, eq, inArray, ne, notExists } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 
@@ -6,8 +6,8 @@ import { done, fail } from '#/lib/service-result'
 import { imageCleanup } from '#/module/image/image.cleanup'
 import { withImageMutation } from '#/module/image/image.mutation'
 
-import type { Database, UUID } from '@silent-pix/db'
-import type { ProjectApi } from '@silent-pix/shared'
+import type { Database, UUID } from '@pix/db'
+import type { ProjectApi } from '@pix/shared'
 
 const activeStatuses = ['queued', 'running'] as const
 

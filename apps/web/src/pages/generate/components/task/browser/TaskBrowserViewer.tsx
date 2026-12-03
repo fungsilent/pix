@@ -8,7 +8,7 @@ import { createHotkeys } from '#/lib/interaction'
 import { useGenerateDetail } from '#/pages/generate/state/detail'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { LucideProps } from 'lucide-solid'
 import type { Component } from 'solid-js'
 

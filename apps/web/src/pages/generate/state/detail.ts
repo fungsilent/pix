@@ -3,7 +3,7 @@ import { createEffect, createSignal, on } from 'solid-js'
 
 import { isPreviewing } from '#/store/dev'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { Accessor } from 'solid-js'
 
 /* 提供選取 Task 的查詢衍生值，讓 Generate 各區共用同一次查詢。 */

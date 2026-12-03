@@ -1,6 +1,6 @@
 import { createApiClient, getApiClient, unwrap } from '#/lib/api-client'
 
-import type { AppApi } from '@silent-pix/shared'
+import type { AppApi } from '@pix/shared'
 
 export const appApi = {
     health(): Promise<AppApi.GetHealthResponse> {

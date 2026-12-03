@@ -5,7 +5,7 @@ import {
 } from '#/data/workflow/workflow.cache'
 import { workflowKeys } from '#/data/workflow/workflow.key'
 
-import type { Event } from '@silent-pix/shared'
+import type { Event } from '@pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
 
 /*

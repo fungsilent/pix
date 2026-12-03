@@ -4,7 +4,7 @@ import { Button } from '#/components/base/Button'
 import { theme } from '#/lib/theme'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { JSX } from 'solid-js'
 
 /* MARK: TaskFlagControls */

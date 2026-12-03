@@ -1,9 +1,9 @@
-import { config } from '@silent-pix/shared'
+import { config } from '@pix/shared'
 
 import { getJsonPropertyLines } from '#/lib/json'
 import { generatorFieldLabel } from '#/pages/workflow/generator-field'
 
-import type { Comfy, ConfigSchema } from '@silent-pix/shared'
+import type { Comfy, ConfigSchema } from '@pix/shared'
 
 export type InputLines = Map<string, Map<string, number>>
 

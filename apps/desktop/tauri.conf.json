@@ -1,12 +1,12 @@
 {
   "$schema": "./node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Silent Pix",
+  "productName": "Pix",
   "version": "0.1.0",
   "identifier": "app.silentpix.desktop",
   "build": {
     "frontendDist": "../web/dist",
     "beforeDevCommand": {
-      "script": "pnpm exec turbo run build --filter=@silent-pix/web^... && pnpm --filter @silent-pix/web dev:desktop",
+      "script": "pnpm exec turbo run build --filter=@pix/web^... && pnpm --filter @pix/web dev:desktop",
       "cwd": "../.."
     },
     "beforeBuildCommand": {
@@ -17,7 +17,7 @@
   "app": {
     "windows": [
       {
-        "title": "Silent Pix",
+        "title": "Pix",
         "width": 1440,
         "height": 960,
         "resizable": true,

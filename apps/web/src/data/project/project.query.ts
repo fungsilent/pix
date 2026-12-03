@@ -6,7 +6,7 @@ import { projectKeys } from '#/data/project/project.key'
 import { applyTasksRemoved } from '#/data/task/task.event'
 import { taskKeys } from '#/data/task/task.key'
 
-import type { ProjectApi, TaskApi } from '@silent-pix/shared'
+import type { ProjectApi, TaskApi } from '@pix/shared'
 import type { Project } from '#/data/project/project.api'
 
 export function useProjectListQuery() {

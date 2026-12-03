@@ -1,7 +1,7 @@
 import { Badge } from '#/components/base/Badge'
 import { t } from '#/lib/i18n'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { BadgeTone } from '#/components/base/Badge'
 
 type TaskStatusProps = {

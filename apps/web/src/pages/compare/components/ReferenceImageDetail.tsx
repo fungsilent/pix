@@ -7,7 +7,7 @@ import { resolveImageUrl } from '#/data/image/image.api'
 import { t } from '#/lib/i18n'
 import { formatDateTime } from '#/utils/date'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 import type { PanelCollapse } from '#/components/base/Panel'
 
 type ReferenceImageDetailProps = {

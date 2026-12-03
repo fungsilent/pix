@@ -4,7 +4,7 @@ import { findGraphParts, graphInputValue } from '#/lib/comfy-graph'
 import { t } from '#/lib/i18n'
 import { cloneGenerateValues, draftGenerateValues, referenceSize } from '#/pages/generate/form'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { GraphInput } from '#/lib/comfy-graph'
 import type { GenerateValues, ReferenceImage } from '#/pages/generate/form'
 import type { DraftDefaultField } from '#/pages/generate/state/session'

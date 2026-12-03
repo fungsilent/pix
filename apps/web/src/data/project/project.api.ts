@@ -1,6 +1,6 @@
 import { getApiClient, unwrap } from '#/lib/api-client'
 
-import type { ProjectApi, TaskApi } from '@silent-pix/shared'
+import type { ProjectApi, TaskApi } from '@pix/shared'
 
 export type Project = ProjectApi.ProjectResource
 

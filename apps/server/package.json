@@ -1,5 +1,5 @@
 {
-    "name": "@silent-pix/server",
+    "name": "@pix/server",
     "private": true,
     "version": "0.1.0",
     "type": "module",
@@ -27,10 +27,10 @@
     },
     "dependencies": {
         "@elysiajs/node": "^1.4.5",
-        "@silent-pix/db": "workspace:*",
-        "@silent-pix/env": "workspace:*",
-        "@silent-pix/event": "workspace:*",
-        "@silent-pix/shared": "workspace:*",
+        "@pix/db": "workspace:*",
+        "@pix/env": "workspace:*",
+        "@pix/event": "workspace:*",
+        "@pix/shared": "workspace:*",
         "dotenv": "^17.4.2",
         "drizzle-orm": "^0.45.4",
         "elysia": "^1.4.30",

@@ -5,7 +5,7 @@ import { t } from '#/lib/i18n'
 import { generatorFieldLabel } from '#/pages/workflow/generator-field'
 import { toFailureIssue } from '#/store/issue'
 
-import type { Comfy } from '@silent-pix/shared'
+import type { Comfy } from '@pix/shared'
 import type { ZodIssue } from '#/lib/error'
 import type { WorkflowFormValues } from '#/pages/workflow/form'
 import type { GraphParse } from '#/pages/workflow/graph'

@@ -1,9 +1,9 @@
-import { comfy } from '@silent-pix/shared'
+import { comfy } from '@pix/shared'
 
 import { findGraphParts, graphInputValue, toGraphNodes } from '#/lib/comfy-graph'
 import { t } from '#/lib/i18n'
 
-import type { Comfy, ConfigSchema, GeneratorField } from '@silent-pix/shared'
+import type { Comfy, ConfigSchema, GeneratorField } from '@pix/shared'
 import type { GraphNode } from '#/lib/comfy-graph'
 
 export type GraphParse =

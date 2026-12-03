@@ -1,5 +1,5 @@
 {
-    "name": "@silent-pix/event",
+    "name": "@pix/event",
     "private": true,
     "version": "0.1.0",
     "type": "module",

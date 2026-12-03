@@ -1,5 +1,5 @@
-import { toUUID } from '@silent-pix/db'
-import { appApi, projectApi } from '@silent-pix/shared'
+import { toUUID } from '@pix/db'
+import { appApi, projectApi } from '@pix/shared'
 import { Elysia } from 'elysia'
 
 import { databaseMiddleware } from '#/middleware/database'

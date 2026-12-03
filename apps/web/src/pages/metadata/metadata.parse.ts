@@ -1,4 +1,4 @@
-import { comfy } from '@silent-pix/shared'
+import { comfy } from '@pix/shared'
 import { load } from 'exifreader'
 import { z } from 'zod'
 

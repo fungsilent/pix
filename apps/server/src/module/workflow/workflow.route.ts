@@ -1,5 +1,5 @@
-import { toUUID } from '@silent-pix/db'
-import { appApi, workflowApi } from '@silent-pix/shared'
+import { toUUID } from '@pix/db'
+import { appApi, workflowApi } from '@pix/shared'
 import { Elysia } from 'elysia'
 
 import { databaseMiddleware } from '#/middleware/database'
@@ -7,7 +7,7 @@ import { eventMiddleware } from '#/middleware/event'
 import { toWorkflowSummary } from '#/module/workflow/workflow.model'
 import { workflowService } from '#/module/workflow/workflow.service'
 
-import type { Comfy, WorkflowApi } from '@silent-pix/shared'
+import type { Comfy, WorkflowApi } from '@pix/shared'
 
 export const workflowRoutes = new Elysia({ name: 'workflow-routes', prefix: '/workflow' })
     .use(databaseMiddleware)

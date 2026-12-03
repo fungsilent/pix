@@ -16,7 +16,7 @@ import { createTimedValue } from '#/lib/timed-value'
 import { createIssueSource } from '#/store/issue'
 import { formatDate, formatTime } from '#/utils/date'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { Accessor } from 'solid-js'
 
 export type TaskInfoData = {

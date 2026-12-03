@@ -1,4 +1,4 @@
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 
 export const taskKeys = {
     all: ['tasks'] as const,

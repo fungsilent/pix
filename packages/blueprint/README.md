@@ -1,25 +1,25 @@
 # Blueprint Framework
 
-`@silent-pix/blueprint` builds a design blueprint site on Astro and Starlight.
+`@pix/blueprint` builds a design blueprint site on Astro and Starlight.
 It supplies components, fragment loading, a table of contents, source-based
 search, site chrome, and layout checking. Blueprint projects own their pages,
-fragments, tokens, and assets; this package contains no Silent Pix content.
+fragments, tokens, and assets; this package contains no Pix content.
 
 The document format follows component references: title, short introduction,
-individual examples, and separate rules. Silent Pix's authoring guide lives in
+individual examples, and separate rules. Pix's authoring guide lives in
 [`apps/design`](../../apps/design/README.md); contribution constraints live in
 root [AGENTS.md](../../AGENTS.md#web-ui-and-state).
 
 ## Integration
 
-A blueprint project directly depends on `@silent-pix/blueprint`, `astro`, and
+A blueprint project directly depends on `@pix/blueprint`, `astro`, and
 `@astrojs/starlight`. Starlight-generated modules resolve from the project, so
 Astro/Starlight must be installed there.
 
 Configure the integration in `astro.config.mjs`:
 
 ```js
-import blueprint from '@silent-pix/blueprint'
+import blueprint from '@pix/blueprint'
 import { defineConfig } from 'astro/config'
 
 export default defineConfig({
@@ -34,7 +34,7 @@ export default defineConfig({
 The stylesheet entry imports framework styles before the project's tokens:
 
 ```css
-@import '@silent-pix/blueprint/global.css';
+@import '@pix/blueprint/global.css';
 @import './tokens.css';
 ```
 
@@ -42,10 +42,10 @@ Both participate in the same Tailwind compilation so project `@theme` tokens
 generate utilities. In `src/content.config.ts`, re-export the docs collection:
 
 ```ts
-export { collections } from '@silent-pix/blueprint/content'
+export { collections } from '@pix/blueprint/content'
 ```
 
-Import page components from `@silent-pix/blueprint/components/<Name>.astro`.
+Import page components from `@pix/blueprint/components/<Name>.astro`.
 The integration owns source-based search instead of build-only Pagefind,
 disabled pagination, section-derived navigation, custom PageTitle/Search/theme
 controls, the search index route, and Tailwind setup.
@@ -184,7 +184,7 @@ problems produce exit code 1.
 
 The checker requires Chromium. It looks for the Playwright cached headless shell
 under `~/.cache/ms-playwright`; `CHROMIUM_PATH` selects an explicit executable.
-Silent Pix exposes the build/check workflow through its root package scripts.
+Pix exposes the build/check workflow through its root package scripts.
 
 Only one Astro dev server and one preview server can run per project. Use
 `astro dev stop` or `astro preview stop` to stop them instead of keeping PIDs;

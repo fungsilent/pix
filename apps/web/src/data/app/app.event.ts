@@ -1,7 +1,7 @@
 import { loraKeys, samplerKeys } from '#/data/task/task.query'
 import { appStore } from '#/store/app'
 
-import type { Event } from '@silent-pix/shared'
+import type { Event } from '@pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
 
 export function handleHealthSnapshot(

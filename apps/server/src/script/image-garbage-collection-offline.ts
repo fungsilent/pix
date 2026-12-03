@@ -1,4 +1,4 @@
-import { createDatabaseClient } from '@silent-pix/db'
+import { createDatabaseClient } from '@pix/db'
 
 import { loadConfig } from '#/config'
 import { isConnectionRefused } from '#/lib/error/node.error'

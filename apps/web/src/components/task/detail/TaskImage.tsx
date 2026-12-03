@@ -1,4 +1,4 @@
-import { image } from '@silent-pix/shared'
+import { image } from '@pix/shared'
 import { ArrowUpRight, Brush, Eye, ImagePlus, Search, Trash2, TriangleAlert, X } from 'lucide-solid'
 import { createEffect, createMemo, createSignal, on, Show } from 'solid-js'
 
@@ -15,7 +15,7 @@ import { t } from '#/lib/i18n'
 import { mergeClasses } from '#/utils/style'
 
 import type { FileUploadFileRejection } from '@ark-ui/solid'
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 import type { Accessor } from 'solid-js'
 
 export type TaskImageReference = {

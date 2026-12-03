@@ -2,7 +2,7 @@ import { createContextProvider } from '@solid-primitives/context'
 
 import { createStore } from '#/lib/store'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 /* 只存 Compare 讀的欄位；task 名稱等由 task detail query 提供 */
 export type CompareUsage = Pick<ImageApi.ImageUsage, 'type' | 'taskId'>

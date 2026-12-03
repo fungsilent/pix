@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { images, isUUID, taskImages, tasks } from '@silent-pix/db'
+import { images, isUUID, taskImages, tasks } from '@pix/db'
 import { and, asc, desc, eq, gt, inArray, like, lt, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 
@@ -9,8 +9,8 @@ import { contentExists, contentPath, writeContent } from '#/lib/image/image.stor
 import { done, fail } from '#/lib/service-result'
 import { toImageResource, toImageUsageType } from '#/module/image/image.model'
 
-import type { Database, ImageSelect, UUID } from '@silent-pix/db'
-import type { ImageApi } from '@silent-pix/shared'
+import type { Database, ImageSelect, UUID } from '@pix/db'
+import type { ImageApi } from '@pix/shared'
 
 type ImageCursor = { usedAt: number, sortIndex: number, id: UUID }
 

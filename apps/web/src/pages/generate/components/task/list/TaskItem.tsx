@@ -12,7 +12,7 @@ import { TaskThumbnail } from '#/pages/generate/components/task/TaskThumbnail'
 import { formatDate, formatTime } from '#/utils/date'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { DraftSource } from '#/pages/generate/state/session'
 
 type TaskItemProps = {

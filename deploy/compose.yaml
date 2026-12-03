@@ -1,4 +1,4 @@
-name: silent-pix
+name: pix
 
 x-build: &build
   context: .

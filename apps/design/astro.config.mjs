@@ -1,14 +1,14 @@
-import blueprint from '@silent-pix/blueprint'
+import blueprint from '@pix/blueprint'
 import { defineConfig } from 'astro/config'
 
 /*
- * Silent Pix 設計系統藍圖。框架（元件、搜尋、外框樣式、版面檢查）在 @silent-pix/blueprint，
+ * Pix 設計系統藍圖。框架（元件、搜尋、外框樣式、版面檢查）在 @pix/blueprint，
  * 這裡只放內容：src/content/docs 的頁面、src/blueprint 的畫面片段、src/styles/tokens.css 的 token。
  */
 export default defineConfig({
     integrations: [
         blueprint({
-            title: 'Silent Pix Blueprint',
+            title: 'Pix Blueprint',
             css: './src/styles/blueprint.css',
             /* 側欄：先是基礎與基礎元件，再是產品頁面；每個產品頁面一頁，依序列出部件，最後是整頁 Screen */
             sidebar: [

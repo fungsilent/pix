@@ -4,7 +4,7 @@ import { createHotkeys } from '#/lib/interaction'
 import { useCompareSession } from '#/pages/compare/state/session'
 import { overlayStore } from '#/store/overlay'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 /* 桌面與手機共用的比較清單檢視：可見項、選取、切換、picker 與載入失敗 */
 export function createCompareView() {

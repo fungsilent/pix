@@ -1,6 +1,6 @@
-import { comfy } from '@silent-pix/shared'
+import { comfy } from '@pix/shared'
 
-import type { Comfy } from '@silent-pix/shared'
+import type { Comfy } from '@pix/shared'
 
 export type WorkflowNodeOption = {
     nodeId: string

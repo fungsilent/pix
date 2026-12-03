@@ -1,6 +1,6 @@
 import { mergeClasses } from '#/utils/style'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 export function ImageTypeBadge(props: { type: ImageApi.ImageUsage['type'] }) {
     return (

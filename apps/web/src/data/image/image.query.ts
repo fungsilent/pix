@@ -3,7 +3,7 @@ import { useInfiniteQuery } from '@tanstack/solid-query'
 import { imageApi } from '#/data/image/image.api'
 import { imageKeys } from '#/data/image/image.key'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 import type { ImageListQueryInput } from '#/data/image/image.key'
 import type { Accessor } from 'solid-js'
 

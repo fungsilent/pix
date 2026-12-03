@@ -1,6 +1,6 @@
 import { ApiError, getApiClient, requestSignal, toApiError, unwrap } from '#/lib/api-client'
 
-import type { Comfy, WorkflowApi } from '@silent-pix/shared'
+import type { Comfy, WorkflowApi } from '@pix/shared'
 import type { ApiClient } from '#/lib/api-client'
 
 export class WorkflowMappingApiError extends ApiError {

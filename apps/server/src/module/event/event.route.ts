@@ -1,9 +1,9 @@
-import { appApi } from '@silent-pix/shared'
+import { appApi } from '@pix/shared'
 
 import { isWebSocketOriginAllowed } from '#/lib/http-origin'
 
-import type { EventServer, EventSocket } from '@silent-pix/event/server'
-import type { Event } from '@silent-pix/shared'
+import type { EventServer, EventSocket } from '@pix/event/server'
+import type { Event } from '@pix/shared'
 import type { Elysia } from 'elysia'
 
 type EventWebSocketOptions = {

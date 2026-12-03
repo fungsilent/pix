@@ -1,6 +1,6 @@
 import { imageSize } from 'image-size'
 
-import type { ImageApi } from '@silent-pix/shared'
+import type { ImageApi } from '@pix/shared'
 
 type ImageMeta = {
     mime: ImageApi.ImageMime

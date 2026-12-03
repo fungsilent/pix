@@ -29,7 +29,7 @@ import { useGenerateSession } from '#/pages/generate/state/session'
 import { createIssueSource, toFailureIssue } from '#/store/issue'
 import { mergeClasses } from '#/utils/style'
 
-import type { TaskApi } from '@silent-pix/shared'
+import type { TaskApi } from '@pix/shared'
 import type { ProjectScope } from '#/data/task/task.query'
 import type { SelectedFlag } from '#/pages/generate/components/task/browser/TaskBrowserToolbar'
 import type { TaskRefresh } from '#/pages/generate/components/task/TaskRail'

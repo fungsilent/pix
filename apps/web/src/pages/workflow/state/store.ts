@@ -1,4 +1,4 @@
-import { comfy } from '@silent-pix/shared'
+import { comfy } from '@pix/shared'
 import { createContextProvider } from '@solid-primitives/context'
 import { createEffect, createMemo, on } from 'solid-js'
 
@@ -10,7 +10,7 @@ import { toNodeOptions } from '#/pages/workflow/node-option'
 import { useWorkflowSession } from '#/pages/workflow/state/session'
 import { isColdLoading } from '#/store/dev'
 
-import type { Comfy, GeneratorField, Mapping, WorkflowApi } from '@silent-pix/shared'
+import type { Comfy, GeneratorField, Mapping, WorkflowApi } from '@pix/shared'
 import type { LineMark } from '#/pages/workflow/components/graph/graph.document'
 import type { GraphParse } from '#/pages/workflow/graph'
 import type { WorkflowNodeOption } from '#/pages/workflow/node-option'
