@@ -1,5 +1,5 @@
 import { RangeSet, StateEffect, StateField } from '@codemirror/state'
-import { Decoration, gutter, GutterMarker, layer, lineNumberMarkers, lineNumbers, ViewPlugin } from '@codemirror/view'
+import { Decoration, EditorView, gutter, GutterMarker, layer, lineNumberMarkers, lineNumbers, ViewPlugin } from '@codemirror/view'
 
 import { t } from '#/lib/i18n'
 import { createGroup, lineRange, removeGroupBoundary, renameGroup, toggleGroup } from '#/pages/generate/components/workspace/prompt/prompt.command'
@@ -8,7 +8,7 @@ import { groupDragExtensions, startGroupDrag } from '#/pages/generate/components
 import { promptMeta } from '#/pages/generate/components/workspace/prompt/prompt.state'
 
 import type { Extension, Range, RangeSet as RangeSetType } from '@codemirror/state'
-import type { DecorationSet, EditorView, LayerMarker, ViewUpdate } from '@codemirror/view'
+import type { DecorationSet, LayerMarker, ViewUpdate } from '@codemirror/view'
 import type { PromptEditorGroup, PromptEditorMeta } from '#/pages/generate/components/workspace/prompt/prompt.document'
 
 /* MARK: transient UI state */
@@ -257,6 +257,7 @@ const groupNameGutter = gutter({
 
         dblclick(view, line, event) {
             if (!(event.target instanceof HTMLElement)) return false
+            if (!view.state.facet(EditorView.editable)) return false
             if (event.target.closest('.cm-prompt-group-dot')) return false
             if (event.target.closest('.cm-prompt-group-remove')) return false
 

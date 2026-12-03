@@ -6,6 +6,7 @@ import type { PromptKind } from '#/pages/generate/form'
 type GeneratePromptFieldProps = {
     kind: PromptKind
     gutter?: boolean | undefined
+    tokenTap?: boolean | undefined
     class?: string | undefined
 }
 
@@ -19,6 +20,7 @@ export function GeneratePromptField(props: GeneratePromptFieldProps) {
                 <PromptEditor
                     class={props.class}
                     gutter={props.gutter}
+                    tokenTap={props.tokenTap}
                     documentKey={`${generateSession.state.formRevision}:${props.kind}`}
                     initialDocument={field().state.value}
                     onDocumentChange={field().handleChange}

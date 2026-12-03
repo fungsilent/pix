@@ -8,7 +8,7 @@ import { promptDocumentToMeta, serializePromptDocument } from '#/pages/generate/
 import { promptGroupLayers, promptGutters } from '#/pages/generate/components/workspace/prompt/prompt.gutter'
 import { promptMeta, promptMetaEffect, promptStateExtensions } from '#/pages/generate/components/workspace/prompt/prompt.state'
 import { createPromptTheme } from '#/pages/generate/components/workspace/prompt/prompt.theme'
-import { promptTokens } from '#/pages/generate/components/workspace/prompt/prompt.token'
+import { promptTokens, promptTokenTap } from '#/pages/generate/components/workspace/prompt/prompt.token'
 import { themeStore } from '#/store/theme'
 
 import type { PromptDocument } from '#/pages/generate/components/workspace/prompt/prompt.document'
@@ -18,6 +18,7 @@ type PromptEditorProps = {
     documentKey: string
     initialDocument: PromptDocument
     gutter?: boolean | undefined
+    tokenTap?: boolean | undefined
     class?: string | undefined
     style?: JSX.CSSProperties
     onDocumentChange: (document: PromptDocument) => void
@@ -29,6 +30,8 @@ export function PromptEditor(props: PromptEditorProps) {
     const themeCompartment = new Compartment()
     const gutterCompartment = new Compartment()
     const gutterExtension = () => (props.gutter === false ? [] : promptGutters())
+    const tokenTapCompartment = new Compartment()
+    const tokenTapExtension = () => (props.tokenTap ? promptTokenTap() : [])
 
     const destroy = () => {
         view?.destroy()
@@ -48,6 +51,7 @@ export function PromptEditor(props: PromptEditorProps) {
                 doc: text,
                 extensions: [
                     gutterCompartment.of(gutterExtension()),
+                    tokenTapCompartment.of(tokenTapExtension()),
                     promptGroupLayers(),
                     promptTokens(),
                     EditorView.lineWrapping,
@@ -83,6 +87,10 @@ export function PromptEditor(props: PromptEditorProps) {
 
     createEffect(on(gutterExtension, extension => {
         view?.dispatch({ effects: gutterCompartment.reconfigure(extension) })
+    }, { defer: true }))
+
+    createEffect(on(tokenTapExtension, extension => {
+        view?.dispatch({ effects: tokenTapCompartment.reconfigure(extension) })
     }, { defer: true }))
 
     createEffect(() => {

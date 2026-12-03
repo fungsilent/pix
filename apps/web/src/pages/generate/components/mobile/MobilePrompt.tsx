@@ -1,4 +1,5 @@
-import { ListOrdered } from 'lucide-solid'
+import { Ban, ListOrdered } from 'lucide-solid'
+import { createSignal } from 'solid-js'
 
 import { Button } from '#/components/base/Button'
 import { DetailTitle } from '#/components/detail/DetailTitle'
@@ -13,6 +14,7 @@ export function MobilePrompt() {
     const generateSession = useGenerateSession()
     const detail = useGenerateDetail()
     const gutter = () => generateSession.state.promptGutterVisible
+    const [tokenTap, setTokenTap] = createSignal(false)
 
     return (
         <section class='flex flex-col pb-2'>
@@ -29,6 +31,17 @@ export function MobilePrompt() {
                         strokeWidth={1.8}
                     />
                 </Button>
+                <Button
+                    variant='ghost'
+                    title={t('generate.prompt.disableWords')}
+                    classes={{ root: mergeClasses('ml-1 size-7 p-0', tokenTap() && theme.selected) }}
+                    onClick={() => setTokenTap(on => !on)}
+                >
+                    <Ban
+                        size={16}
+                        strokeWidth={1.8}
+                    />
+                </Button>
             </div>
             <div
                 class='flex flex-col'
@@ -37,12 +50,14 @@ export function MobilePrompt() {
                 <PromptSection
                     kind='positive'
                     gutter={gutter()}
+                    tokenTap={tokenTap()}
                     loading={detail.loading()}
                     class='pb-3'
                 />
                 <PromptSection
                     kind='negative'
                     gutter={gutter()}
+                    tokenTap={tokenTap()}
                     loading={detail.loading()}
                     class='pb-3'
                 />

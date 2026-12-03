@@ -373,6 +373,7 @@
         "prompt": {
             "defaultGroup": "群組",
             "removeBoundary": "移除群組分界",
+            "disableWords": "停用字詞",
             "gutter": "行號與群組"
         }
     },

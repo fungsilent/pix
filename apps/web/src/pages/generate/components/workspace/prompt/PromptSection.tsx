@@ -16,6 +16,7 @@ export const promptLabel: Record<PromptKind, () => string> = {
 type PromptSectionProps = {
     kind: PromptKind
     gutter: boolean
+    tokenTap?: boolean | undefined
     loading: boolean
     height?: number | undefined
     visible?: boolean | undefined
@@ -41,6 +42,7 @@ export function PromptSection(props: PromptSectionProps) {
                 <GeneratePromptField
                     kind={props.kind}
                     gutter={props.gutter}
+                    tokenTap={props.tokenTap}
                     class={fixed() ? 'block min-h-0 w-full flex-1 overflow-hidden' : 'block w-full'}
                 />
                 <Show when={props.loading}>

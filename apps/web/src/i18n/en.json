@@ -374,6 +374,7 @@
         "prompt": {
             "defaultGroup": "Group",
             "removeBoundary": "Remove group boundary",
+            "disableWords": "Disable words",
             "gutter": "Line numbers and groups"
         }
     },

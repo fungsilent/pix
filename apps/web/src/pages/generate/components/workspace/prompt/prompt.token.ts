@@ -406,6 +406,22 @@ const tokenKeymap = keymap.of([
 
 /* MARK: extension */
 
+export function promptTokenTap(): Extension {
+    return [
+        EditorView.editable.of(false),
+        EditorView.domEventHandlers({
+            click(event, view) {
+                const position = view.posAtCoords({ x: event.clientX, y: event.clientY })
+                if (position === null) return false
+                /* posAtCoords 給的是最近的位置；點在空白上不算命中 */
+                const hit = tokenAt(promptMeta(view.state), view.state.doc, position)
+                if (!hit || !isOnText(view, hit.token.contentFrom, hit.token.contentTo, event)) return false
+                return toggleTokenAt(view, position)
+            },
+        }),
+    ]
+}
+
 export function promptTokens(): Extension {
     return [
         altHeldField,
@@ -415,4 +431,15 @@ export function promptTokens(): Extension {
         tokenInteraction,
         tokenKeymap,
     ]
+}
+
+function isOnText(view: EditorView, from: number, to: number, event: MouseEvent): boolean {
+    const start = view.domAtPos(from)
+    const end = view.domAtPos(to)
+    const range = document.createRange()
+    range.setStart(start.node, start.offset)
+    range.setEnd(end.node, end.offset)
+    return Array.from(range.getClientRects()).some(rect => (
+        event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom
+    ))
 }
