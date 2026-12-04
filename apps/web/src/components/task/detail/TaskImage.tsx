@@ -200,7 +200,7 @@ export function TaskImage(props: TaskImageProps) {
                         <div class='flex items-center gap-2.5'>
                             <Slider
                                 label={t('fields.denoise')}
-                                min={0.05}
+                                min={0}
                                 max={1}
                                 step={0.05}
                                 value={props.data.denoise()}
@@ -210,7 +210,7 @@ export function TaskImage(props: TaskImageProps) {
                             />
                             <Number
                                 label={t('fields.denoise')}
-                                min={0.05}
+                                min={0}
                                 max={1}
                                 step={0.05}
                                 value={props.data.denoise()}
