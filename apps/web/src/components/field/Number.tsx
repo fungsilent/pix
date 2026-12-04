@@ -1,5 +1,6 @@
 import { Field } from '@ark-ui/solid'
 
+import { isKey } from '#/lib/interaction'
 import { theme } from '#/lib/theme'
 import { mergeClasses } from '#/utils/style'
 
@@ -11,6 +12,7 @@ type NumberProps = {
     step?: number
     disabled?: boolean
     onChange?: (value: number) => void
+    onCommit?: (value: number) => void
     classes?: {
         root?: string
         label?: string
@@ -37,6 +39,8 @@ export function Number(props: NumberProps) {
                     props.classes?.input,
                 )}
                 onInput={event => props.onChange?.(event.currentTarget.valueAsNumber)}
+                onChange={event => props.onCommit?.(event.currentTarget.valueAsNumber)}
+                onKeyDown={event => isKey(event, 'Enter') && props.onCommit?.(event.currentTarget.valueAsNumber)}
             />
         </Field.Root>
     )

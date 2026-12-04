@@ -6,6 +6,7 @@ import { Loading } from '#/components/base/Loading'
 import { DetailSection } from '#/components/detail'
 import { Number, Select, Text } from '#/components/field'
 import { t } from '#/lib/i18n'
+import { alignImageSize, imageSizeStep } from '#/utils/image-size'
 
 import type { SelectOption } from '#/components/field'
 import type { Accessor } from 'solid-js'
@@ -192,9 +193,11 @@ export function TaskConfig(props: TaskConfigProps) {
                         label={t('fields.width')}
                         min={64}
                         max={4096}
+                        step={imageSizeStep}
                         value={values().width}
                         disabled={!isCreate()}
                         onChange={onWidthChange}
+                        onCommit={value => onWidthChange(alignImageSize(value))}
                     />
                 </Loading.Control>
                 <Loading.Control loading={props.loading}>
@@ -202,9 +205,11 @@ export function TaskConfig(props: TaskConfigProps) {
                         label={t('fields.height')}
                         min={64}
                         max={4096}
+                        step={imageSizeStep}
                         value={values().height}
                         disabled={!isCreate()}
                         onChange={onHeightChange}
+                        onCommit={value => onHeightChange(alignImageSize(value))}
                     />
                 </Loading.Control>
             </div>

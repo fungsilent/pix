@@ -3,6 +3,7 @@ import { createForm } from '@tanstack/solid-form'
 import { z } from 'zod'
 
 import { clonePromptDocument } from '#/pages/generate/components/workspace/prompt/prompt.document'
+import { alignImageSize } from '#/utils/image-size'
 
 import type { TaskApi } from '@pix/shared'
 import type { ZodIssue } from '#/lib/error'
@@ -136,14 +137,14 @@ export const toGenerateValues = (task: TaskApi.GetTaskResponse): GenerateValues 
     // 表單一律用字串，未命名與送出時的 null 在邊界轉換
     name: task.name ?? '',
     cfg: task.config.cfg,
-    height: task.config.height,
+    height: alignImageSize(task.config.height),
     lora: task.lora.map(lora => ({ ...lora })),
     negative: clonePromptDocument(task.prompt.negative),
     positive: clonePromptDocument(task.prompt.positive),
     sampler: normalizeSampler(task.config.sampler),
     seed: '',
     steps: task.config.steps,
-    width: task.config.width,
+    width: alignImageSize(task.config.width),
     batch: task.config.batch,
     denoise: task.config.denoise,
     referenceImage: task.referenceImage

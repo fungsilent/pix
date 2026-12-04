@@ -2,6 +2,7 @@ import { batch, createEffect, createSignal, on, onCleanup } from 'solid-js'
 
 import { t } from '#/lib/i18n'
 import { createLocalReferenceImage, referenceSize } from '#/pages/generate/form'
+import { alignImageSize } from '#/utils/image-size'
 
 import type { createGenerateForm, ReferenceImage } from '#/pages/generate/form'
 import type { Accessor } from 'solid-js'
@@ -40,8 +41,8 @@ export function createReferenceImage(options: ReferenceImageOptions) {
         release(form.getFieldValue('referenceImage'))
         batch(() => {
             form.setFieldValue('referenceImage', reference)
-            form.setFieldValue('width', size.width)
-            form.setFieldValue('height', size.height)
+            form.setFieldValue('width', alignImageSize(size.width))
+            form.setFieldValue('height', alignImageSize(size.height))
         })
     }
 

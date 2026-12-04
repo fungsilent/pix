@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { findGraphParts, graphInputValue, resolveGraphInput } from '#/lib/comfy-graph'
 import { t } from '#/lib/i18n'
 import { cloneGenerateValues, draftGenerateValues, referenceSize } from '#/pages/generate/form'
+import { alignImageSize } from '#/utils/image-size'
 
 import type { TaskApi } from '@pix/shared'
 import type { GraphInput } from '#/lib/comfy-graph'
@@ -162,8 +163,9 @@ export function toGenerateDraft(copy: GraphCopy, referenceImage?: ReferenceImage
     take('cfg', copy.cfg, () => String(values.cfg))
     take('sampler', copy.sampler, () => values.sampler)
     take('denoise', referenceImage && copy.denoise === 1 ? undefined : copy.denoise, () => String(values.denoise))
-    take('width', size?.width ?? copy.width, () => String(values.width))
-    take('height', size?.height ?? copy.height, () => String(values.height))
+    const aligned = (value: number | undefined) => value === undefined ? undefined : alignImageSize(value)
+    take('width', aligned(size?.width ?? copy.width), () => String(values.width))
+    take('height', aligned(size?.height ?? copy.height), () => String(values.height))
     take('batch', copy.batch, () => String(values.batch))
     take('positive', copy.positive, () => firstLine(values.positive))
     take('negative', copy.negative, () => firstLine(values.negative))
