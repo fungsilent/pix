@@ -131,7 +131,7 @@ under `astro dev` without a production build.
 
 ## Theme and Style Boundaries
 
-Projects supply `--sp-*` properties for canvas, surface, elevated, hover, selected,
+Projects supply `--pix-*` properties for canvas, surface, elevated, hover, selected,
 line, line-subtle, fg, fg-title, fg-secondary, fg-muted, accent, accent-fg,
 on-stage, field, field-border, backdrop, and scroll-thumb, plus `--shadow-popover`.
 Switch Dark/Light values through `[data-theme]`. Project font/text styling stays

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager};
 
 const SETTINGS_FILE: &str = "desktop-settings";
-const SETTINGS_HEADER: &str = "silent-pix-settings-v1";
+const SETTINGS_HEADER: &str = "pix-settings-v1";
 const SERVER_URL_PREFIX: &str = "http://127.0.0.1:";
 
 #[tauri::command]

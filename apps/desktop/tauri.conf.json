@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Pix",
   "version": "0.1.0",
-  "identifier": "app.silentpix.desktop",
+  "identifier": "app.pix.desktop",
   "build": {
     "frontendDist": "../web/dist",
     "beforeDevCommand": {

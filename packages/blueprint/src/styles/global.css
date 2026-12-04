@@ -10,7 +10,7 @@
 @source "..";
 
 /*
- * 文件外框套用產品的設計語言：Starlight 的顏色變數對應到 --sp-* token（token 依 data-theme 切換，Dark／Light 自動跟著換），
+ * 文件外框套用產品的設計語言：Starlight 的顏色變數對應到 --pix-* token（token 依 data-theme 切換，Dark／Light 自動跟著換），
  * 字級、高度、圓角用 App 的緊湊尺度。寬畫面：狀態框需要桌面寬度。
  */
 :root {
@@ -18,30 +18,30 @@
     --sl-sidebar-width: 13rem;
     --sl-font: 'Manrope Variable', 'Noto Sans TC Variable', sans-serif;
 
-    --sl-color-white: var(--sp-fg-title);
-    --sl-color-gray-1: var(--sp-fg);
-    --sl-color-gray-2: var(--sp-fg-secondary);
-    --sl-color-gray-3: var(--sp-fg-muted);
-    --sl-color-gray-4: var(--sp-fg-muted);
-    --sl-color-gray-5: var(--sp-line);
-    --sl-color-gray-6: var(--sp-elevated);
-    --sl-color-gray-7: var(--sp-surface);
-    --sl-color-black: var(--sp-canvas);
-    --sl-color-accent-low: color-mix(in srgb, var(--sp-accent) 20%, transparent);
-    --sl-color-accent: var(--sp-accent);
-    --sl-color-accent-high: var(--sp-accent-fg);
-    --sl-color-text: var(--sp-fg-secondary);
-    --sl-color-text-accent: var(--sp-accent-fg);
-    --sl-color-text-invert: var(--sp-on-stage);
-    --sl-color-bg: var(--sp-canvas);
-    --sl-color-bg-nav: var(--sp-surface);
-    --sl-color-bg-sidebar: var(--sp-surface);
-    --sl-color-bg-inline-code: var(--sp-elevated);
-    --sl-color-bg-accent: var(--sp-accent);
-    --sl-color-hairline-light: var(--sp-line);
-    --sl-color-hairline: var(--sp-line-subtle);
-    --sl-color-hairline-shade: var(--sp-line-subtle);
-    --sl-color-backdrop-overlay: var(--sp-backdrop);
+    --sl-color-white: var(--pix-fg-title);
+    --sl-color-gray-1: var(--pix-fg);
+    --sl-color-gray-2: var(--pix-fg-secondary);
+    --sl-color-gray-3: var(--pix-fg-muted);
+    --sl-color-gray-4: var(--pix-fg-muted);
+    --sl-color-gray-5: var(--pix-line);
+    --sl-color-gray-6: var(--pix-elevated);
+    --sl-color-gray-7: var(--pix-surface);
+    --sl-color-black: var(--pix-canvas);
+    --sl-color-accent-low: color-mix(in srgb, var(--pix-accent) 20%, transparent);
+    --sl-color-accent: var(--pix-accent);
+    --sl-color-accent-high: var(--pix-accent-fg);
+    --sl-color-text: var(--pix-fg-secondary);
+    --sl-color-text-accent: var(--pix-accent-fg);
+    --sl-color-text-invert: var(--pix-on-stage);
+    --sl-color-bg: var(--pix-canvas);
+    --sl-color-bg-nav: var(--pix-surface);
+    --sl-color-bg-sidebar: var(--pix-surface);
+    --sl-color-bg-inline-code: var(--pix-elevated);
+    --sl-color-bg-accent: var(--pix-accent);
+    --sl-color-hairline-light: var(--pix-line);
+    --sl-color-hairline: var(--pix-line-subtle);
+    --sl-color-hairline-shade: var(--pix-line-subtle);
+    --sl-color-backdrop-overlay: var(--pix-backdrop);
 
     --sl-text-body: 0.8125rem;
     --sl-text-body-sm: 0.75rem;
@@ -56,24 +56,24 @@
 .sidebar-content a {
     padding: 0.25rem 0.5rem;
     border-radius: 0.375rem;
-    color: var(--sp-fg-secondary);
+    color: var(--pix-fg-secondary);
     font-size: 0.75rem;
 }
 
 .sidebar-content a:hover {
-    background: var(--sp-hover);
-    color: var(--sp-fg);
+    background: var(--pix-hover);
+    color: var(--pix-fg);
 }
 
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover {
-    background: var(--sp-selected);
-    color: var(--sp-fg);
+    background: var(--pix-selected);
+    color: var(--pix-fg);
     font-weight: 500;
 }
 
 .sidebar-content .group-label .large {
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -87,7 +87,7 @@
 }
 
 .site-title {
-    color: var(--sp-fg);
+    color: var(--pix-fg);
     font-size: 0.8125rem;
     font-weight: 600;
 }
@@ -95,7 +95,7 @@
 /* 右側目錄：App 的區塊標題與清單 */
 starlight-toc h2,
 mobile-starlight-toc h2 {
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -105,22 +105,22 @@ mobile-starlight-toc h2 {
 starlight-toc a,
 mobile-starlight-toc a {
     padding-block: 0.1875rem;
-    color: var(--sp-fg-secondary);
+    color: var(--pix-fg-secondary);
     font-size: 0.75rem;
     line-height: 1.4;
 }
 
 starlight-toc ul ul a {
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     font-size: 0.6875rem;
 }
 
 starlight-toc a:hover {
-    color: var(--sp-fg);
+    color: var(--pix-fg);
 }
 
 starlight-toc a[aria-current='true'] {
-    color: var(--sp-accent-fg);
+    color: var(--pix-accent-fg);
 }
 
 /* 桌面 App：可點的控制維持箭頭游標；捲軸用 App 的細捲軸 */
@@ -143,17 +143,17 @@ button {
 :where(:not(.ds-frame, .ds-frame *))::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 4px;
-    background: var(--sp-scroll-thumb) content-box;
+    background: var(--pix-scroll-thumb) content-box;
 }
 
 :where(:not(.ds-frame, .ds-frame *))::-webkit-scrollbar-thumb:hover {
-    background: var(--sp-scroll-hover, var(--sp-scroll-thumb)) content-box;
+    background: var(--pix-scroll-hover, var(--pix-scroll-thumb)) content-box;
 }
 
 @supports not selector(::-webkit-scrollbar) {
     :where(:not(.ds-frame, .ds-frame *)) {
         scrollbar-width: thin;
-        scrollbar-color: var(--sp-scroll-thumb) transparent;
+        scrollbar-color: var(--pix-scroll-thumb) transparent;
     }
 }
 
@@ -185,7 +185,7 @@ button {
 .ds-page-heading p {
     max-width: 68ch;
     margin-top: 0.375rem;
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     font-size: 0.8125rem;
     line-height: 1.6;
 }
@@ -194,7 +194,7 @@ button {
 .sl-markdown-content > .sl-heading-wrapper.level-h2 {
     margin-top: 3rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--sp-line-subtle);
+    border-top: 1px solid var(--pix-line-subtle);
 }
 
 .sl-markdown-content > .sl-heading-wrapper.level-h2:first-child {
@@ -213,7 +213,7 @@ button {
 }
 
 .sl-markdown-content h2:not(:where(.not-content *)) {
-    color: var(--sp-fg-title);
+    color: var(--pix-fg-title);
     font-size: inherit;
     font-weight: 600;
     line-height: 1.4;
@@ -225,7 +225,7 @@ button {
 
 .sl-markdown-content > p {
     max-width: 68ch;
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     font-size: 0.75rem;
     line-height: 1.6;
 }
@@ -245,9 +245,9 @@ button {
     flex-direction: column;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--sp-line-subtle);
+    border: 1px solid var(--pix-line-subtle);
     border-radius: 0.5rem;
-    background: var(--sp-surface);
+    background: var(--pix-surface);
 }
 
 .sl-markdown-content > .ds-example {
@@ -260,7 +260,7 @@ button {
     gap: 0.5rem;
     height: 2.25rem;
     padding: 0 0.375rem 0 0.75rem;
-    border-bottom: 1px solid var(--sp-line-subtle);
+    border-bottom: 1px solid var(--pix-line-subtle);
 }
 
 .ds-example-title {
@@ -268,7 +268,7 @@ button {
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    color: var(--sp-fg);
+    color: var(--pix-fg);
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.35;
@@ -279,8 +279,8 @@ button {
 .ds-example-description {
     margin: 0;
     padding: 0.5rem 0.75rem;
-    border-top: 1px solid var(--sp-line-subtle);
-    color: var(--sp-fg-muted);
+    border-top: 1px solid var(--pix-line-subtle);
+    color: var(--pix-fg-muted);
     font-size: 0.6875rem;
     line-height: 1.5;
 }
@@ -288,8 +288,8 @@ button {
 .ds-stage {
     overflow-x: auto;
     padding: 1.5rem;
-    background-color: var(--sp-canvas);
-    background-image: radial-gradient(var(--sp-line) 1px, transparent 1px);
+    background-color: var(--pix-canvas);
+    background-image: radial-gradient(var(--pix-line) 1px, transparent 1px);
     background-size: 16px 16px;
     background-position: -1px -1px;
 }
@@ -308,9 +308,9 @@ button {
     margin-top: 1rem;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--sp-line-subtle);
+    border: 1px solid var(--pix-line-subtle);
     border-radius: 0.5rem;
-    background: var(--sp-surface);
+    background: var(--pix-surface);
 }
 
 .ds-rules-panel > summary,
@@ -338,7 +338,7 @@ button {
 
 .ds-rules-chevron {
     flex-shrink: 0;
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     transition: transform 0.12s;
 }
 
@@ -347,7 +347,7 @@ button {
 }
 
 .ds-rules-panel > summary:hover {
-    background: var(--sp-hover);
+    background: var(--pix-hover);
 }
 
 .ds-rules-panel > summary h3 {
@@ -355,13 +355,13 @@ button {
     align-items: baseline;
     gap: 0.5rem;
     margin: 0;
-    color: var(--sp-fg);
+    color: var(--pix-fg);
     font-size: 0.75rem;
     font-weight: 600;
 }
 
 .ds-rules-panel > summary span {
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     font-size: 0.6875rem;
     font-weight: 400;
 }
@@ -369,7 +369,7 @@ button {
 .ds-rules-panel > .ds-rule-book {
     margin: 0;
     padding: 0.5rem 0.75rem 0.75rem;
-    border-top: 1px solid var(--sp-line-subtle);
+    border-top: 1px solid var(--pix-line-subtle);
 }
 
 .ds-rule-book > ul:first-child,
@@ -393,7 +393,7 @@ button {
 
 .sl-markdown-content .ds-rule-book h4 {
     margin: 0;
-    color: var(--sp-fg);
+    color: var(--pix-fg);
     font-size: inherit;
     font-weight: 600;
 }
@@ -420,12 +420,12 @@ button {
 }
 
 @keyframes ds-flash {
-    0%, 40% { box-shadow: 0 0 0 2px var(--sp-accent); }
+    0%, 40% { box-shadow: 0 0 0 2px var(--pix-accent); }
     100% { box-shadow: 0 0 0 2px transparent; }
 }
 
 @keyframes ds-tint {
-    0%, 35% { background: color-mix(in srgb, var(--sp-accent) 18%, transparent); box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--sp-accent) 18%, transparent); }
+    0%, 35% { background: color-mix(in srgb, var(--pix-accent) 18%, transparent); box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--pix-accent) 18%, transparent); }
     100% { background: transparent; box-shadow: 0 0 0 0.25rem transparent; }
 }
 
@@ -450,13 +450,13 @@ button {
     border: 0;
     border-radius: 0.375rem;
     background: transparent;
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
     opacity: 0;
 }
 
 .ds-copy:hover {
-    background: var(--sp-hover);
-    color: var(--sp-fg);
+    background: var(--pix-hover);
+    color: var(--pix-fg);
 }
 
 .ds-target:hover .ds-copy,
@@ -531,11 +531,11 @@ button {
 }
 
 .sl-markdown-content .sl-anchor-link {
-    color: var(--sp-fg-muted);
+    color: var(--pix-fg-muted);
 }
 
 .sl-markdown-content .sl-anchor-link:hover {
-    color: var(--sp-fg);
+    color: var(--pix-fg);
 }
 
 /* Starlight 把點擊區往左右各外擴 8px，左側會蓋到標題最後幾個字、擋住選取；左側不外擴 */

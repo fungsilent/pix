@@ -21,7 +21,7 @@ const compactGroupRules = {
         pointerEvents: 'none',
     },
     '.cm-prompt-group-cell[data-selected="true"]': {
-        backgroundColor: 'var(--sp-active)',
+        backgroundColor: 'var(--pix-active)',
     },
     '.cm-prompt-group-cell[data-selected="true"] .cm-prompt-group-remove': {
         opacity: '1',
@@ -64,12 +64,12 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
          */
             /* 高度由 host 決定：預設 4 行，使用者拉大之後 host 有明確高度，這裡填滿它 */
             height: '100%',
-            color: 'var(--sp-fg)',
+            color: 'var(--pix-fg)',
             /*
-         * 文字區比其他輸入框（--sp-active）暗一階：Prompt 是一大塊區域，
-         * 用輸入框的亮度會太淺。gutter 再降到 --sp-surface，兩區才分得開。
+         * 文字區比其他輸入框（--pix-active）暗一階：Prompt 是一大塊區域，
+         * 用輸入框的亮度會太淺。gutter 再降到 --pix-surface，兩區才分得開。
          */
-            backgroundColor: 'var(--sp-elevated)',
+            backgroundColor: 'var(--pix-elevated)',
             fontSize: '12px',
         },
         '&.cm-focused': {
@@ -83,7 +83,7 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
         },
         '.cm-content': {
             padding: `${promptContentPaddingY}px 10px`,
-            caretColor: 'var(--sp-fg)',
+            caretColor: 'var(--pix-fg)',
         },
         '.cm-line': {
             boxSizing: 'border-box',
@@ -91,24 +91,24 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
             padding: '0',
         },
         '.cm-cursor, .cm-dropCursor': {
-            borderLeftColor: 'var(--sp-fg)',
+            borderLeftColor: 'var(--pix-fg)',
         },
         '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
-            backgroundColor: 'color-mix(in srgb, var(--sp-accent) 42%, transparent) !important',
+            backgroundColor: 'color-mix(in srgb, var(--pix-accent) 42%, transparent) !important',
         },
         '.cm-activeLine': {
-            backgroundColor: 'color-mix(in srgb, var(--sp-accent) 9%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--pix-accent) 9%, transparent)',
         },
         '.cm-gutters': {
             border: 'none',
-            color: 'var(--sp-fg-muted)',
-            backgroundColor: 'var(--sp-surface)',
+            color: 'var(--pix-fg-muted)',
+            backgroundColor: 'var(--pix-surface)',
             touchAction: 'none',
         },
         '.cm-gutter.cm-lineNumbers': {
             boxSizing: 'border-box',
             minWidth: `${promptLineNumber.width}px`,
-            borderRight: '1px solid var(--sp-line-subtle)',
+            borderRight: '1px solid var(--pix-line-subtle)',
         },
         '.cm-lineNumbers .cm-gutterElement': {
             cursor: 'ns-resize',
@@ -118,7 +118,7 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
             lineHeight: `${promptLineHeight}px`,
         },
         '.cm-activeLineGutter': {
-            color: 'var(--sp-fg-secondary)',
+            color: 'var(--pix-fg-secondary)',
             backgroundColor: 'transparent',
         },
 
@@ -127,7 +127,7 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
             boxSizing: 'border-box',
             width: `${gutterSize.groupName}px`,
             minWidth: `${gutterSize.groupName}px`,
-            borderRight: '1px solid var(--sp-line-subtle)',
+            borderRight: '1px solid var(--pix-line-subtle)',
         },
         '.cm-prompt-group-gutter .cm-gutterElement': {
             boxSizing: 'border-box',
@@ -163,25 +163,25 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
             width: '6px',
             height: '6px',
             borderRadius: '50%',
-            backgroundColor: 'var(--sp-success)',
+            backgroundColor: 'var(--pix-success)',
         },
         '.cm-prompt-group-dot[data-enabled="false"]::before': {
             width: '7px',
             height: '7px',
             backgroundColor: 'transparent',
-            boxShadow: 'inset 0 0 0 1.5px var(--sp-fg-muted)',
+            boxShadow: 'inset 0 0 0 1.5px var(--pix-fg-muted)',
         },
         '.cm-prompt-group-name': {
             minWidth: '0',
             overflow: 'hidden',
-            color: 'var(--sp-fg-secondary)',
+            color: 'var(--pix-fg-secondary)',
             fontFamily: 'inherit',
             fontSize: '11px',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
         },
         '.cm-prompt-group-cell:has(.cm-prompt-group-dot[data-enabled="false"]) .cm-prompt-group-name': {
-            color: 'var(--sp-fg-muted)',
+            color: 'var(--pix-fg-muted)',
         },
 
         /*
@@ -198,15 +198,15 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
             placeItems: 'center',
             border: '0',
             borderRadius: '3px',
-            backgroundColor: 'var(--sp-elevated)',
-            color: 'var(--sp-danger-fg)',
+            backgroundColor: 'var(--pix-elevated)',
+            color: 'var(--pix-danger-fg)',
             font: '600 12px/1 ui-monospace, monospace',
             opacity: '0',
             transform: 'translateY(-50%)',
             cursor: 'pointer',
         },
         '.cm-prompt-group-cell:hover': {
-            backgroundColor: 'var(--sp-active)',
+            backgroundColor: 'var(--pix-active)',
         },
         '.cm-prompt-group-cell:hover .cm-prompt-group-remove': {
             opacity: '1',
@@ -218,7 +218,7 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
             },
         },
         '.cm-prompt-group-remove:hover': {
-            backgroundColor: 'var(--sp-elevated-hover)',
+            backgroundColor: 'var(--pix-elevated-hover)',
         },
 
         /* Rename input 覆蓋整個 cell，不參與尺寸計算 */
@@ -230,11 +230,11 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
             inset: '1px 4px 1px 2px',
             boxSizing: 'border-box',
             padding: '0 5px',
-            border: '1px solid var(--sp-accent)',
+            border: '1px solid var(--pix-accent)',
             borderRadius: '3px',
             outline: 'none',
-            backgroundColor: 'var(--sp-elevated)',
-            color: 'var(--sp-fg)',
+            backgroundColor: 'var(--pix-elevated)',
+            color: 'var(--pix-fg)',
             font: '11px/1 inherit',
         },
 
@@ -245,8 +245,8 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
         /* 落點是全寬橫線，跟 token 拖曳的直立 caret 刻意不同軸 */
         '.cm-prompt-drop-line': {
             height: '2px',
-            backgroundColor: 'var(--sp-accent-hover)',
-            boxShadow: '0 0 8px color-mix(in srgb, var(--sp-accent) 70%, transparent)',
+            backgroundColor: 'var(--pix-accent-hover)',
+            boxShadow: '0 0 8px color-mix(in srgb, var(--pix-accent) 70%, transparent)',
         },
 
         /*
@@ -255,24 +255,24 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
      */
         '.cm-prompt-token-caret': {
             width: '2px',
-            backgroundColor: 'var(--sp-accent-hover)',
-            boxShadow: '0 0 6px color-mix(in srgb, var(--sp-accent) 70%, transparent)',
+            backgroundColor: 'var(--pix-accent-hover)',
+            boxShadow: '0 0 6px color-mix(in srgb, var(--pix-accent) 70%, transparent)',
         },
         /* 拖到 group name cell = 接到該組結尾，目標比逗號縫大得多 */
         '&.cm-prompt-drop-group .cm-prompt-group-cell[data-group-id]:hover': {
-            backgroundColor: 'color-mix(in srgb, var(--sp-accent) 20%, transparent)',
-            boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--sp-accent-hover) 55%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--pix-accent) 20%, transparent)',
+            boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--pix-accent-hover) 55%, transparent)',
         },
 
         /* 拖曳預覽：藍色選取只在 line-number gutter，text area 只給極低對比 wash */
         '.cm-lineNumbers .cm-gutterElement.cm-prompt-line-pending': {
-            color: 'var(--sp-accent-fg)',
-            backgroundColor: 'color-mix(in srgb, var(--sp-accent) 34%, transparent)',
+            color: 'var(--pix-accent-fg)',
+            backgroundColor: 'color-mix(in srgb, var(--pix-accent) 34%, transparent)',
         },
         /* 窄版沒有 hover：點選 cell 才露出「−」，改名輸入框不受欄寬限制 */
         ...(size === 'compact' ? compactGroupRules : {}),
         '.cm-line.cm-prompt-line-covered': {
-            backgroundColor: 'color-mix(in srgb, var(--sp-accent) 8%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--pix-accent) 8%, transparent)',
         },
         '.cm-prompt-line-drag .cm-lineNumbers .cm-gutterElement': {
             cursor: 'ns-resize',
@@ -280,7 +280,7 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
 
         /* Disabled Group 文字降一階；暗紋由 layer 畫，不掛在 .cm-line 上 */
         '.cm-line.cm-prompt-group-off': {
-            color: 'var(--sp-fg-secondary)',
+            color: 'var(--pix-fg-secondary)',
         },
         /*
      * 單一 background layer，並鎖定 background-size 成一塊會無縫接合的方磚。
@@ -297,7 +297,7 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
      * 無背景色。
      */
         '.cm-prompt-token-off': {
-            color: 'var(--sp-fg-muted)',
+            color: 'var(--pix-fg-muted)',
             textDecoration: 'underline solid 1px',
             textDecorationColor: 'currentColor',
             textUnderlineOffset: '4px',
@@ -316,12 +316,12 @@ export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'defaul
         },
         '&.cm-prompt-alt .cm-prompt-token:hover': {
             borderRadius: '3px',
-            backgroundColor: 'color-mix(in srgb, var(--sp-accent) 34%, transparent)',
-            color: 'var(--sp-fg)',
+            backgroundColor: 'color-mix(in srgb, var(--pix-accent) 34%, transparent)',
+            color: 'var(--pix-fg)',
         },
 
         '.cm-prompt-hatch': {
-            backgroundImage: 'repeating-linear-gradient(-45deg, var(--sp-prompt-hatch-low) 0 7px, var(--sp-prompt-hatch-high) 7px 10px)',
+            backgroundImage: 'repeating-linear-gradient(-45deg, var(--pix-prompt-hatch-low) 0 7px, var(--pix-prompt-hatch-high) 7px 10px)',
             backgroundSize: '14.1421px 14.1421px',
         },
     }, { dark: theme === 'dark' })

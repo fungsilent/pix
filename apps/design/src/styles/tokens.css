@@ -5,155 +5,155 @@
 [data-theme='dark'] {
     color-scheme: dark;
 
-    --sp-blue-base: #2563eb;
-    --sp-blue-hover: #3b82f6;
-    --sp-blue-fg: #60a5fa;
-    --sp-amber-base: #f59e0b;
-    --sp-amber-hover: #fbbf24;
-    --sp-amber-fg: #fcd34d;
-    --sp-red-base: #dc2626;
-    --sp-red-hover: #ef4444;
-    --sp-red-fg: #fca5a5;
-    --sp-green-base: #22c55e;
-    --sp-green-hover: #4ade80;
-    --sp-green-fg: #86efac;
-    --sp-sky-base: #0ea5e9;
-    --sp-sky-hover: #38bdf8;
-    --sp-sky-fg: #7dd3fc;
+    --pix-blue-base: #2563eb;
+    --pix-blue-hover: #3b82f6;
+    --pix-blue-fg: #60a5fa;
+    --pix-amber-base: #f59e0b;
+    --pix-amber-hover: #fbbf24;
+    --pix-amber-fg: #fcd34d;
+    --pix-red-base: #dc2626;
+    --pix-red-hover: #ef4444;
+    --pix-red-fg: #fca5a5;
+    --pix-green-base: #22c55e;
+    --pix-green-hover: #4ade80;
+    --pix-green-fg: #86efac;
+    --pix-sky-base: #0ea5e9;
+    --pix-sky-hover: #38bdf8;
+    --pix-sky-fg: #7dd3fc;
 
     /*
      * flag 專用。base / hover / ink 三個 theme 同值——它們疊在圖片上，
      * 而圖片不會因為 theme 改變；只有疊在 chrome 上的 fg 跟著 theme 走。
      */
-    --sp-gold-base: #e8b04b;
-    --sp-gold-hover: #f2c268;
-    --sp-gold-ink: #402c06;
-    --sp-gold-fg: #f0c674;
-    --sp-mist-base: #98b8dd;
-    --sp-mist-hover: #afc9e7;
-    --sp-mist-ink: #1e2b38;
-    --sp-mist-fg: #b6cce6;
+    --pix-gold-base: #e8b04b;
+    --pix-gold-hover: #f2c268;
+    --pix-gold-ink: #402c06;
+    --pix-gold-fg: #f0c674;
+    --pix-mist-base: #98b8dd;
+    --pix-mist-hover: #afc9e7;
+    --pix-mist-ink: #1e2b38;
+    --pix-mist-fg: #b6cce6;
 
-    --sp-canvas: #0a0a0a;
+    --pix-canvas: #0a0a0a;
     /* App 外框（標題列與卡片之間的底）：比卡片暗一階但不是 canvas 的黑 */
-    --sp-shell: #121212;
-    --sp-surface: #171717;
-    --sp-elevated: #262626;
-    --sp-active: #2e2e2e;
+    --pix-shell: #121212;
+    --pix-surface: #171717;
+    --pix-elevated: #262626;
+    --pix-active: #2e2e2e;
     /*
      * 疊加層用 alpha 而非固定值：疊在什麼底上就相對加深多少。
      * Dark 的比例一律比 Light 大——暗底把階差吃掉了，要更強才看得見。
      */
-    --sp-hover: rgb(255 255 255 / 9%);
+    --pix-hover: rgb(255 255 255 / 9%);
     /* 選取態也是疊加層，比 hover 深一階：滑過其他項目時仍分得出哪個是選中的 */
-    --sp-selected: rgb(255 255 255 / 13%);
+    --pix-selected: rgb(255 255 255 / 13%);
     /* 底本來就是 elevated 的（soft button、Dialog 關閉鈕、prompt 移除鈕）需要實色，
        因為 bg-* 是替換不是疊加，alpha 疊到 parent 上等於沒變 */
-    --sp-elevated-hover: #333333;
+    --pix-elevated-hover: #333333;
     /* 輸入框底與「選取態」是兩個角色，兩個 theme 要的方向也不同，所以拆開 */
-    --sp-field: var(--sp-active);
-    --sp-field-border: transparent;
+    --pix-field: var(--pix-active);
+    --pix-field-border: transparent;
     /* 襯底各自貼著自己 theme 的那一端：Dark 近黑、Light 淺灰 */
-    --sp-stage: #050505;
+    --pix-stage: #050505;
 
-    --sp-line-subtle: rgb(255 255 255 / 8%);
-    --sp-line: rgb(255 255 255 / 14%);
+    --pix-line-subtle: rgb(255 255 255 / 8%);
+    --pix-line: rgb(255 255 255 / 14%);
 
-    --sp-fg: #e5e5e5;
-    --sp-fg-title: #d4d4d4;
-    --sp-fg-secondary: #a3a3a3;
-    --sp-fg-muted: #8a8a8a;
+    --pix-fg: #e5e5e5;
+    --pix-fg-title: #d4d4d4;
+    --pix-fg-secondary: #a3a3a3;
+    --pix-fg-muted: #8a8a8a;
 
-    --sp-accent: var(--sp-blue-base);
-    --sp-accent-hover: var(--sp-blue-hover);
-    --sp-accent-fg: var(--sp-blue-fg);
+    --pix-accent: var(--pix-blue-base);
+    --pix-accent-hover: var(--pix-blue-hover);
+    --pix-accent-fg: var(--pix-blue-fg);
 
     /*
      * base 用在角摺與實心鈕，fg 只用在疊於 chrome 上的 soft chip。
-     * gold / mist 都是淺色，實心底上的 icon 必須吃 ink 而不是 --sp-on-stage 的白。
+     * gold / mist 都是淺色，實心底上的 icon 必須吃 ink 而不是 --pix-on-stage 的白。
      */
-    --sp-pin: var(--sp-gold-base);
-    --sp-pin-hover: var(--sp-gold-hover);
-    --sp-pin-ink: var(--sp-gold-ink);
-    --sp-pin-fg: var(--sp-gold-fg);
+    --pix-pin: var(--pix-gold-base);
+    --pix-pin-hover: var(--pix-gold-hover);
+    --pix-pin-ink: var(--pix-gold-ink);
+    --pix-pin-fg: var(--pix-gold-fg);
 
-    --sp-discard: var(--sp-mist-base);
-    --sp-discard-hover: var(--sp-mist-hover);
-    --sp-discard-ink: var(--sp-mist-ink);
-    --sp-discard-fg: var(--sp-mist-fg);
+    --pix-discard: var(--pix-mist-base);
+    --pix-discard-hover: var(--pix-mist-hover);
+    --pix-discard-ink: var(--pix-mist-ink);
+    --pix-discard-fg: var(--pix-mist-fg);
     /* discard 專用的黑幕：壓暗照片本身，角摺才不會被亮照片吃掉。壓的是照片，所以兩個 theme 同值 */
-    --sp-discard-dim: rgb(0 0 0 / 45%);
+    --pix-discard-dim: rgb(0 0 0 / 45%);
 
-    --sp-info: var(--sp-sky-base);
-    --sp-info-hover: var(--sp-sky-hover);
-    --sp-info-fg: var(--sp-sky-fg);
-    --sp-success: var(--sp-green-base);
-    --sp-success-hover: var(--sp-green-hover);
-    --sp-success-fg: var(--sp-green-fg);
-    --sp-warning: var(--sp-amber-base);
-    --sp-warning-hover: var(--sp-amber-hover);
-    --sp-warning-fg: var(--sp-amber-fg);
-    --sp-danger: var(--sp-red-base);
-    --sp-danger-hover: var(--sp-red-hover);
-    --sp-danger-fg: var(--sp-red-fg);
+    --pix-info: var(--pix-sky-base);
+    --pix-info-hover: var(--pix-sky-hover);
+    --pix-info-fg: var(--pix-sky-fg);
+    --pix-success: var(--pix-green-base);
+    --pix-success-hover: var(--pix-green-hover);
+    --pix-success-fg: var(--pix-green-fg);
+    --pix-warning: var(--pix-amber-base);
+    --pix-warning-hover: var(--pix-amber-hover);
+    --pix-warning-fg: var(--pix-amber-fg);
+    --pix-danger: var(--pix-red-base);
+    --pix-danger-hover: var(--pix-red-hover);
+    --pix-danger-fg: var(--pix-red-fg);
 
     /* badge 的染色底。比例要隨 theme 變，寫死在 class 裡的 /15 做不到 */
-    --sp-info-soft: color-mix(in srgb, var(--sp-info) 15%, transparent);
-    --sp-success-soft: color-mix(in srgb, var(--sp-success) 15%, transparent);
-    --sp-warning-soft: color-mix(in srgb, var(--sp-warning) 15%, transparent);
-    --sp-danger-soft: color-mix(in srgb, var(--sp-danger) 15%, transparent);
+    --pix-info-soft: color-mix(in srgb, var(--pix-info) 15%, transparent);
+    --pix-success-soft: color-mix(in srgb, var(--pix-success) 15%, transparent);
+    --pix-warning-soft: color-mix(in srgb, var(--pix-warning) 15%, transparent);
+    --pix-danger-soft: color-mix(in srgb, var(--pix-danger) 15%, transparent);
 
     /* Slider 軌道：凹陷感要在任何父層上都成立，所以是相對疊加不是固定色 */
-    --sp-track: rgb(255 255 255 / 12%);
-    --sp-disabled: rgb(255 255 255 / 6%);
-    --sp-scroll-thumb: rgb(255 255 255 / 28%);
-    --sp-scroll-hover: rgb(255 255 255 / 40%);
-    --sp-shadow: rgb(0 0 0 / 55%);
+    --pix-track: rgb(255 255 255 / 12%);
+    --pix-disabled: rgb(255 255 255 / 6%);
+    --pix-scroll-thumb: rgb(255 255 255 / 28%);
+    --pix-scroll-hover: rgb(255 255 255 / 40%);
+    --pix-shadow: rgb(0 0 0 / 55%);
 
     /*
      * Backdrop：蓋住整個 app 的遮罩，dialog 與全螢幕 viewer 共用。
      * 兩個 theme 同值——它的用途是把後面壓掉，跟 theme 無關。
      * muted 給疊在既有 dialog 之上的第二層（例如 LoRA picker）。
      */
-    --sp-backdrop: rgb(0 0 0 / 72%);
-    --sp-backdrop-muted: rgb(0 0 0 / 55%);
-    --sp-health-up-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-success) 14%, transparent);
-    --sp-health-down-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-danger) 14%, transparent);
+    --pix-backdrop: rgb(0 0 0 / 72%);
+    --pix-backdrop-muted: rgb(0 0 0 / 55%);
+    --pix-health-up-shadow: 0 0 0 3px color-mix(in srgb, var(--pix-success) 14%, transparent);
+    --pix-health-down-shadow: 0 0 0 3px color-mix(in srgb, var(--pix-danger) 14%, transparent);
 
-    --sp-stage-control: rgb(0 0 0 / 60%);
-    --sp-stage-control-muted: rgb(0 0 0 / 55%);
-    --sp-stage-control-hover: rgb(0 0 0 / 80%);
-    --sp-on-stage: #ffffff;
+    --pix-stage-control: rgb(0 0 0 / 60%);
+    --pix-stage-control-muted: rgb(0 0 0 / 55%);
+    --pix-stage-control-hover: rgb(0 0 0 / 80%);
+    --pix-on-stage: #ffffff;
     /* 直接畫在 stage／strip 底上的字與框；on-stage 是「疊在飽和色或玻璃上」的白 */
-    --sp-stage-fg: #ffffff;
-    --sp-stage-danger: #fca5a5;
-    --sp-stage-strip: #101010;
+    --pix-stage-fg: #ffffff;
+    --pix-stage-danger: #fca5a5;
+    --pix-stage-strip: #101010;
     /*
      * 沒有圖的時候 stage 不是影像襯底，而是一大片背景，所以往 canvas 靠
-     * 一階（不跟 --sp-stage 走），前景也改吃 fg-muted 而不是 on-stage。
+     * 一階（不跟 --pix-stage 走），前景也改吃 fg-muted 而不是 on-stage。
      */
-    --sp-stage-empty: #0d0d0d;
-    --sp-stage-overlay: rgb(0 0 0 / 75%);
-    --sp-stage-overlay-muted: rgb(0 0 0 / 40%);
-    --sp-stage-overlay-soft: rgb(0 0 0 / 25%);
-    --sp-stage-overlay-label: rgb(255 255 255 / 90%);
-    --sp-stage-overlay-text: rgb(255 255 255 / 80%);
-    --sp-stage-line: rgb(255 255 255 / 9%);
-    --sp-stage-line-subtle: rgb(255 255 255 / 7%);
-    --sp-stage-ring: rgb(255 255 255 / 10%);
-    --sp-stage-gradient: rgb(0 0 0 / 90%);
-    --sp-stage-gradient-soft: rgb(0 0 0 / 85%);
+    --pix-stage-empty: #0d0d0d;
+    --pix-stage-overlay: rgb(0 0 0 / 75%);
+    --pix-stage-overlay-muted: rgb(0 0 0 / 40%);
+    --pix-stage-overlay-soft: rgb(0 0 0 / 25%);
+    --pix-stage-overlay-label: rgb(255 255 255 / 90%);
+    --pix-stage-overlay-text: rgb(255 255 255 / 80%);
+    --pix-stage-line: rgb(255 255 255 / 9%);
+    --pix-stage-line-subtle: rgb(255 255 255 / 7%);
+    --pix-stage-ring: rgb(255 255 255 / 10%);
+    --pix-stage-gradient: rgb(0 0 0 / 90%);
+    --pix-stage-gradient-soft: rgb(0 0 0 / 85%);
 
-    --sp-code-string: #86efac;
-    --sp-code-number: #fcd34d;
-    --sp-code-literal: #e879f9;
-    --sp-workflow-bound-soft: color-mix(in srgb, var(--sp-green-base) 10%, transparent);
-    --sp-workflow-broken-soft: color-mix(in srgb, var(--sp-red-hover) 12%, transparent);
-    --sp-prompt-hatch-low: rgb(255 255 255 / 1.5%);
-    --sp-prompt-hatch-high: rgb(255 255 255 / 6.5%);
+    --pix-code-string: #86efac;
+    --pix-code-number: #fcd34d;
+    --pix-code-literal: #e879f9;
+    --pix-workflow-bound-soft: color-mix(in srgb, var(--pix-green-base) 10%, transparent);
+    --pix-workflow-broken-soft: color-mix(in srgb, var(--pix-red-hover) 12%, transparent);
+    --pix-prompt-hatch-low: rgb(255 255 255 / 1.5%);
+    --pix-prompt-hatch-high: rgb(255 255 255 / 6.5%);
 
-    --sp-skeleton: #252525;
-    --sp-skeleton-highlight: #303030;
+    --pix-skeleton: #252525;
+    --pix-skeleton-highlight: #303030;
 }
 
 /* MARK: palette → semantic tokens — light */
@@ -165,31 +165,31 @@
      * 所以 blue / red 與 dark 同值；amber / pink / green / sky 的 dark base 太亮，
      * 壓到 600 才不會在白底上炫光。hover 與 fg 再各往暗走一階。
      */
-    --sp-blue-base: #2563eb;
-    --sp-blue-hover: #1d4ed8;
-    --sp-blue-fg: #1e40af;
-    --sp-amber-base: #d97706;
-    --sp-amber-hover: #b45309;
-    --sp-amber-fg: #92400e;
-    --sp-red-base: #dc2626;
-    --sp-red-hover: #b91c1c;
-    --sp-red-fg: #991b1b;
-    --sp-green-base: #16a34a;
-    --sp-green-hover: #15803d;
-    --sp-green-fg: #166534;
-    --sp-sky-base: #0284c7;
-    --sp-sky-hover: #0369a1;
-    --sp-sky-fg: #075985;
+    --pix-blue-base: #2563eb;
+    --pix-blue-hover: #1d4ed8;
+    --pix-blue-fg: #1e40af;
+    --pix-amber-base: #d97706;
+    --pix-amber-hover: #b45309;
+    --pix-amber-fg: #92400e;
+    --pix-red-base: #dc2626;
+    --pix-red-hover: #b91c1c;
+    --pix-red-fg: #991b1b;
+    --pix-green-base: #16a34a;
+    --pix-green-hover: #15803d;
+    --pix-green-fg: #166534;
+    --pix-sky-base: #0284c7;
+    --pix-sky-hover: #0369a1;
+    --pix-sky-fg: #075985;
 
     /* base / hover 不分岔：flag 疊在圖片上，圖片不會因為 theme 改變 */
-    --sp-gold-base: #e8b04b;
-    --sp-gold-hover: #f2c268;
-    --sp-gold-ink: #402c06;
-    --sp-gold-fg: #8a5b12;
-    --sp-mist-base: #98b8dd;
-    --sp-mist-hover: #afc9e7;
-    --sp-mist-ink: #1e2b38;
-    --sp-mist-fg: #35506b;
+    --pix-gold-base: #e8b04b;
+    --pix-gold-hover: #f2c268;
+    --pix-gold-ink: #402c06;
+    --pix-gold-fg: #8a5b12;
+    --pix-mist-base: #98b8dd;
+    --pix-mist-hover: #afc9e7;
+    --pix-mist-ink: #1e2b38;
+    --pix-mist-fg: #35506b;
 
     /*
      * 純 neutral，跟 dark 同一族（不用 zinc）：這是影像工具，
@@ -202,27 +202,27 @@
      *   active → hover      10   （dark 是 5）
      *   canvas → surface    23   （dark 是 13；近白端要更大才看得出來）
      */
-    --sp-canvas: #e8e8e8;
-    --sp-shell: #f5f5f5;
-    --sp-surface: #ffffff;
-    --sp-elevated: #f1f1f1;
-    --sp-active: #e4e4e4;
+    --pix-canvas: #e8e8e8;
+    --pix-shell: #f5f5f5;
+    --pix-surface: #ffffff;
+    --pix-elevated: #f1f1f1;
+    --pix-active: #e4e4e4;
     /* 亮底本來就看得清楚，疊加層一律比 Dark 弱一半左右 */
-    --sp-hover: rgb(0 0 0 / 4%);
-    --sp-selected: rgb(0 0 0 / 7%);
-    --sp-elevated-hover: #e8e8e8;
+    --pix-hover: rgb(0 0 0 / 4%);
+    --pix-selected: rgb(0 0 0 / 7%);
+    --pix-elevated-hover: #e8e8e8;
     /*
      * 輸入框直接到白，界定完全交給 border。這也讓 disabled（4% 黑）重新站得住：
      * 它變成比啟用態暗，而不是像 #f4f4f4 時那樣跟它撞在一起。
      */
-    --sp-field: #ffffff;
+    --pix-field: #ffffff;
     /* 輸入框的框是白底上唯一的界定，屬於「真正要突出」那一類，不跟著 line 收斂 */
-    --sp-field-border: rgb(0 0 0 / 14%);
-    --sp-stage: #d8d8d8;
+    --pix-field-border: rgb(0 0 0 / 14%);
+    --pix-stage: #d8d8d8;
 
     /* dark 的 5.5% / 10% 白換算到白底約是 5% / 9%，近白端再補一點才看得見 */
-    --sp-line-subtle: rgb(0 0 0 / 5%);
-    --sp-line: rgb(0 0 0 / 9%);
+    --pix-line-subtle: rgb(0 0 0 / 5%);
+    --pix-line: rgb(0 0 0 / 9%);
 
     /*
      * 由 dark 對 #171717 的對比度反解白底上的同對比灰：
@@ -230,196 +230,196 @@
      *   fg-secondary 6.97 → #5a5a5a   fg-muted 5.10 → #6e6e6e
      * 四階因此不會塌，placeholder 在 active 底上的對比也與 dark 一致（4.0）。
      */
-    --sp-fg: #2b2b2b;
-    --sp-fg-title: #383838;
-    --sp-fg-secondary: #5a5a5a;
-    --sp-fg-muted: #6e6e6e;
+    --pix-fg: #2b2b2b;
+    --pix-fg-title: #383838;
+    --pix-fg-secondary: #5a5a5a;
+    --pix-fg-muted: #6e6e6e;
 
-    --sp-accent: var(--sp-blue-base);
-    --sp-accent-hover: var(--sp-blue-hover);
-    --sp-accent-fg: var(--sp-blue-fg);
+    --pix-accent: var(--pix-blue-base);
+    --pix-accent-hover: var(--pix-blue-hover);
+    --pix-accent-fg: var(--pix-blue-fg);
 
     /*
      * base 用在角摺與實心鈕，fg 只用在疊於 chrome 上的 soft chip。
-     * gold / mist 都是淺色，實心底上的 icon 必須吃 ink 而不是 --sp-on-stage 的白。
+     * gold / mist 都是淺色，實心底上的 icon 必須吃 ink 而不是 --pix-on-stage 的白。
      */
-    --sp-pin: var(--sp-gold-base);
-    --sp-pin-hover: var(--sp-gold-hover);
-    --sp-pin-ink: var(--sp-gold-ink);
-    --sp-pin-fg: var(--sp-gold-fg);
+    --pix-pin: var(--pix-gold-base);
+    --pix-pin-hover: var(--pix-gold-hover);
+    --pix-pin-ink: var(--pix-gold-ink);
+    --pix-pin-fg: var(--pix-gold-fg);
 
-    --sp-discard: var(--sp-mist-base);
-    --sp-discard-hover: var(--sp-mist-hover);
-    --sp-discard-ink: var(--sp-mist-ink);
-    --sp-discard-fg: var(--sp-mist-fg);
+    --pix-discard: var(--pix-mist-base);
+    --pix-discard-hover: var(--pix-mist-hover);
+    --pix-discard-ink: var(--pix-mist-ink);
+    --pix-discard-fg: var(--pix-mist-fg);
     /* discard 專用的黑幕：壓暗照片本身，角摺才不會被亮照片吃掉。壓的是照片，所以兩個 theme 同值 */
-    --sp-discard-dim: rgb(0 0 0 / 45%);
+    --pix-discard-dim: rgb(0 0 0 / 45%);
 
-    --sp-info: var(--sp-sky-base);
-    --sp-info-hover: var(--sp-sky-hover);
-    --sp-info-fg: var(--sp-sky-fg);
-    --sp-success: var(--sp-green-base);
-    --sp-success-hover: var(--sp-green-hover);
-    --sp-success-fg: var(--sp-green-fg);
-    --sp-warning: var(--sp-amber-base);
-    --sp-warning-hover: var(--sp-amber-hover);
-    --sp-warning-fg: var(--sp-amber-fg);
-    --sp-danger: var(--sp-red-base);
-    --sp-danger-hover: var(--sp-red-hover);
-    --sp-danger-fg: var(--sp-red-fg);
+    --pix-info: var(--pix-sky-base);
+    --pix-info-hover: var(--pix-sky-hover);
+    --pix-info-fg: var(--pix-sky-fg);
+    --pix-success: var(--pix-green-base);
+    --pix-success-hover: var(--pix-green-hover);
+    --pix-success-fg: var(--pix-green-fg);
+    --pix-warning: var(--pix-amber-base);
+    --pix-warning-hover: var(--pix-amber-hover);
+    --pix-warning-fg: var(--pix-amber-fg);
+    --pix-danger: var(--pix-red-base);
+    --pix-danger-hover: var(--pix-red-hover);
+    --pix-danger-fg: var(--pix-red-fg);
 
     /* 白底上 15% 太淡，提到 22%；文字維持 800，對比保持 5.85 */
-    --sp-info-soft: color-mix(in srgb, var(--sp-info) 22%, transparent);
-    --sp-success-soft: color-mix(in srgb, var(--sp-success) 22%, transparent);
-    --sp-warning-soft: color-mix(in srgb, var(--sp-warning) 22%, transparent);
-    --sp-danger-soft: color-mix(in srgb, var(--sp-danger) 22%, transparent);
+    --pix-info-soft: color-mix(in srgb, var(--pix-info) 22%, transparent);
+    --pix-success-soft: color-mix(in srgb, var(--pix-success) 22%, transparent);
+    --pix-warning-soft: color-mix(in srgb, var(--pix-warning) 22%, transparent);
+    --pix-danger-soft: color-mix(in srgb, var(--pix-danger) 22%, transparent);
 
     /* 白底反射比黑底強，scrim 與陰影都比 dark 收斂一階 */
-    --sp-track: rgb(0 0 0 / 8%);
-    --sp-disabled: rgb(0 0 0 / 4%);
-    --sp-scroll-thumb: rgb(0 0 0 / 20%);
-    --sp-scroll-hover: rgb(0 0 0 / 30%);
-    --sp-shadow: rgb(0 0 0 / 16%);
+    --pix-track: rgb(0 0 0 / 8%);
+    --pix-disabled: rgb(0 0 0 / 4%);
+    --pix-scroll-thumb: rgb(0 0 0 / 20%);
+    --pix-scroll-hover: rgb(0 0 0 / 30%);
+    --pix-shadow: rgb(0 0 0 / 16%);
 
     /* 與 dark 同值，見上方說明 */
-    --sp-backdrop: rgb(0 0 0 / 72%);
-    --sp-backdrop-muted: rgb(0 0 0 / 55%);
-    --sp-health-up-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-success) 14%, transparent);
-    --sp-health-down-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-danger) 14%, transparent);
+    --pix-backdrop: rgb(0 0 0 / 72%);
+    --pix-backdrop-muted: rgb(0 0 0 / 55%);
+    --pix-health-up-shadow: 0 0 0 3px color-mix(in srgb, var(--pix-success) 14%, transparent);
+    --pix-health-down-shadow: 0 0 0 3px color-mix(in srgb, var(--pix-danger) 14%, transparent);
 
     /*
      * inline 襯底跟著 theme（Light 用淺工作灰）。玻璃控制項維持透明黑＋白
      * icon（它們疊在圖片上）；只有直接畫在 inline 襯底上的字與框要翻面，
-     * 所以有 --sp-stage-fg。全螢幕 viewer 走 --sp-backdrop，不在這一組。
+     * 所以有 --pix-stage-fg。全螢幕 viewer 走 --pix-backdrop，不在這一組。
      */
-    --sp-stage-control: rgb(0 0 0 / 60%);
-    --sp-stage-control-muted: rgb(0 0 0 / 55%);
-    --sp-stage-control-hover: rgb(0 0 0 / 80%);
-    --sp-on-stage: #ffffff;
-    --sp-stage-fg: #2b2b2b;
-    --sp-stage-danger: #fca5a5;
-    --sp-stage-strip: #e2e2e2;
+    --pix-stage-control: rgb(0 0 0 / 60%);
+    --pix-stage-control-muted: rgb(0 0 0 / 55%);
+    --pix-stage-control-hover: rgb(0 0 0 / 80%);
+    --pix-on-stage: #ffffff;
+    --pix-stage-fg: #2b2b2b;
+    --pix-stage-danger: #fca5a5;
+    --pix-stage-strip: #e2e2e2;
     /* 同樣往 canvas 靠一階，方向相反 */
-    --sp-stage-empty: #e3e3e3;
-    --sp-stage-overlay: rgb(0 0 0 / 75%);
-    --sp-stage-overlay-muted: rgb(0 0 0 / 40%);
-    --sp-stage-overlay-soft: rgb(0 0 0 / 25%);
-    --sp-stage-overlay-label: rgb(255 255 255 / 90%);
-    --sp-stage-overlay-text: rgb(255 255 255 / 80%);
-    --sp-stage-line: rgb(255 255 255 / 9%);
-    --sp-stage-line-subtle: rgb(0 0 0 / 10%);
-    --sp-stage-ring: rgb(255 255 255 / 10%);
-    --sp-stage-gradient: rgb(0 0 0 / 90%);
-    --sp-stage-gradient-soft: rgb(0 0 0 / 85%);
+    --pix-stage-empty: #e3e3e3;
+    --pix-stage-overlay: rgb(0 0 0 / 75%);
+    --pix-stage-overlay-muted: rgb(0 0 0 / 40%);
+    --pix-stage-overlay-soft: rgb(0 0 0 / 25%);
+    --pix-stage-overlay-label: rgb(255 255 255 / 90%);
+    --pix-stage-overlay-text: rgb(255 255 255 / 80%);
+    --pix-stage-line: rgb(255 255 255 / 9%);
+    --pix-stage-line-subtle: rgb(0 0 0 / 10%);
+    --pix-stage-ring: rgb(255 255 255 / 10%);
+    --pix-stage-gradient: rgb(0 0 0 / 90%);
+    --pix-stage-gradient-soft: rgb(0 0 0 / 85%);
 
     /* 三個 syntax 色都取到 editor 底（elevated）上 ≥ 6:1；700 只有 4.4，不夠 */
-    --sp-code-string: #166534;
-    --sp-code-number: #92400e;
-    --sp-code-literal: #86198f;
-    --sp-workflow-bound-soft: color-mix(in srgb, var(--sp-green-base) 16%, transparent);
-    --sp-workflow-broken-soft: color-mix(in srgb, var(--sp-red-base) 16%, transparent);
-    --sp-prompt-hatch-low: rgb(0 0 0 / 2%);
-    --sp-prompt-hatch-high: rgb(0 0 0 / 7%);
+    --pix-code-string: #166534;
+    --pix-code-number: #92400e;
+    --pix-code-literal: #86198f;
+    --pix-workflow-bound-soft: color-mix(in srgb, var(--pix-green-base) 16%, transparent);
+    --pix-workflow-broken-soft: color-mix(in srgb, var(--pix-red-base) 16%, transparent);
+    --pix-prompt-hatch-low: rgb(0 0 0 / 2%);
+    --pix-prompt-hatch-high: rgb(0 0 0 / 7%);
 
     /* 兩階都比 surface 與 elevated 暗，骨架才浮得出來；兩階皆不透明 */
-    --sp-skeleton: #e2e2e2;
-    --sp-skeleton-highlight: #eeeeee;
+    --pix-skeleton: #e2e2e2;
+    --pix-skeleton-highlight: #eeeeee;
 }
 
 @theme inline {
-    --color-canvas: var(--sp-canvas);
-    --color-shell: var(--sp-shell);
-    --color-surface: var(--sp-surface);
-    --color-elevated: var(--sp-elevated);
-    --color-active: var(--sp-active);
-    --color-field: var(--sp-field);
-    --color-field-border: var(--sp-field-border);
-    --color-hover: var(--sp-hover);
-    --color-selected: var(--sp-selected);
-    --color-elevated-hover: var(--sp-elevated-hover);
-    --color-stage: var(--sp-stage);
-    --color-stage-empty: var(--sp-stage-empty);
+    --color-canvas: var(--pix-canvas);
+    --color-shell: var(--pix-shell);
+    --color-surface: var(--pix-surface);
+    --color-elevated: var(--pix-elevated);
+    --color-active: var(--pix-active);
+    --color-field: var(--pix-field);
+    --color-field-border: var(--pix-field-border);
+    --color-hover: var(--pix-hover);
+    --color-selected: var(--pix-selected);
+    --color-elevated-hover: var(--pix-elevated-hover);
+    --color-stage: var(--pix-stage);
+    --color-stage-empty: var(--pix-stage-empty);
 
-    --color-line: var(--sp-line);
-    --color-line-subtle: var(--sp-line-subtle);
+    --color-line: var(--pix-line);
+    --color-line-subtle: var(--pix-line-subtle);
 
-    --color-fg: var(--sp-fg);
-    --color-fg-title: var(--sp-fg-title);
-    --color-fg-secondary: var(--sp-fg-secondary);
-    --color-fg-muted: var(--sp-fg-muted);
+    --color-fg: var(--pix-fg);
+    --color-fg-title: var(--pix-fg-title);
+    --color-fg-secondary: var(--pix-fg-secondary);
+    --color-fg-muted: var(--pix-fg-muted);
 
-    --color-accent: var(--sp-accent);
-    --color-accent-hover: var(--sp-accent-hover);
-    --color-accent-fg: var(--sp-accent-fg);
+    --color-accent: var(--pix-accent);
+    --color-accent-hover: var(--pix-accent-hover);
+    --color-accent-fg: var(--pix-accent-fg);
 
-    --color-pin: var(--sp-pin);
-    --color-pin-hover: var(--sp-pin-hover);
-    --color-pin-ink: var(--sp-pin-ink);
-    --color-pin-fg: var(--sp-pin-fg);
+    --color-pin: var(--pix-pin);
+    --color-pin-hover: var(--pix-pin-hover);
+    --color-pin-ink: var(--pix-pin-ink);
+    --color-pin-fg: var(--pix-pin-fg);
 
-    --color-discard: var(--sp-discard);
-    --color-discard-hover: var(--sp-discard-hover);
-    --color-discard-ink: var(--sp-discard-ink);
-    --color-discard-fg: var(--sp-discard-fg);
-    --color-discard-dim: var(--sp-discard-dim);
+    --color-discard: var(--pix-discard);
+    --color-discard-hover: var(--pix-discard-hover);
+    --color-discard-ink: var(--pix-discard-ink);
+    --color-discard-fg: var(--pix-discard-fg);
+    --color-discard-dim: var(--pix-discard-dim);
 
-    --color-info: var(--sp-info);
-    --color-info-hover: var(--sp-info-hover);
-    --color-info-fg: var(--sp-info-fg);
-    --color-success: var(--sp-success);
-    --color-success-hover: var(--sp-success-hover);
-    --color-success-fg: var(--sp-success-fg);
-    --color-warning: var(--sp-warning);
-    --color-warning-hover: var(--sp-warning-hover);
-    --color-warning-fg: var(--sp-warning-fg);
+    --color-info: var(--pix-info);
+    --color-info-hover: var(--pix-info-hover);
+    --color-info-fg: var(--pix-info-fg);
+    --color-success: var(--pix-success);
+    --color-success-hover: var(--pix-success-hover);
+    --color-success-fg: var(--pix-success-fg);
+    --color-warning: var(--pix-warning);
+    --color-warning-hover: var(--pix-warning-hover);
+    --color-warning-fg: var(--pix-warning-fg);
 
-    --color-info-soft: var(--sp-info-soft);
-    --color-success-soft: var(--sp-success-soft);
-    --color-warning-soft: var(--sp-warning-soft);
-    --color-danger-soft: var(--sp-danger-soft);
+    --color-info-soft: var(--pix-info-soft);
+    --color-success-soft: var(--pix-success-soft);
+    --color-warning-soft: var(--pix-warning-soft);
+    --color-danger-soft: var(--pix-danger-soft);
 
-    --color-danger: var(--sp-danger);
-    --color-danger-hover: var(--sp-danger-hover);
-    --color-danger-fg: var(--sp-danger-fg);
+    --color-danger: var(--pix-danger);
+    --color-danger-hover: var(--pix-danger-hover);
+    --color-danger-fg: var(--pix-danger-fg);
 
-    --color-backdrop: var(--sp-backdrop);
-    --color-backdrop-muted: var(--sp-backdrop-muted);
-    --color-disabled: var(--sp-disabled);
-    --color-track: var(--sp-track);
-    --color-scroll-thumb: var(--sp-scroll-thumb);
-    --color-scroll-hover: var(--sp-scroll-hover);
-    --color-stage-control: var(--sp-stage-control);
-    --color-stage-control-muted: var(--sp-stage-control-muted);
-    --color-stage-control-hover: var(--sp-stage-control-hover);
-    --color-on-stage: var(--sp-on-stage);
-    --color-stage-fg: var(--sp-stage-fg);
-    --color-stage-danger: var(--sp-stage-danger);
-    --color-stage-strip: var(--sp-stage-strip);
-    --color-stage-overlay: var(--sp-stage-overlay);
-    --color-stage-overlay-muted: var(--sp-stage-overlay-muted);
-    --color-stage-overlay-soft: var(--sp-stage-overlay-soft);
-    --color-stage-overlay-label: var(--sp-stage-overlay-label);
-    --color-stage-overlay-text: var(--sp-stage-overlay-text);
-    --color-stage-line: var(--sp-stage-line);
-    --color-stage-line-subtle: var(--sp-stage-line-subtle);
-    --color-stage-ring: var(--sp-stage-ring);
-    --color-stage-gradient: var(--sp-stage-gradient);
-    --color-stage-gradient-soft: var(--sp-stage-gradient-soft);
-    --color-code-string: var(--sp-code-string);
-    --color-code-number: var(--sp-code-number);
-    --color-code-literal: var(--sp-code-literal);
-    --color-workflow-bound-soft: var(--sp-workflow-bound-soft);
-    --color-workflow-broken-soft: var(--sp-workflow-broken-soft);
-    --color-prompt-hatch-low: var(--sp-prompt-hatch-low);
-    --color-prompt-hatch-high: var(--sp-prompt-hatch-high);
+    --color-backdrop: var(--pix-backdrop);
+    --color-backdrop-muted: var(--pix-backdrop-muted);
+    --color-disabled: var(--pix-disabled);
+    --color-track: var(--pix-track);
+    --color-scroll-thumb: var(--pix-scroll-thumb);
+    --color-scroll-hover: var(--pix-scroll-hover);
+    --color-stage-control: var(--pix-stage-control);
+    --color-stage-control-muted: var(--pix-stage-control-muted);
+    --color-stage-control-hover: var(--pix-stage-control-hover);
+    --color-on-stage: var(--pix-on-stage);
+    --color-stage-fg: var(--pix-stage-fg);
+    --color-stage-danger: var(--pix-stage-danger);
+    --color-stage-strip: var(--pix-stage-strip);
+    --color-stage-overlay: var(--pix-stage-overlay);
+    --color-stage-overlay-muted: var(--pix-stage-overlay-muted);
+    --color-stage-overlay-soft: var(--pix-stage-overlay-soft);
+    --color-stage-overlay-label: var(--pix-stage-overlay-label);
+    --color-stage-overlay-text: var(--pix-stage-overlay-text);
+    --color-stage-line: var(--pix-stage-line);
+    --color-stage-line-subtle: var(--pix-stage-line-subtle);
+    --color-stage-ring: var(--pix-stage-ring);
+    --color-stage-gradient: var(--pix-stage-gradient);
+    --color-stage-gradient-soft: var(--pix-stage-gradient-soft);
+    --color-code-string: var(--pix-code-string);
+    --color-code-number: var(--pix-code-number);
+    --color-code-literal: var(--pix-code-literal);
+    --color-workflow-bound-soft: var(--pix-workflow-bound-soft);
+    --color-workflow-broken-soft: var(--pix-workflow-broken-soft);
+    --color-prompt-hatch-low: var(--pix-prompt-hatch-low);
+    --color-prompt-hatch-high: var(--pix-prompt-hatch-high);
 
-    --shadow-popover: 0 12px 32px var(--sp-shadow);
-    --shadow-health-up: var(--sp-health-up-shadow);
-    --shadow-health-down: var(--sp-health-down-shadow);
+    --shadow-popover: 0 12px 32px var(--pix-shadow);
+    --shadow-health-up: var(--pix-health-up-shadow);
+    --shadow-health-down: var(--pix-health-down-shadow);
 }
 
 .ds-frame {
-    color: var(--sp-fg);
+    color: var(--pix-fg);
     font-family:
         "Manrope Variable",
         "Noto Sans TC Variable",
@@ -455,7 +455,7 @@
 @supports not selector(::-webkit-scrollbar) {
     .scrollbar-thin {
         scrollbar-width: thin;
-        scrollbar-color: var(--sp-scroll-thumb) transparent;
+        scrollbar-color: var(--pix-scroll-thumb) transparent;
     }
 }
 
@@ -471,12 +471,12 @@
 .scrollbar-thin::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 4px;
-    background: var(--sp-scroll-thumb);
+    background: var(--pix-scroll-thumb);
     background-clip: content-box;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: var(--sp-scroll-hover);
+    background: var(--pix-scroll-hover);
     background-clip: content-box;
 }
 
@@ -505,16 +505,16 @@
 @keyframes skeleton-pulse {
     0%,
     100% {
-        background-color: var(--sp-skeleton);
+        background-color: var(--pix-skeleton);
     }
 
     50% {
-        background-color: var(--sp-skeleton-highlight);
+        background-color: var(--pix-skeleton-highlight);
     }
 }
 
 .skeleton {
-    background-color: var(--sp-skeleton);
+    background-color: var(--pix-skeleton);
     animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
@@ -567,11 +567,11 @@
     gap: 7px;
     align-items: center;
     padding: 3px 9px;
-    border: 1px solid color-mix(in srgb, var(--sp-accent-hover) 65%, transparent);
+    border: 1px solid color-mix(in srgb, var(--pix-accent-hover) 65%, transparent);
     border-radius: 4px;
-    background: color-mix(in srgb, var(--sp-surface) 94%, transparent);
+    background: color-mix(in srgb, var(--pix-surface) 94%, transparent);
     box-shadow: 0 6px 16px rgb(0 0 0 / 62%);
-    color: var(--sp-fg);
+    color: var(--pix-fg);
     font-size: 11px;
     pointer-events: none;
 }
@@ -581,7 +581,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--sp-success);
+    background: var(--pix-success);
 }
 
 /* 跟 gutter 的 dot 同一套：關閉是空心灰環，不是灰實心 */
@@ -589,7 +589,7 @@
     width: 7px;
     height: 7px;
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--sp-fg-muted);
+    box-shadow: inset 0 0 0 1.5px var(--pix-fg-muted);
 }
 
 /* Token drag ghost，同樣掛在 body 上 */
@@ -597,11 +597,11 @@
     position: fixed;
     z-index: 60;
     padding: 1px 7px;
-    border: 1px solid color-mix(in srgb, var(--sp-accent-hover) 65%, transparent);
+    border: 1px solid color-mix(in srgb, var(--pix-accent-hover) 65%, transparent);
     border-radius: 4px;
-    background: color-mix(in srgb, var(--sp-surface) 94%, transparent);
+    background: color-mix(in srgb, var(--pix-surface) 94%, transparent);
     box-shadow: 0 6px 16px rgb(0 0 0 / 62%);
-    color: var(--sp-fg);
+    color: var(--pix-fg);
     font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
     font-size: 11px;
     pointer-events: none;
