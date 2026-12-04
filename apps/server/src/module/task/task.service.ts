@@ -295,12 +295,7 @@ export const taskService = {
                 config: {
                     ...payload.config,
                     seed: resolveSeed(payload.config.seed),
-                    ...(reference
-                        ? {
-                            width: reference.metadata.width,
-                            height: reference.metadata.height,
-                        }
-                        : { denoise: 1 }),
+                    denoise: reference ? payload.config.denoise : 1,
                 },
                 lora: payload.lora,
                 prompt: payload.prompt,

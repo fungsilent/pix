@@ -251,7 +251,6 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
         values: configValues,
         workflowOptions,
         samplerOptions,
-        hasReference: () => referenceImage() !== null,
         restorableSeed: () => seedTask()?.config.seed ?? null,
         workflowLoading: () => workflowQuery.isLoading,
         workflowError: () => workflowQuery.isError,

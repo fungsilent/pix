@@ -29,7 +29,6 @@ export type TaskConfigData = {
 }
 
 export type TaskConfigCreateData = TaskConfigData & {
-    hasReference: Accessor<boolean>
     restorableSeed: Accessor<string | null>
     workflowLoading: Accessor<boolean>
     workflowError: Accessor<boolean>
@@ -67,7 +66,6 @@ export function TaskConfig(props: TaskConfigProps) {
     const workflowError = () => props.mode === 'create' ? props.data.workflowError() : false
     const samplerLoading = () => props.mode === 'create' ? props.data.samplerLoading() : false
     const samplerError = () => props.mode === 'create' ? props.data.samplerError() : false
-    const hasReference = () => props.mode === 'create' ? props.data.hasReference() : false
     const restorableSeed = () => props.mode === 'create' ? props.data.restorableSeed() : null
 
     const onWorkflowChange = (value: string) => {
@@ -195,7 +193,7 @@ export function TaskConfig(props: TaskConfigProps) {
                         min={64}
                         max={4096}
                         value={values().width}
-                        disabled={!isCreate() || hasReference()}
+                        disabled={!isCreate()}
                         onChange={onWidthChange}
                     />
                 </Loading.Control>
@@ -205,7 +203,7 @@ export function TaskConfig(props: TaskConfigProps) {
                         min={64}
                         max={4096}
                         value={values().height}
-                        disabled={!isCreate() || hasReference()}
+                        disabled={!isCreate()}
                         onChange={onHeightChange}
                     />
                 </Loading.Control>
