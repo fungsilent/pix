@@ -13,6 +13,7 @@ import {
 } from '#/data/project/project.query'
 import { toErrorMessage } from '#/lib/error'
 import { t } from '#/lib/i18n'
+import { isKey } from '#/lib/interaction'
 
 import type { Project } from '#/data/project/project.api'
 import type { ProjectScope } from '#/data/task/task.query'
@@ -142,7 +143,7 @@ export function ProjectNameDialog(props: ProjectNameDialogProps) {
                     inputRef={element => setTimeout(() => element.select())}
                     onInput={setName}
                     onKeyDown={event => {
-                        if (event.key !== 'Enter') return
+                        if (!isKey(event, 'Enter')) return
                         event.preventDefault()
                         void submit()
                     }}

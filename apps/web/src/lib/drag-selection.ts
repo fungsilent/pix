@@ -1,5 +1,7 @@
 import { createSignal, onCleanup } from 'solid-js'
 
+import { isModKey } from '#/lib/interaction'
+
 import type { Accessor } from 'solid-js'
 
 export type DragSelectionRect = {
@@ -217,7 +219,7 @@ export function createDragSelection(options: DragSelectionOptions) {
             return
         }
 
-        if (event.ctrlKey && !event.shiftKey) {
+        if (isModKey(event) && !event.shiftKey) {
             return
         }
 
@@ -234,7 +236,7 @@ export function createDragSelection(options: DragSelectionOptions) {
         }
 
         pointerSession = {
-            mode: event.shiftKey && event.ctrlKey
+            mode: event.shiftKey && isModKey(event)
                 ? 'remove'
                 : event.shiftKey
                     ? 'add'

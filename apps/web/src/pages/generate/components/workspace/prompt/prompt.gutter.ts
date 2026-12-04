@@ -2,6 +2,7 @@ import { RangeSet, StateEffect, StateField } from '@codemirror/state'
 import { Decoration, EditorView, gutter, GutterMarker, layer, lineNumberMarkers, lineNumbers, ViewPlugin } from '@codemirror/view'
 
 import { t } from '#/lib/i18n'
+import { isKey } from '#/lib/interaction'
 import { createGroup, lineRange, removeGroupBoundary, renameGroup, toggleGroup } from '#/pages/generate/components/workspace/prompt/prompt.command'
 import { groupEnd } from '#/pages/generate/components/workspace/prompt/prompt.document'
 import { groupDragExtensions, startGroupDrag } from '#/pages/generate/components/workspace/prompt/prompt.group-drag'
@@ -167,7 +168,7 @@ function renameInput(view: EditorView, group: PromptEditorGroup): HTMLInputEleme
     input.addEventListener('mousedown', event => event.stopPropagation())
 
     input.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
+        if (isKey(event, 'Enter')) {
             event.preventDefault()
             settled = true
             renameGroup(view, group.id, input.value)
@@ -176,7 +177,7 @@ function renameInput(view: EditorView, group: PromptEditorGroup): HTMLInputEleme
             return
         }
 
-        if (event.key === 'Escape') {
+        if (isKey(event, 'Escape')) {
             event.preventDefault()
             close()
             view.focus()
@@ -402,7 +403,7 @@ function startLineDrag(view: EditorView, anchorLine: number, start: PointerEvent
     }
 
     function onKey(event: KeyboardEvent) {
-        if (event.key === 'Escape') cancel()
+        if (isKey(event, 'Escape')) cancel()
     }
 
     window.addEventListener('pointermove', onMove)

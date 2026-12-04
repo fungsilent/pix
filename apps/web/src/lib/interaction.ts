@@ -1,5 +1,14 @@
 import { onCleanup, onMount } from 'solid-js'
 
+export function isKey(event: KeyboardEvent, key: string): boolean {
+    return event.key === key && !event.isComposing
+}
+
+/* Ctrl，Mac 上是 Cmd */
+export function isModKey(event: KeyboardEvent | MouseEvent): boolean {
+    return event.ctrlKey || event.metaKey
+}
+
 export function isEditableTarget(target: EventTarget | null): boolean {
     if (!(target instanceof HTMLElement)) {
         return false
@@ -28,7 +37,7 @@ function matches(binding: Hotkey, event: KeyboardEvent): boolean {
     const sameKey = binding.key === undefined
         ? event.code === binding.code
         : event.key.toLowerCase() === binding.key.toLowerCase()
-    const modPressed = event.ctrlKey || event.metaKey
+    const modPressed = isModKey(event)
 
     return sameKey
         && (binding.modifiers === 'any' || (!event.altKey && modPressed === (binding.modifiers === 'mod')))

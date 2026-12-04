@@ -3,6 +3,7 @@ import { createSignal, Show } from 'solid-js'
 
 import { StageBar } from '#/components/base/StageControl'
 import { t } from '#/lib/i18n'
+import { isKey } from '#/lib/interaction'
 
 import type { createImageZoom } from '#/lib/image-zoom'
 
@@ -52,7 +53,7 @@ export function ZoomControls(props: ZoomControlsProps) {
                         setEditingZoom(false)
                     }}
                     onKeyDown={event => {
-                        if (event.key === 'Escape') setEditingZoom(false)
+                        if (isKey(event, 'Escape')) setEditingZoom(false)
                     }}
                 />
             </Show>

@@ -1,6 +1,7 @@
 import { StateEffect, StateField } from '@codemirror/state'
 import { layer } from '@codemirror/view'
 
+import { isKey } from '#/lib/interaction'
 import { moveGroup } from '#/pages/generate/components/workspace/prompt/prompt.command'
 import { promptMeta } from '#/pages/generate/components/workspace/prompt/prompt.state'
 
@@ -135,7 +136,7 @@ export function startGroupDrag(view: EditorView, groupId: string, start: Pointer
     }
 
     function onKey(event: KeyboardEvent) {
-        if (event.key === 'Escape') clear()
+        if (isKey(event, 'Escape')) clear()
     }
 
     window.addEventListener('pointermove', onMove)

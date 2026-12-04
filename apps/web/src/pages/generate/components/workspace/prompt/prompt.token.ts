@@ -1,6 +1,7 @@
 import { StateEffect, StateField } from '@codemirror/state'
 import { Decoration, EditorView, keymap, layer, ViewPlugin } from '@codemirror/view'
 
+import { isKey } from '#/lib/interaction'
 import { groupTokens, isTokenDraggable, moveToken, toggleTokenAt, toggleTokenAtCursor } from '#/pages/generate/components/workspace/prompt/prompt.command'
 import { groupEnd, isTokenDisabled, tokenAt, tokensInRange } from '#/pages/generate/components/workspace/prompt/prompt.document'
 import { promptMeta } from '#/pages/generate/components/workspace/prompt/prompt.state'
@@ -317,7 +318,7 @@ function startTokenDrag(view: EditorView, source: number, content: string, start
     }
 
     function onKey(event: KeyboardEvent) {
-        if (event.key === 'Escape') clear()
+        if (isKey(event, 'Escape')) clear()
     }
 
     window.addEventListener('mousemove', onMove)
@@ -379,12 +380,12 @@ const tokenInteraction = EditorView.domEventHandlers({
     },
 
     keydown(event, view) {
-        if (event.key === 'Alt') syncAlt(view, true)
+        if (isKey(event, 'Alt')) syncAlt(view, true)
         return false
     },
 
     keyup(event, view) {
-        if (event.key === 'Alt') syncAlt(view, false)
+        if (isKey(event, 'Alt')) syncAlt(view, false)
         return false
     },
 

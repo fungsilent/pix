@@ -7,7 +7,7 @@ import { CenteredText } from '#/components/base/CenteredText'
 import { TaskFlagOverlay } from '#/components/task/TaskFlagOverlay'
 import { TaskStatus } from '#/components/task/TaskStatus'
 import { t } from '#/lib/i18n'
-import { createLongPress } from '#/lib/interaction'
+import { createLongPress, isModKey } from '#/lib/interaction'
 import { TaskFlagControls } from '#/pages/generate/components/task/TaskFlag'
 import { TaskThumbnail } from '#/pages/generate/components/task/TaskThumbnail'
 import { formatDate, formatTime } from '#/utils/date'
@@ -47,7 +47,7 @@ export function TaskBrowserCard(props: TaskBrowserCardProps) {
         props.onToggleSelected()
     }
     const withToggle = (action: () => void) => (event: MouseEvent) => {
-        if (!props.mobile && (event.ctrlKey || event.metaKey)) {
+        if (!props.mobile && isModKey(event)) {
             props.onToggleByClick()
             return
         }

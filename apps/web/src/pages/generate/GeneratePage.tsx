@@ -1,6 +1,7 @@
 import { createSignal, onCleanup, Show } from 'solid-js'
 
 import { useRefreshTasks } from '#/data/task/task.query'
+import { isKey } from '#/lib/interaction'
 import { GenerateTaskDetail } from '#/pages/generate/components/config/GenerateTaskDetail'
 import { MobileBar } from '#/pages/generate/components/mobile/MobileBar'
 import { MobileTaskView } from '#/pages/generate/components/mobile/MobileTaskView'
@@ -48,10 +49,9 @@ export function GeneratePage() {
                 classList={{ 'gap-1 overflow-hidden': !appStore.state.mobile, 'flex-col': appStore.state.mobile }}
                 onKeyDown={event => {
                     if (
-                        event.key === 'Enter'
+                        isKey(event, 'Enter')
                         && event.target instanceof HTMLInputElement
                         && !event.defaultPrevented
-                        && !event.isComposing
                     ) {
                         event.preventDefault()
                     }

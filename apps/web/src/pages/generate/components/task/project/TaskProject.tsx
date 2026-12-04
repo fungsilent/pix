@@ -6,6 +6,7 @@ import { Popover } from '#/components/base/Popover'
 import { Text } from '#/components/field/Text'
 import { useCreateProjectMutation, useProjectListQuery } from '#/data/project/project.query'
 import { t } from '#/lib/i18n'
+import { isKey } from '#/lib/interaction'
 import { theme } from '#/lib/theme'
 import { ProjectDialogs, ProjectNameDialog, projectNameMaxLength } from '#/pages/generate/components/task/project/ProjectDialog'
 import { createIssueSource, toFailureIssue } from '#/store/issue'
@@ -323,9 +324,9 @@ function ProjectMenu(props: ProjectMenuProps) {
 
     const keyDown = (event: KeyboardEvent) => {
         const count = options().length
-        if (event.key === 'ArrowDown') setActive(index => (index + 1) % count)
-        else if (event.key === 'ArrowUp') setActive(index => (index - 1 + count) % count)
-        else if (event.key === 'Enter') choose(options()[active()])
+        if (isKey(event, 'ArrowDown')) setActive(index => (index + 1) % count)
+        else if (isKey(event, 'ArrowUp')) setActive(index => (index - 1 + count) % count)
+        else if (isKey(event, 'Enter')) choose(options()[active()])
         else return
         event.preventDefault()
     }
