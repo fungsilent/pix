@@ -1,10 +1,10 @@
 import { comfy } from '@pix/shared'
 
-import { findGraphParts, graphInputValue, toGraphNodes } from '#/lib/comfy-graph'
+import { findGraphParts, graphInputValue, resolveGraphInput, toGraphNodes } from '#/lib/comfy-graph'
 import { t } from '#/lib/i18n'
 
 import type { Comfy, ConfigSchema, GeneratorField } from '@pix/shared'
-import type { GraphNode } from '#/lib/comfy-graph'
+import type { GraphInput, GraphNode, GraphNodeValue } from '#/lib/comfy-graph'
 
 export type GraphParse =
     | { status: 'empty' }
@@ -38,26 +38,34 @@ export function parseGraphText(text: string): GraphParse {
     return { status: 'ok', graph: result.graph }
 }
 
-/* Auto map：只綁沒有接連線的 input；提示詞只綁 PromptStack，因為 Server 一律寫 PromptStack JSON */
+/* Auto map：只綁實際放值的 input（接線就順著 Primitive 類節點往上找）；提示詞只綁 PromptStack，因為 Server 一律寫 PromptStack JSON */
 export function inferMapping(graph: Comfy.Graph): ConfigSchema {
-    const parts = findGraphParts(toGraphNodes(graph), ['PromptStackState'])
+    const nodes = toGraphNodes(graph)
+    const parts = findGraphParts(nodes, ['PromptStackState'])
     const mapping: ConfigSchema = {}
-    const bind = (field: GeneratorField, node: GraphNode | undefined, input: string) => {
-        const value = graphInputValue(node, input)
-        if (node && value && value.kind !== 'link') mapping[field] = { nodeId: node.id, input }
+    const bind = (field: GeneratorField, found: GraphInput | undefined) => {
+        if (found) mapping[field] = { nodeId: found.node.id, input: found.input }
+    }
+    /* 順著連線找到的值型別要對得上，避免綁到 JSON 狀態之類的欄位 */
+    const value = (node: GraphNode | undefined, input: string, kinds: GraphNodeValue['kind'][] = ['number']) => {
+        const found = resolveGraphInput(nodes, node, input)
+        const kind = found && graphInputValue(found.node, found.input)?.kind
+        return kind && kinds.includes(kind) ? found : undefined
     }
 
-    bind('seed', parts.sampler, parts.seedInput ?? 'seed')
-    bind('steps', parts.sampler, 'steps')
-    bind('cfg', parts.sampler, 'cfg')
-    bind('samplerName', parts.sampler, 'sampler_name')
-    bind('denoise', parts.sampler, 'denoise')
-    bind('width', parts.latent, 'width')
-    bind('height', parts.latent, 'height')
-    bind('batchSize', parts.latent, 'batch_size')
-    if (parts.positive) bind('positivePrompt', parts.positive.node, parts.positive.input)
-    if (parts.negative) bind('negativePrompt', parts.negative.node, parts.negative.input)
-    bind('loraData', parts.loraData, 'lora_data')
+    bind('seed', value(parts.sampler, parts.seedInput ?? 'seed'))
+    bind('steps', value(parts.sampler, 'steps'))
+    bind('cfg', value(parts.sampler, 'cfg'))
+    bind('samplerName', value(parts.sampler, 'sampler_name', ['text']))
+    bind('denoise', value(parts.sampler, 'denoise'))
+    bind('width', value(parts.latent, 'width'))
+    bind('height', value(parts.latent, 'height'))
+    bind('batchSize', value(parts.latent, 'batch_size'))
+    bind('positivePrompt', parts.positive)
+    bind('negativePrompt', parts.negative)
+    bind('loraData', value(parts.loraData, 'lora_data', ['json', 'text']))
+    bind('referenceImagePath', parts.referenceImage)
+    bind('maskImagePath', parts.maskImage)
 
     return mapping
 }
@@ -88,5 +96,31 @@ if (import.meta.env.DEV) {
         }),
         'inferMapping self-check failed',
         inferred,
+    )
+
+    /* outpaint 補畫的前置 sampler 不能被選中；數值經 Primitive 節點取得 */
+    const nested = inferMapping({
+        'pre': { class_type: 'KSampler', inputs: { seed: ['seed', 0], steps: ['steps', 0], cfg: ['cfg', 0], sampler_name: 'euler', denoise: 1, latent_image: ['ref', 0], positive: ['pos', 0], negative: ['pos', 0] } },
+        'main': { class_type: 'KSampler', inputs: { seed: ['seed', 0], steps: ['steps', 0], cfg: ['cfg', 0], sampler_name: 'dpmpp_2m', denoise: 0.7, latent_image: ['switch', 0], positive: ['pos', 0], negative: ['pos', 0] } },
+        'switch': { class_type: 'ComfySwitchNode', inputs: { switch: true, on_true: ['pre', 0], on_false: ['size', 0] } },
+        'size': { class_type: 'EmptyLatentImage', inputs: { width: ['w', 0], height: ['h', 0], batch_size: 1 } },
+        'seed': { class_type: 'SeedNode', inputs: { seed: 0 } },
+        'steps': { class_type: 'PrimitiveInt', inputs: { value: 30 } },
+        'cfg': { class_type: 'PrimitiveFloat', inputs: { value: 3 } },
+        'w': { class_type: 'PrimitiveInt', inputs: { value: 1536 } },
+        'h': { class_type: 'PrimitiveInt', inputs: { value: 864 } },
+        'pos': { class_type: 'PixaromaPromptStack', inputs: { PromptStackState: '{"rows":[]}' } },
+        'refPath': { class_type: 'PrimitiveString', inputs: { value: '' }, _meta: { title: 'Reference Image Path' } },
+        'maskPath': { class_type: 'PrimitiveString', inputs: { value: '' }, _meta: { title: 'Mask Image Path' } },
+        'ref': { class_type: 'LoadImageFromPath', inputs: { image: ['refPath', 0] } },
+        'mask': { class_type: 'LoadImageFromPath', inputs: { image: ['maskPath', 0] } },
+    })
+    console.assert(
+        nested.samplerName?.nodeId === 'main' && nested.denoise?.nodeId === 'main'
+        && nested.seed?.nodeId === 'seed' && nested.steps?.nodeId === 'steps' && nested.cfg?.input === 'value'
+        && nested.width?.nodeId === 'w' && nested.height?.nodeId === 'h' && nested.batchSize?.nodeId === 'size'
+        && nested.referenceImagePath?.nodeId === 'refPath' && nested.maskImagePath?.nodeId === 'maskPath',
+        'inferMapping nested self-check failed',
+        nested,
     )
 }

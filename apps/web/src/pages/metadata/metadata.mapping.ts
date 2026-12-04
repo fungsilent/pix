@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 
-import { findGraphParts, graphInputValue } from '#/lib/comfy-graph'
+import { findGraphParts, graphInputValue, resolveGraphInput } from '#/lib/comfy-graph'
 import { t } from '#/lib/i18n'
 import { cloneGenerateValues, draftGenerateValues, referenceSize } from '#/pages/generate/form'
 
@@ -37,7 +37,8 @@ export function copyFromGraph(entry: MetadataEntry): GraphCopy {
     const result: GraphCopy = {}
 
     const number = (node: MetadataNode | undefined, name: string) => {
-        const value = input(node, name)
+        const found = resolveGraphInput(entry.nodes, node, name)
+        const value = found && input(found.node, found.input)
         return value?.kind === 'number' && Number.isFinite(Number(value.text)) ? value.text : undefined
     }
 
@@ -51,7 +52,8 @@ export function copyFromGraph(entry: MetadataEntry): GraphCopy {
         if (cfg) result.cfg = Number(cfg)
         const denoise = number(sampler, 'denoise')
         if (denoise) result.denoise = Number(denoise)
-        const name = input(sampler, 'sampler_name')
+        const found = resolveGraphInput(entry.nodes, sampler, 'sampler_name')
+        const name = found && input(found.node, found.input)
         if (name?.kind === 'text') result.sampler = name.text
     }
 
