@@ -405,7 +405,7 @@ Task 詳細面板的 Image 區：img2img／inpaint 的參考圖、遮罩與 deno
 <Rule component="reference-image" id="mask">有參考圖時，來源列（沒有來源列就是圖框）下方有一顆全寬外框按鈕「Paint mask」（Brush 圖示），開啟 mask editor。已有遮罩時改為「Edit mask」，右側並排 28px 清除鈕（Trash，hover 轉 danger），清除不另外確認。唯讀模式保留圖框內的預覽切換。</Rule>
 <Rule component="reference-image" id="mask-preview">已有遮罩時，圖框左上角顯示 24px 高的「MASK」切換鈕，使用 Eye 圖示。預設為 glass 樣式，顯示參考圖與 `bg-accent/50` 疊圖。按下後，按鈕以實色 accent 顯示選中，圖框等比顯示黑白遮罩圖。白色為重繪區，黑色為保留區。再次按下回到疊圖，換參考圖或遮罩後也回到疊圖。Generate 與 Compare 的切換行為相同。</Rule>
 <Rule component="reference-image" id="mask-lifecycle">遮罩跟著參考圖走：換參考圖或移除參考圖時遮罩一併清掉；從既有 task 開 draft 時遮罩與參考圖一起帶入。有遮罩就是 inpaint，沒有就是 img2img，不另設模式切換。</Rule>
-<Rule component="reference-image" id="denoise">Denoise 只在有參考圖時出現：Slider 與 64px 寬的窄數字欄並排（數字欄不顯示標籤），範圍 0.05–1、step 0.05；唯讀模式兩者都停用。</Rule>
+<Rule component="reference-image" id="denoise">Denoise 只在有參考圖時出現：Slider 與 64px 寬的窄數字欄並排（數字欄不顯示標籤），範圍 0–1、step 0.05。0 只在比例不同、會補邊時有用：只補畫多出的邊，原圖區不重繪。唯讀模式兩者都停用。</Rule>
 <Rule component="reference-image" id="empty">沒有參考圖時，可編輯模式顯示虛線 drop zone（hover 換底色，拖曳中轉 accent 外框、accent 淡底與 accent 文字）與虛線外框的「Search image library」；唯讀模式顯示 `bg-active` 虛線框與「No reference image.」。</Rule>
 <Rule component="reference-image" id="file-types">只接受 PNG 與 JPEG，改了副檔名的其他檔案同樣拒收；拒收時在區塊底部加一行提示（11px `text-danger-fg` 警告三角，文字 `text-fg`）：型別不符為「Use a PNG or JPEG image.」，其他為「That file cannot be used as a reference image.」。</Rule>
 <Rule component="reference-image" id="loading">Loading 時逐塊蓋 skeleton（圖框內整塊覆蓋），整段不可互動。</Rule>
