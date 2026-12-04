@@ -17,6 +17,7 @@ type PendingRange = { fromLine: number, toLine: number } | null
 
 const setPendingRange = StateEffect.define<PendingRange>()
 const setRenaming = StateEffect.define<string | null>()
+const setSelected = StateEffect.define<string | null>()
 
 /* 拖曳中的預覽範圍。純 UI，不進 document metadata，也不進 history。 */
 const pendingRangeField = StateField.define<PendingRange>({
@@ -44,6 +45,19 @@ const renamingField = StateField.define<string | null>({
     },
 })
 
+/* 觸控點選的 group cell，沒有 hover 時用它顯示「−」。純 UI。 */
+const selectedField = StateField.define<string | null>({
+    create() {
+        return null
+    },
+    update(value, transaction) {
+        for (const effect of transaction.effects) {
+            if (effect.is(setSelected)) return effect.value
+        }
+        return value
+    },
+})
+
 /* MARK: shared */
 
 function metaChanged(update: ViewUpdate): boolean {
@@ -53,6 +67,7 @@ function metaChanged(update: ViewUpdate): boolean {
 function uiChanged(update: ViewUpdate): boolean {
     return update.startState.field(pendingRangeField) !== update.state.field(pendingRangeField)
         || update.startState.field(renamingField) !== update.state.field(renamingField)
+        || update.startState.field(selectedField) !== update.state.field(selectedField)
 }
 
 function groupRanges(meta: PromptEditorMeta, docLength: number) {
@@ -73,6 +88,7 @@ type GroupCellOptions = {
     group: PromptEditorGroup
     renaming: boolean
     removable: boolean
+    selected: boolean
 }
 
 class GroupNameMarker extends GutterMarker {
@@ -86,14 +102,16 @@ class GroupNameMarker extends GutterMarker {
             && other.options.group.enabled === this.options.group.enabled
             && other.options.renaming === this.options.renaming
             && other.options.removable === this.options.removable
+            && other.options.selected === this.options.selected
     }
 
     toDOM(view: EditorView): Node {
-        const { group, renaming, removable } = this.options
+        const { group, renaming, removable, selected } = this.options
         const root = document.createElement('div')
         root.className = 'cm-prompt-group-cell'
         root.dataset.groupId = group.id
         root.dataset.renaming = String(renaming)
+        root.dataset.selected = String(selected)
 
         if (renaming) {
             root.append(renameInput(view, group))
@@ -212,6 +230,7 @@ const groupNameGutter = gutter({
             group,
             renaming: view.state.field(renamingField) === group.id,
             removable: meta.groups.length > 1,
+            selected: view.state.field(selectedField) === group.id,
         })
     },
 
@@ -225,18 +244,31 @@ const groupNameGutter = gutter({
 
     domEventHandlers: {
         /*
-         * mousedown 而非 click：preventDefault 才能保住 editor selection。
-         * Rename 進行中時整個 cell 停用 dot / remove / double-click。
+         * 動作在 pointerdown 處理；這裡只擋掉滑鼠預設行為，保住 editor selection。
+         * 觸控點擊之後瀏覽器補發的 mousedown 也會被擋，不會搶走剛開的改名輸入框焦點。
          */
-        mousedown(view, line, event) {
-            if (!(event.target instanceof HTMLElement)) return false
+        mousedown(_view, _line, event) {
+            if (event.target instanceof HTMLElement && event.target.closest('.cm-prompt-group-cell')) event.preventDefault()
+            return false
+        },
+
+        /*
+         * 滑鼠與觸控共用。Rename 進行中時整個 cell 停用 dot / remove / double-click；
+         * Disable words 模式（editor 不可編輯）時整個 gutter 不反應。
+         */
+        pointerdown(view, line, event) {
+            /* 只接受主指標：第一根手指按著時，其他手指不開始新的手勢 */
+            if (!(event instanceof PointerEvent) || !event.isPrimary || !(event.target instanceof HTMLElement)) return false
+            if (!view.state.facet(EditorView.editable)) return false
             if (view.state.field(renamingField) !== null) return false
+            if (event.pointerType === 'mouse' && event.button !== 0) return false
 
             const meta = promptMeta(view.state)
             const group = meta.groups.find(item => item.start === line.from)
             if (!group) return false
 
-            if (event.target.closest('.cm-prompt-group-remove')) {
+            /* 剛點選時「−」才出現在手指下，連點的第二下算改名，不算移除 */
+            if (event.target.closest('.cm-prompt-group-remove') && !withinDoubleTap(view, group.id)) {
                 event.preventDefault()
                 return removeGroupBoundary(view, group.id)
             }
@@ -247,12 +279,10 @@ const groupNameGutter = gutter({
             }
 
             /* 其餘的 cell 區域本身就是 Move 的 drag handle，沒有另外的 Move icon */
-            if (event instanceof MouseEvent && event.button === 0) {
-                event.preventDefault()
-                startGroupDrag(view, group.id, event.clientX, event.clientY)
-            }
-
-            return false
+            event.preventDefault()
+            const touch = event.pointerType !== 'mouse'
+            startGroupDrag(view, group.id, event, touch ? () => tapGroup(view, group.id) : undefined)
+            return true
         },
 
         dblclick(view, line, event) {
@@ -271,6 +301,48 @@ const groupNameGutter = gutter({
     },
 })
 
+/*
+ * 觸控點一下選取 cell（露出「−」），連點兩下改名；點其他地方取消選取。
+ * 狀態與 window 監聽跟著 editor 建立與銷毀；group ID 只在單一 editor 內唯一，所以每個 editor 各一份。
+ */
+const groupTapPlugin = ViewPlugin.fromClass(class {
+    lastTap: { groupId: string, time: number } | undefined
+    /* 點到別處：取消選取，雙點計時也一併作廢，點回來不算連點 */
+    private readonly deselect = (event: PointerEvent) => {
+        const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('.cm-prompt-group-cell') : null
+        const own = cell && this.view.dom.contains(cell) ? cell.dataset.groupId : undefined
+        if (own !== this.lastTap?.groupId) this.lastTap = undefined
+
+        const selected = this.view.state.field(selectedField)
+        if (selected !== null && own !== selected) this.view.dispatch({ effects: setSelected.of(null) })
+    }
+
+    constructor(private readonly view: EditorView) {
+        window.addEventListener('pointerdown', this.deselect, true)
+    }
+
+    destroy() {
+        window.removeEventListener('pointerdown', this.deselect, true)
+    }
+})
+
+function withinDoubleTap(view: EditorView, groupId: string): boolean {
+    const lastTap = view.plugin(groupTapPlugin)?.lastTap
+    return lastTap?.groupId === groupId && performance.now() - lastTap.time < 400
+}
+
+function tapGroup(view: EditorView, groupId: string): void {
+    const tap = view.plugin(groupTapPlugin)
+    if (!tap) return
+    const double = withinDoubleTap(view, groupId)
+    tap.lastTap = double ? undefined : { groupId, time: performance.now() }
+    if (double) {
+        view.dispatch({ effects: setRenaming.of(groupId) })
+        return
+    }
+    if (view.state.field(selectedField) !== groupId) view.dispatch({ effects: setSelected.of(groupId) })
+}
+
 /* MARK: line gutter drag */
 
 /*
@@ -279,7 +351,7 @@ const groupNameGutter = gutter({
  */
 const dragThreshold = 4
 
-function startLineDrag(view: EditorView, anchorLine: number, startY: number): void {
+function startLineDrag(view: EditorView, anchorLine: number, start: PointerEvent): void {
     let active = false
 
     const lineAt = (clientY: number): number => {
@@ -292,8 +364,9 @@ function startLineDrag(view: EditorView, anchorLine: number, startY: number): vo
     }
 
     const cleanup = () => {
-        window.removeEventListener('mousemove', onMove)
-        window.removeEventListener('mouseup', onUp)
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerup', onUp)
+        window.removeEventListener('pointercancel', onCancel)
         window.removeEventListener('keydown', onKey)
     }
 
@@ -302,13 +375,15 @@ function startLineDrag(view: EditorView, anchorLine: number, startY: number): vo
         view.dispatch({ effects: setPendingRange.of(null) })
     }
 
-    function onMove(event: MouseEvent) {
-        if (!active && Math.abs(event.clientY - startY) < dragThreshold) return
+    function onMove(event: PointerEvent) {
+        if (event.pointerId !== start.pointerId) return
+        if (!active && Math.abs(event.clientY - start.clientY) < dragThreshold) return
         active = true
         preview(lineAt(event.clientY))
     }
 
-    function onUp(event: MouseEvent) {
+    function onUp(event: PointerEvent) {
+        if (event.pointerId !== start.pointerId) return
         cleanup()
         const range = view.state.field(pendingRangeField)
         view.dispatch({ effects: setPendingRange.of(null) })
@@ -322,23 +397,35 @@ function startLineDrag(view: EditorView, anchorLine: number, startY: number): vo
         event.preventDefault()
     }
 
+    function onCancel(event: PointerEvent) {
+        if (event.pointerId === start.pointerId) cancel()
+    }
+
     function onKey(event: KeyboardEvent) {
         if (event.key === 'Escape') cancel()
     }
 
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onCancel)
     window.addEventListener('keydown', onKey)
 }
 
 const lineNumberGutter = lineNumbers({
     domEventHandlers: {
-        mousedown(view, line, event) {
-            if (!(event instanceof MouseEvent) || event.button !== 0) return false
+        /* 同 group cell：動作在 pointerdown，mousedown 只保住 editor selection */
+        mousedown(_view, _line, event) {
+            event.preventDefault()
+            return false
+        },
+        pointerdown(view, line, event) {
+            if (!(event instanceof PointerEvent) || !event.isPrimary) return false
+            if (event.pointerType === 'mouse' && event.button !== 0) return false
+            if (!view.state.facet(EditorView.editable)) return false
             if (view.state.field(renamingField) !== null) return false
 
             event.preventDefault()
-            startLineDrag(view, view.state.doc.lineAt(line.from).number, event.clientY)
+            startLineDrag(view, view.state.doc.lineAt(line.from).number, event)
             return true
         },
     },
@@ -519,6 +606,8 @@ export function promptGroupLayers(): Extension {
     return [
         pendingRangeField,
         renamingField,
+        selectedField,
+        groupTapPlugin,
         lineDecorationPlugin,
         disabledHatchLayer,
         groupDragExtensions(),

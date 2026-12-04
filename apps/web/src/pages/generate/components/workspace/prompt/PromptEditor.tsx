@@ -17,7 +17,7 @@ import type { JSX } from 'solid-js'
 type PromptEditorProps = {
     documentKey: string
     initialDocument: PromptDocument
-    gutter?: boolean | undefined
+    gutter?: boolean | 'compact' | undefined
     tokenTap?: boolean | undefined
     class?: string | undefined
     style?: JSX.CSSProperties
@@ -29,6 +29,7 @@ export function PromptEditor(props: PromptEditorProps) {
     let view: EditorView | undefined
     const themeCompartment = new Compartment()
     const gutterCompartment = new Compartment()
+    const gutterSize = () => (props.gutter === 'compact' ? 'compact' : 'default')
     const gutterExtension = () => (props.gutter === false ? [] : promptGutters())
     const tokenTapCompartment = new Compartment()
     const tokenTapExtension = () => (props.tokenTap ? promptTokenTap() : [])
@@ -57,7 +58,7 @@ export function PromptEditor(props: PromptEditorProps) {
                     EditorView.lineWrapping,
                     history(),
                     keymap.of([...defaultKeymap, ...historyKeymap]),
-                    themeCompartment.of(createPromptTheme(themeStore.state.theme)),
+                    themeCompartment.of(createPromptTheme(themeStore.state.theme, gutterSize())),
                     promptStateExtensions(meta),
                     EditorView.updateListener.of(update => {
                         const metaChanged = update.transactions.some(transaction => (
@@ -78,10 +79,10 @@ export function PromptEditor(props: PromptEditorProps) {
     ))
 
     createEffect(() => {
-        const theme = themeStore.state.theme
+        const theme = createPromptTheme(themeStore.state.theme, gutterSize())
 
         view?.dispatch({
-            effects: themeCompartment.reconfigure(createPromptTheme(theme)),
+            effects: themeCompartment.reconfigure(theme),
         })
     })
 

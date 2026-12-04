@@ -4,10 +4,38 @@ import type { Theme } from '#/store/theme'
 
 /* MARK: geometry */
 
-const promptGutterWidth = {
-    lineNumber: 42,
-    groupName: 128,
+/* 行號欄以兩位數設計，桌面與手機相同；超過 99 行時 CodeMirror 依位數自動加寬 */
+const promptLineNumber = { width: 24, padding: 4 } as const
+
+/* group 名稱欄：桌面與手機窄版各一組；PromptEditor 依 gutter prop 選一組重建 theme */
+const promptGutterSizes = {
+    default: { groupName: 128, groupPadding: '0 23px 0 2px', dot: 18 },
+    compact: { groupName: 60, groupPadding: '0 2px', dot: 14 },
 } as const
+
+export type PromptGutterSize = keyof typeof promptGutterSizes
+
+const compactGroupRules = {
+    '.cm-prompt-group-cell[data-selected="false"] .cm-prompt-group-remove': {
+        opacity: '0',
+        pointerEvents: 'none',
+    },
+    '.cm-prompt-group-cell[data-selected="true"]': {
+        backgroundColor: 'var(--sp-active)',
+    },
+    '.cm-prompt-group-cell[data-selected="true"] .cm-prompt-group-remove': {
+        opacity: '1',
+    },
+    '.cm-prompt-group-gutter, .cm-prompt-group-cell[data-renaming="true"]': {
+        overflow: 'visible',
+    },
+    /* key 不能跟 base 規則重複，否則 spread 會整條蓋掉 base 的定位 */
+    '& .cm-prompt-group-rename': {
+        right: 'auto',
+        width: '160px',
+        zIndex: '1',
+    },
+}
 
 const promptLineHeight = 24
 
@@ -24,7 +52,9 @@ export const promptMinHeight = promptLineHeight * promptMinLines + promptContent
 
 /* MARK: theme */
 
-export function createPromptTheme(theme: Theme) {
+export function createPromptTheme(theme: Theme, size: PromptGutterSize = 'default') {
+    const gutterSize = promptGutterSizes[size]
+
     return EditorView.theme({
         '&': {
         /*
@@ -73,17 +103,18 @@ export function createPromptTheme(theme: Theme) {
             border: 'none',
             color: 'var(--sp-fg-muted)',
             backgroundColor: 'var(--sp-surface)',
+            touchAction: 'none',
         },
         '.cm-gutter.cm-lineNumbers': {
             boxSizing: 'border-box',
-            minWidth: `${promptGutterWidth.lineNumber}px`,
+            minWidth: `${promptLineNumber.width}px`,
             borderRight: '1px solid var(--sp-line-subtle)',
         },
         '.cm-lineNumbers .cm-gutterElement': {
             cursor: 'ns-resize',
             boxSizing: 'border-box',
-            minWidth: `${promptGutterWidth.lineNumber}px`,
-            padding: '0 9px 0 0',
+            minWidth: `${promptLineNumber.width}px`,
+            padding: `0 ${promptLineNumber.padding}px 0 0`,
             lineHeight: `${promptLineHeight}px`,
         },
         '.cm-activeLineGutter': {
@@ -94,8 +125,8 @@ export function createPromptTheme(theme: Theme) {
         /* group-name gutter：固定寬度、border-box，hover/rename/remove 一律走 overlay */
         '.cm-gutter.cm-prompt-group-gutter': {
             boxSizing: 'border-box',
-            width: `${promptGutterWidth.groupName}px`,
-            minWidth: `${promptGutterWidth.groupName}px`,
+            width: `${gutterSize.groupName}px`,
+            minWidth: `${gutterSize.groupName}px`,
             borderRight: '1px solid var(--sp-line-subtle)',
         },
         '.cm-prompt-group-gutter .cm-gutterElement': {
@@ -109,7 +140,7 @@ export function createPromptTheme(theme: Theme) {
             alignItems: 'center',
             gap: '1px',
             height: `${promptLineHeight}px`,
-            padding: '0 23px 0 2px',
+            padding: gutterSize.groupPadding,
             overflow: 'hidden',
         },
 
@@ -121,7 +152,7 @@ export function createPromptTheme(theme: Theme) {
             boxSizing: 'border-box',
             display: 'grid',
             flex: 'none',
-            width: '18px',
+            width: `${gutterSize.dot}px`,
             height: `${promptLineHeight}px`,
             placeItems: 'center',
             cursor: 'pointer',
@@ -238,6 +269,8 @@ export function createPromptTheme(theme: Theme) {
             color: 'var(--sp-accent-fg)',
             backgroundColor: 'color-mix(in srgb, var(--sp-accent) 34%, transparent)',
         },
+        /* 窄版沒有 hover：點選 cell 才露出「−」，改名輸入框不受欄寬限制 */
+        ...(size === 'compact' ? compactGroupRules : {}),
         '.cm-line.cm-prompt-line-covered': {
             backgroundColor: 'color-mix(in srgb, var(--sp-accent) 8%, transparent)',
         },

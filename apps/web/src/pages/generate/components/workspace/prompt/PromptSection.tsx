@@ -15,7 +15,7 @@ export const promptLabel: Record<PromptKind, () => string> = {
 
 type PromptSectionProps = {
     kind: PromptKind
-    gutter: boolean
+    gutter: boolean | 'compact'
     tokenTap?: boolean | undefined
     loading: boolean
     height?: number | undefined

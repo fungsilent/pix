@@ -18,7 +18,7 @@ export function MobilePrompt() {
 
     return (
         <section class='flex flex-col pb-2'>
-            <div class='flex h-11 shrink-0 items-center px-4'>
+            <div class='sticky top-[calc(var(--mobile-header)+var(--mobile-peek))] z-10 flex h-11 shrink-0 items-center bg-surface px-4'>
                 <DetailTitle>{t('fields.prompt')}</DetailTitle>
                 <Button
                     variant='ghost'
@@ -49,14 +49,14 @@ export function MobilePrompt() {
             >
                 <PromptSection
                     kind='positive'
-                    gutter={gutter()}
+                    gutter={gutter() && 'compact'}
                     tokenTap={tokenTap()}
                     loading={detail.loading()}
                     class='pb-3'
                 />
                 <PromptSection
                     kind='negative'
-                    gutter={gutter()}
+                    gutter={gutter() && 'compact'}
                     tokenTap={tokenTap()}
                     loading={detail.loading()}
                     class='pb-3'

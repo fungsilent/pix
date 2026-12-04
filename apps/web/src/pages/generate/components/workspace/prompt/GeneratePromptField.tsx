@@ -5,7 +5,7 @@ import type { PromptKind } from '#/pages/generate/form'
 
 type GeneratePromptFieldProps = {
     kind: PromptKind
-    gutter?: boolean | undefined
+    gutter?: boolean | 'compact' | undefined
     tokenTap?: boolean | undefined
     class?: string | undefined
 }

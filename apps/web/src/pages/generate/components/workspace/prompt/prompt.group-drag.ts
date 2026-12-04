@@ -78,15 +78,15 @@ function createGhost(view: EditorView, groupId: string): HTMLElement {
     return ghost
 }
 
-export function startGroupDrag(view: EditorView, groupId: string, startX: number, startY: number): void {
-    if (promptMeta(view.state).groups.length < 2) return
-
+export function startGroupDrag(view: EditorView, groupId: string, start: PointerEvent, onTap?: () => void): void {
+    const movable = promptMeta(view.state).groups.length > 1
     let active = false
     let ghost: HTMLElement | undefined
 
     const cleanup = () => {
-        window.removeEventListener('mousemove', onMove)
-        window.removeEventListener('mouseup', onUp)
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerup', onUp)
+        window.removeEventListener('pointercancel', onCancel)
         window.removeEventListener('keydown', onKey)
         ghost?.remove()
         ghost = undefined
@@ -99,10 +99,12 @@ export function startGroupDrag(view: EditorView, groupId: string, startX: number
         }
     }
 
-    function onMove(event: MouseEvent) {
+    /* 只跟起始那根指標；其他手指的移動與放開不影響這次拖曳 */
+    function onMove(event: PointerEvent) {
+        if (event.pointerId !== start.pointerId) return
         if (!active) {
-            const moved = Math.abs(event.clientX - startX) + Math.abs(event.clientY - startY)
-            if (moved < dragThreshold) return
+            const moved = Math.abs(event.clientX - start.clientX) + Math.abs(event.clientY - start.clientY)
+            if (!movable || moved < dragThreshold) return
             active = true
             ghost = createGhost(view, groupId)
         }
@@ -119,19 +121,26 @@ export function startGroupDrag(view: EditorView, groupId: string, startX: number
         }
     }
 
-    function onUp() {
+    function onUp(event: PointerEvent) {
+        if (event.pointerId !== start.pointerId) return
         const state = view.state.field(dragStateField)
         clear()
+        if (!active) onTap?.()
         if (!active || !state) return
         moveGroup(view, groupId, state.targetIndex)
+    }
+
+    function onCancel(event: PointerEvent) {
+        if (event.pointerId === start.pointerId) clear()
     }
 
     function onKey(event: KeyboardEvent) {
         if (event.key === 'Escape') clear()
     }
 
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onCancel)
     window.addEventListener('keydown', onKey)
 }
 
