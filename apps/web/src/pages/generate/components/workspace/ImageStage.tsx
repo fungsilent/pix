@@ -24,7 +24,8 @@ type ImageStageProps = {
     source?: boolean
     status?: StageStatusKind | undefined
     selectedIndex: number
-    onCompare: (image: ImageApi.ImageResource) => void
+    inCompare: (imageId: string) => boolean
+    onToggleCompare: (image: ImageApi.ImageResource) => void
     onExpand: () => void
     onSurfaceClick?: (() => void) | undefined
     onSelect: (index: number) => void
@@ -37,6 +38,10 @@ type ImageStageProps = {
 export function ImageStage(props: ImageStageProps) {
     const selectedImage = () => props.images[props.selectedIndex] ?? props.images[0]
     const hasMany = () => props.images.length > 1
+    const selectedInCompare = () => {
+        const image = selectedImage()
+        return image !== undefined && props.inCompare(image.id)
+    }
 
     const mobileFit = createMobileFit({
         fit: () => props.fit,
@@ -146,11 +151,12 @@ export function ImageStage(props: ImageStageProps) {
                         />
                     </StageButton>
                     <StageButton
-                        title={t('image.openInCompare')}
+                        title={selectedInCompare() ? t('image.removeFromCompare') : t('image.addOneToCompare')}
+                        classes={{ root: selectedInCompare() ? 'border-transparent bg-accent text-accent-fg hover:bg-accent-hover' : '' }}
                         onClick={() => {
                             const image = selectedImage()
                             if (image) {
-                                props.onCompare(image)
+                                props.onToggleCompare(image)
                             }
                         }}
                     >

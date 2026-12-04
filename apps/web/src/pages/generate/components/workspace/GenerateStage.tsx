@@ -5,7 +5,6 @@ import { useCompareSession } from '#/pages/compare/state/session'
 import { ImageStage } from '#/pages/generate/components/workspace/ImageStage'
 import { useGenerateDetail } from '#/pages/generate/state/detail'
 import { useGenerateSession } from '#/pages/generate/state/session'
-import { useNavigateToRoute } from '#/routes'
 import { overlayStore } from '#/store/overlay'
 
 type GenerateStageProps = {
@@ -15,7 +14,6 @@ type GenerateStageProps = {
 }
 
 export function GenerateStage(props: GenerateStageProps) {
-    const navigate = useNavigateToRoute()
     const generateSession = useGenerateSession()
     const compareSession = useCompareSession()
     const detail = useGenerateDetail()
@@ -40,10 +38,16 @@ export function GenerateStage(props: GenerateStageProps) {
                 status={status()}
                 keyboardEnabled={!overlayStore.isActive() && !expanded() && !detail.loading()}
                 selectedIndex={detail.imageIndex()}
-                onCompare={image => {
+                inCompare={imageId => compareSession.state.compare.some(entry => entry.image.id === imageId)}
+                onToggleCompare={image => {
                     const task = imageTask()
 
                     if (!task) {
+                        return
+                    }
+
+                    if (compareSession.state.compare.some(entry => entry.image.id === image.id)) {
+                        compareSession.removeCompare(image.id)
                         return
                     }
 
@@ -52,7 +56,6 @@ export function GenerateStage(props: GenerateStageProps) {
                         usage: { taskId: task.id, type: 'output' },
                         hidden: false,
                     }])
-                    navigate('compare')
                 }}
                 onExpand={() => {
                     if (images().length > 0) {

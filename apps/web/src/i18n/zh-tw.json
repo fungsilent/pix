@@ -343,7 +343,8 @@
         "add": "新增圖片",
         "unavailable": "圖片無法使用",
         "viewFull": "檢視原尺寸",
-        "openInCompare": "在比較中開啟",
+        "addOneToCompare": "加入比較",
+        "removeFromCompare": "從比較移除",
         "useAsReference": "設為參考圖片"
     },
     "viewer": {

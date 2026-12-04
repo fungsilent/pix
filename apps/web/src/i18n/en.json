@@ -344,7 +344,8 @@
         "add": "Add images",
         "unavailable": "Image unavailable",
         "viewFull": "View full size",
-        "openInCompare": "Open in Compare",
+        "addOneToCompare": "Add to Compare",
+        "removeFromCompare": "Remove from Compare",
         "useAsReference": "Use as reference image"
     },
     "viewer": {
