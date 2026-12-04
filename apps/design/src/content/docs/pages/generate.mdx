@@ -286,6 +286,7 @@ Generate 工作區中央的成品展示區：目前選取 task 的大圖、右�
 <Gallery min="560px">
 <State component="image-stage" state="multiple" label="multiple · 2 / 3" frame="flex h-80 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="single" label="single" frame="flex h-80 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="image-stage" state="in-compare" label="in compare" frame="flex h-80 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="empty" label="empty · No image" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="queued" label="queued · no output yet" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="image-stage" state="running" label="running · no output yet" frame="flex h-64 overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
@@ -300,6 +301,7 @@ Generate 工作區中央的成品展示區：目前選取 task 的大圖、右�
 <ul class="ds-rules">
 <Rule component="image-stage" id="background">有圖時底色 `bg-stage`，沒圖時換 `bg-stage-empty`；圖片 `h-full w-full object-contain`，點圖等同 expand（開 image-viewer）。</Rule>
 <Rule component="image-stage" id="actions">右上三顆依序是 expand、compare（加入比較）、use as reference（設為參考圖），全部 size-8 L0 glass recipe、icon 15／stroke 1.8。</Rule>
+<Rule component="image-stage" id="compare-toggle">compare 是開關，按下不離開 Generate：目前這張圖不在比較清單時是 glass，提示「Add to Compare」；按下加入，按鈕改實色 accent（`bg-accent text-accent-fg`，同 reference-image 的 MASK 選中），提示改「Remove from Compare」；再按從比較清單移除、回到 glass。狀態跟著目前顯示的圖，切換到別張時依那張是否已在清單顯示。</Rule>
 <Rule component="image-stage" id="paging-strip">左右切換（`size-8` glass、icon 18）與縮圖列只在 2 張以上出現。縮圖列 `h-20 bg-stage-strip`，選取縮圖 `opacity-100 ring-2 ring-stage-fg`，其他 `opacity-60 hover:opacity-100`，右端 `n / total`。鍵盤 ←／→ 循環切換，焦點在輸入框時不攔。</Rule>
 <Rule component="image-stage" id="loading">Loading 時不鋪 skeleton、也不說 No image（還不知道有沒有圖）：只留底色，右上控制項 invisible 保留位置，整區不可互動。</Rule>
 <Rule component="image-stage" id="empty">沒圖、不是 loading、也不屬於下方 status（含草稿）的情況時，置中放 L0 StatusMessage regular empty：中性 icon 方塊（Image）＋標題「No image」，不放按鈕；右上控制項仍然在，不隨 empty 隱藏。</Rule>
