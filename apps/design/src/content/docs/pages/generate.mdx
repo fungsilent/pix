@@ -249,7 +249,7 @@ Generate 工作區頂端的 prompt 編輯區：Positive／Negative 兩段 editor
 <Rule component="prompt-panel" id="issues">不能生成時（沒有 workflow、選項載入失敗等）Generate 停用，原因只列在 Header 的 Issue chip；剛按下 Generate 被擋時，Header 的清單自動展開。</Rule>
 <Rule component="prompt-panel" id="editor-height">Editor 不各自拖曳高度：開著的段落分配 prompt 卡片的高度，內容超出就在該段內捲動；預設每段 4 行（108px，4 × 24px 加上下 6px），最小 1 行。高度只用兩條拖曳調整（見 splitter）。文字區是 `elevated`，gutter 降到 `surface`，兩區才分得開。</Rule>
 <Rule component="prompt-panel" id="splitter">兩條拖曳，外觀與行為相同：平常看不見，hover 時游標用 `ns-resize`（與 gutter 行號拖曳同一個游標）、空隙中間出現 2px accent 線，拖曳中維持；雙擊還原預設。① 兩段之間（Positive editor 下方到 Negative 標籤之間的 12px 空隙，整段都是拖曳範圍，線在空隙正中）：調兩段的高度比例，只在兩段都開著時存在，預設平分。② prompt 卡片與 image-stage 卡片之間的 4px 間距：調 prompt 卡片整體高度，預設是每段 4 行。上下限依實際空間：每個開著的段落至少 1 行，image-stage 至少 240px；視窗變小時夾回範圍內。拖好的高度與比例記在本機。兩段都收起時 ② 停用。</Rule>
-<Rule component="prompt-panel" id="gutter">Gutter 由左而右是行號（42px，往下拖曳可把多行建成新 group）與 group 名稱欄（128px，規則見 prompt-group-cell）。</Rule>
+<Rule component="prompt-panel" id="gutter">Gutter 由左而右是行號（24px，右側內距 4px，以兩位數設計；超過 99 行時隨位數自動加寬；往下拖曳可把多行建成新 group）與 group 名稱欄（128px，規則見 prompt-group-cell）。</Rule>
 <Rule component="prompt-panel" id="gutter-toggle">標題「Prompt」後、Positive／Negative 切換前的 28px ghost 鈕（ListOrdered icon）切換兩段的 gutter；放在左側、靠近 gutter，與右側的 Generate 分開：顯示時用 selected 樣式；隱藏時文字用滿整行寬度，停用 group 的斜線紋與停用 token 的底線照常顯示，也不改用其他方式顯示 group 名稱。預設隱藏，狀態記在本機，與手機版的 Gutter 切換是同一個設定。</Rule>
 <Rule component="prompt-panel" id="disabled-group">停用的 group：行文字降為 `fg-secondary`，並由一整塊跨行的斜線紋蓋住。停用的 token：`fg-muted` 加 1px 實線底線（offset 4px），無背景；在停用 group 裡文字色跟隨整組，底線保留。</Rule>
 <Rule component="prompt-panel" id="loading">Loading 時每段 editor 整塊蓋 skeleton，整個內容區不可互動，Bar 保留。</Rule>

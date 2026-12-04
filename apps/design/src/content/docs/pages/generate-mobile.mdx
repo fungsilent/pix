@@ -23,6 +23,7 @@ import Case from '@pix/blueprint/components/Case.astro'
 <State component="generate-mobile-task" state="top" label="top · image fully shown" frame="flex h-[720px] w-[382px] bg-shell" />
 <State component="generate-mobile-task" state="prompt" label="scrolled · panel reaches the peek" frame="flex h-[720px] w-[382px] bg-shell" />
 <State component="generate-mobile-task" state="gutter" label="scrolled past · gutter shown" frame="flex h-[720px] w-[382px] bg-shell" />
+<State component="generate-mobile-task" state="sticky" label="scrolled into Prompt · header stuck" frame="flex h-[720px] w-[382px] bg-shell" />
 <State component="generate-mobile-task" state="config" label="scrolled past · Config" frame="flex h-[720px] w-[382px] bg-shell" />
 </Gallery>
 
@@ -75,6 +76,7 @@ Task 頁內的 Prompt 區：Positive 與 Negative 上下排，editor 照內容�
 <Gallery min="480px">
 <State component="generate-mobile-prompt" state="collapsed" label="gutter hidden (default)" frame="w-[358px] bg-surface" />
 <State component="generate-mobile-prompt" state="gutter" label="gutter shown" frame="w-[358px] bg-surface" />
+<State component="generate-mobile-prompt" state="group-selected" label="group cell selected · remove shown" frame="w-[358px] bg-surface" />
 <State component="generate-mobile-prompt" state="token-mode" label="disable words on" frame="w-[358px] bg-surface" />
 </Gallery>
 
@@ -82,9 +84,11 @@ Task 頁內的 Prompt 區：Positive 與 Negative 上下排，editor 照內容�
 
 <ul class="ds-rules">
 <Rule component="generate-mobile-prompt" id="title">標題列 44px：左側 11px 大寫「Prompt」（同 Detail 分段標題），緊接在後（間距 6px）是 28px Gutter 切換鈕（ListOrdered icon）；gutter 顯示時用 selected 樣式。沒有 Positive／Negative 顯示切換，兩段都一直顯示。</Rule>
-<Rule component="generate-mobile-prompt" id="gutter">切換鈕只控制 gutter（行號與 group 名稱欄）：預設隱藏，文字用滿整行寬度，也不改顯示 group 名稱；顯示時就是桌面版的 gutter；與桌面版的 Gutter 切換是同一個設定（見 Generate 的 prompt-panel）。其餘 editor 行為不變，停用 group 的斜線紋與停用 token 的底線照常顯示。</Rule>
-<Rule component="generate-mobile-prompt" id="disable-words">Gutter 鈕右側（間距 4px）是 28px「Disable words」切換鈕（Ban icon），取代桌面的 Alt＋點擊：開著時用 selected 樣式，點 editor 裡的單字就停用或恢復它，可以連續點多個；開著時 editor 不進入輸入、不彈出鍵盤。關掉後回到一般輸入。只在這次瀏覽中有效，不記在本機。</Rule>
+<Rule component="generate-mobile-prompt" id="gutter">切換鈕只控制 gutter（行號與 group 名稱欄）：預設隱藏，文字用滿整行寬度，也不改顯示 group 名稱；顯示時用窄版：行號欄同桌面（24px），group 名稱欄 60px（14px 寬的 dot 欄加名稱，放不下時以刪節號截斷，約 6 個字元），其餘外觀同桌面版的 gutter；與桌面版的 Gutter 切換是同一個設定（見 Generate 的 prompt-panel）。停用 group 的斜線紋與停用 token 的底線照常顯示。</Rule>
+<Rule component="generate-mobile-prompt" id="group-actions">Group 操作與桌面相同，全部用手勢，沒有選單：點 dot 開關、按住 group 名稱格拖曳移動、在行號上往下拖曳建立 group、雙點名稱格改名（輸入框寬度不受 60px 限制，往右蓋住文字欄）。沒有 hover，改由選取代替：點名稱格選取它（`bg-active`），選取時右端蓋上「−」移除鈕（同樣只在超過一個 group 時出現）；點其他地方取消選取。在 gutter 上拖曳只做 group 操作，不捲動 editor；捲動請在文字區滑動。</Rule>
+<Rule component="generate-mobile-prompt" id="disable-words">Gutter 鈕右側（間距 4px）是 28px「Disable words」切換鈕（Ban icon），取代桌面的 Alt＋點擊：開著時用 selected 樣式，點 editor 裡的單字就停用或恢復它，可以連續點多個；開著時 editor 不進入輸入、不彈出鍵盤，gutter 也不能操作（dot、「−」、行號與名稱格都沒有反應）。關掉後回到一般輸入。只在這次瀏覽中有效，不記在本機。</Rule>
 <Rule component="generate-mobile-prompt" id="height">Editor 沒有固定高度，也沒有 splitter：照內容長高、不在 editor 內捲動，整頁由 Task 頁捲動。</Rule>
+<Rule component="generate-mobile-prompt" id="sticky-header">Prompt 標題列（Prompt、Gutter、Disable words）黏住：內容捲到標題列碰到露出條下緣時停在那裡，editor 從它下面捲過，所以長 prompt 捲到哪裡都按得到兩個切換鈕。黏住時外觀不變（沒有框線），背景 `bg-surface` 不透明，捲過的文字被它蓋住。整個 Prompt 區（含 Negative）捲過去後，標題列跟著被推走，不會蓋在 Config 等下方內容上。</Rule>
 </ul>
 
 </Rules>
