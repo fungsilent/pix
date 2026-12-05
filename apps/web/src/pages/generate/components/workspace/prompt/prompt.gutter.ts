@@ -466,7 +466,7 @@ function lineDecorations(view: EditorView): DecorationSet {
     for (const visible of view.visibleRanges) {
         for (const range of disabled) {
             const from = Math.max(visible.from, range.from)
-            const to = Math.min(visible.to, range.to)
+            const to = Math.min(visible.to, range.to < doc.length ? range.to - 1 : range.to)
             if (from > to) continue
 
             let position = doc.lineAt(from).from
