@@ -105,7 +105,6 @@ export function TaskProjectSwitcher(props: TaskProjectSwitcherProps) {
                 <Show when={open()}>
                     <ProjectMenu
                         current={props.scope.scope()}
-                        autoFocus
                         onSelect={select}
                         onAction={kind => {
                             setOpen(false)
@@ -228,7 +227,6 @@ export function TaskProjectMove(props: TaskProjectMoveProps) {
                     <ProjectMenu
                         mode='move'
                         current={props.current}
-                        autoFocus={!props.mobile}
                         onSelect={move}
                         onAction={() => {
                             setOpen(false)
@@ -260,7 +258,6 @@ type ProjectMenuProps = {
     mode?: 'move'
     current: ProjectScope | undefined
     mobile?: boolean
-    autoFocus?: boolean
     classes?: { root?: string | undefined }
     onSelect: (scope: ProjectScope) => void
     onAction: (kind: ProjectDialogKind) => void
@@ -272,7 +269,6 @@ function ProjectMenu(props: ProjectMenuProps) {
     createIssueSource(() => toFailureIssue('project-create', () => t('task.project.title'), createMutation.error, () => createMutation.reset()))
     const [query, setQuery] = createSignal('')
     const [active, setActive] = createSignal(0)
-    let input: HTMLInputElement | undefined
 
     const projects = () => projectListQuery.data ?? []
     const finding = () => query().trim() !== ''
@@ -308,7 +304,6 @@ function ProjectMenu(props: ProjectMenuProps) {
         const here = (option: MenuOption) => option.kind === 'scope' && option.scope === props.current
         const index = moving() ? options().findIndex(option => !here(option)) : options().findIndex(here)
         setActive(Math.max(index, 0))
-        if (props.autoFocus) requestAnimationFrame(() => input?.focus())
     })
 
     const choose = (option: MenuOption | undefined) => {
@@ -391,7 +386,6 @@ function ProjectMenu(props: ProjectMenuProps) {
                                 strokeWidth={1.7}
                             />
                         )}
-                        inputRef={element => { input = element }}
                         classes={{ root: 'min-w-0 flex-1', label: 'hidden', ...(props.mobile ? {} : { icon: 'left-2.5', input: 'pl-8 pr-2' }) }}
                         onInput={changeQuery}
                         onKeyDown={keyDown}

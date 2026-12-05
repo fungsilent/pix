@@ -21,6 +21,7 @@ export function Popover(props: PopoverProps) {
     return (
         <ArkPopover.Root
             open={props.open}
+            autoFocus={false}
             positioning={{ placement: props.placement ?? 'bottom-start', gutter: 4 }}
             onOpenChange={details => props.onOpenChange?.(details.open)}
         >
