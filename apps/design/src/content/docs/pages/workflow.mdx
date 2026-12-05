@@ -77,6 +77,7 @@ Workflow 頁中欄：ComfyUI API JSON 文字編輯器，含行號、mapping fiel
 
 <Gallery min="640px">
 <State component="graph-editor" state="default" label="bound / broken marks · tokens" frame="*:border-r-0 flex h-[460px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="graph-editor" state="search" label="find in document · Ctrl+F" frame="*:border-r-0 flex h-[460px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="graph-editor" state="empty" label="empty document · placeholder" frame="*:border-r-0 flex h-[240px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="graph-editor" state="loading" label="loading" frame="*:border-r-0 flex h-[240px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 </Gallery>
@@ -91,6 +92,7 @@ Workflow 頁中欄：ComfyUI API JSON 文字編輯器，含行號、mapping fiel
 <Rule component="graph-editor" id="tokens">Token 色只有六種：第一層 key（node id）`text-accent-fg`，其他 key `text-fg`，字串 `text-code-string`，數字 `text-code-number`，`true`／`false`／`null` `text-code-literal`，標點與其他 `text-fg-muted`。</Rule>
 <Rule component="graph-editor" id="paste-format">貼上壓縮成一行的 JSON 時自動以 2 空白縮排重排，行號與標記才對得上；一般打字不重排。空文件顯示 placeholder「Paste the ComfyUI API JSON here.」。</Rule>
 <Rule component="graph-editor" id="loading-read-only">有 workflow 時一定有選取，沒有「未選取」狀態（沒有 workflow 時見 Opening screen）。載入中以直角 skeleton 蓋滿編輯區且不可互動。封存、已刪除或 Server 不可用時內容唯讀，仍可選取及複製原文。</Rule>
+<Rule component="graph-editor" id="search">編輯器只渲染看得到的行，瀏覽器的頁面搜尋找不到其餘內容，所以搜尋內建在編輯器：焦點在編輯器時 Ctrl+F 開啟浮在編輯區右上角的搜尋列（有選取文字時帶入），唯讀時也能用。搜尋列由左而右是輸入框（內含 Aa 區分大小寫、.* 正則兩個切換）、「目前 of 總數」（沒有結果時 muted「No results」）、上一個、下一個、關閉。輸入即時標出所有結果（`bg-warning-soft`），目前這筆較深並加框（`bg-warning/45`、`outline-warning`）且捲到可見處；Enter 下一個、Shift+Enter 上一個，Esc 或關閉鈕收起並把焦點還給編輯器。不提供取代。</Rule>
 <Rule component="graph-editor" id="issues-elsewhere">JSON 無法解析、格式不是 API graph（例如 UI workflow 格式）等問題不在編輯器內標示，而是進 Header 的 Issue chip（來源 Graph）。</Rule>
 </ul>
 
