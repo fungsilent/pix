@@ -398,7 +398,17 @@
             "invalidJson": "文字不是有效的 JSON。",
             "notObject": "貼上的 JSON 不是 ComfyUI 圖物件。",
             "uiFormat": "這是 UI 工作流程格式，請在 ComfyUI 使用 Workflow → Export (API)。",
-            "invalidNode": "部分節點缺少 class_type 或 inputs，因此這不是 API 圖。"
+            "invalidNode": "部分節點缺少 class_type 或 inputs，因此這不是 API 圖。",
+            "search": {
+                "placeholder": "搜尋",
+                "caseSensitive": "區分大小寫",
+                "regexp": "正規表示式",
+                "count": "{{current}} / {{total}}",
+                "none": "沒有結果",
+                "previous": "上一個",
+                "next": "下一個",
+                "close": "關閉"
+            }
         },
         "mapping": {
             "title": "欄位對應",

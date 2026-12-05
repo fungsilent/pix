@@ -40,6 +40,23 @@ export function createWorkflowEditorTheme(theme: Theme) {
         '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
             backgroundColor: 'color-mix(in srgb, var(--pix-accent) 42%, transparent) !important',
         },
+        '.cm-panels.cm-panels-top': {
+            position: 'absolute',
+            top: '8px',
+            right: '20px',
+            left: 'auto',
+            border: 'none',
+            color: 'inherit',
+            backgroundColor: 'transparent',
+        },
+        '.cm-searchMatch': {
+            borderRadius: '2px',
+            backgroundColor: 'var(--pix-warning-soft)',
+        },
+        '.cm-searchMatch.cm-searchMatch-selected': {
+            backgroundColor: 'color-mix(in srgb, var(--pix-warning) 45%, transparent)',
+            outline: '1px solid var(--pix-warning)',
+        },
         '.cm-gutters': {
             border: 'none',
             color: 'var(--pix-fg-muted)',

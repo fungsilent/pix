@@ -1,4 +1,5 @@
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
+import { findNext, findPrevious, openSearchPanel, search } from '@codemirror/search'
 import { Annotation, Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view'
 import { createEffect, onCleanup, onMount, Show } from 'solid-js'
@@ -12,6 +13,7 @@ import {
     lineMarkField,
     setLineMarks,
 } from '#/pages/workflow/components/graph/graph.mark'
+import { createSearchPanel } from '#/pages/workflow/components/graph/graph.search'
 import { createWorkflowEditorTheme } from '#/pages/workflow/components/graph/graph.theme'
 import { workflowTokens } from '#/pages/workflow/components/graph/graph.token'
 import { parseGraphText } from '#/pages/workflow/graph'
@@ -56,7 +58,13 @@ export function GraphEditor(props: GraphEditorProps) {
                 lineMarkDecorations,
                 workflowTokens,
                 history(),
-                keymap.of([...defaultKeymap, ...historyKeymap]),
+                search({ top: true, createPanel: createSearchPanel }),
+                keymap.of([
+                    { key: 'Mod-f', run: openSearchPanel, scope: 'editor search-panel' },
+                    { key: 'F3', run: findNext, shift: findPrevious, scope: 'editor search-panel', preventDefault: true },
+                    ...defaultKeymap,
+                    ...historyKeymap,
+                ]),
                 placeholderCompartment.of(placeholder(t('workflow.graph.placeholder'))),
                 themeCompartment.of(createWorkflowEditorTheme(themeStore.state.theme)),
                 readOnlyCompartment.of(EditorState.readOnly.of(props.readOnly)),

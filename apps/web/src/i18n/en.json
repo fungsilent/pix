@@ -399,7 +399,17 @@
             "invalidJson": "The text is not valid JSON.",
             "notObject": "The pasted JSON is not a ComfyUI graph object.",
             "uiFormat": "That is the UI workflow format. In ComfyUI use Workflow → Export (API).",
-            "invalidNode": "Some nodes are missing class_type or inputs, so this is not an API graph."
+            "invalidNode": "Some nodes are missing class_type or inputs, so this is not an API graph.",
+            "search": {
+                "placeholder": "Find",
+                "caseSensitive": "Match case",
+                "regexp": "Regular expression",
+                "count": "{{current}} of {{total}}",
+                "none": "No results",
+                "previous": "Previous match",
+                "next": "Next match",
+                "close": "Close"
+            }
         },
         "mapping": {
             "title": "Mapping",
