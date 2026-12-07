@@ -44,10 +44,10 @@ Compare 頁的整個工作區：Bar、目前圖片、底部 compare-strip。
 #### 縮圖列
 
 <ul class="ds-rules">
-<Rule component="compare-strip" id="strip">`h-20 bg-stage-strip`、上緣 `border-stage-line-subtle`。縮圖永遠單列，能放下時置中，超出時從首張開始橫向捲動。</Rule>
+<Rule component="compare-strip" id="strip">`h-20 bg-stage-strip`、上緣 `border-stage-line-subtle`。縮圖是 64px 正方形，圖片置中裁切填滿（cover），任何比例的圖都一樣寬。縮圖永遠單列，能放下時置中，超出時從首張開始橫向捲動。</Rule>
 <Rule component="compare-strip" id="index-badge">主圖與縮圖都用圖片在完整清單中的位置當序號，前面的圖片隱藏時，後面的序號照舊。縮圖不放名稱，只在左上放 18px 的序號角：選中為 accent，其餘 `bg-stage-overlay`。</Rule>
 <Rule component="compare-strip" id="selected">選取照 L0 stage 縮圖選取（`ring-2 ring-stage-fg`）。沒選到的縮圖不變淡，因為已隱藏的縮圖已經用了變淡。</Rule>
-<Rule component="compare-strip" id="hover-actions">縮圖列刻意壓低、縮圖照圖片比例，所以每張只用兩個角：hover 整張時，序號角換成 eye-off（點擊隱藏），右上出現移除 X（hover 轉 `text-stage-danger`）；兩者都是 18px、icon 11px。已隱藏的縮圖序號角常駐 eye-off（點擊恢復），整張 `opacity-40 grayscale`。default 的第一張為 hover 態。</Rule>
+<Rule component="compare-strip" id="hover-actions">縮圖列刻意壓低，所以每張只用兩個角：hover 整張時，序號角換成 eye-off（點擊隱藏），右上出現移除 X（hover 轉 `text-stage-danger`）；兩者都是 18px、icon 11px。已隱藏的縮圖序號角常駐 eye-off（點擊恢復），整張 `opacity-40 grayscale`。default 的第一張為 hover 態。</Rule>
 <Rule component="compare-strip" id="unavailable">縮圖載入失敗時疊 `bg-stage-control` 與置中 16px image-off icon，不放文字。</Rule>
 </ul>
 
