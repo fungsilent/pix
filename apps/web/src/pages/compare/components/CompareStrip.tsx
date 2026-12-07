@@ -27,19 +27,19 @@ export function CompareThumbnailStrip(props: CompareThumbnailStripProps) {
                     const selected = () => entry.image.id === props.selectedId
 
                     return (
-                        <div class='group relative flex h-full w-auto shrink-0'>
+                        <div class='group relative flex size-16 shrink-0'>
                             <Button
                                 variant='ghost'
                                 classes={{
                                     root: mergeClasses(
-                                        'relative h-full w-auto shrink-0 overflow-hidden rounded-md p-0',
+                                        'relative size-full shrink-0 overflow-hidden rounded-md p-0',
                                         selected() && 'ring-2 ring-stage-fg',
                                     ),
                                 }}
                                 onClick={() => props.onSelect(entry.image.id)}
                             >
                                 <img
-                                    class={mergeClasses('h-full w-auto object-contain', entry.hidden && 'opacity-40 grayscale')}
+                                    class={mergeClasses('size-full object-cover', entry.hidden && 'opacity-40 grayscale')}
                                     src={resolveImageUrl(entry.image.url)}
                                     alt=''
                                     onError={() => props.onImageError(entry.image.id)}
