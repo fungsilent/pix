@@ -1,6 +1,6 @@
 ---
 title: Compare
-description: 在多張圖片之間切換比較。工作區顯示可縮放的主圖與縮圖列，右側顯示所選圖片的 Task 或圖片資訊。
+description: 在多張圖片之間切換比較。工作區顯示主圖與縮圖列，右側顯示所選圖片的 Task 或圖片資訊。
 sidebar:
     order: 3
 ---
@@ -17,11 +17,10 @@ import Case from '@pix/blueprint/components/Case.astro'
 
 ## Compare workspace
 
-Compare 頁的整個工作區：Bar、可縮放的目前圖片、底部 compare-strip。
+Compare 頁的整個工作區：Bar、目前圖片、底部 compare-strip。
 
 <Gallery min="720px">
 <State component="compare-workspace" state="default" label="default · item 3 selected" frame="flex h-[460px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
-<State component="compare-workspace" state="zoomed" label="zoomed · minimap" frame="flex h-[460px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="compare-workspace" state="image-error" label="image unavailable" frame="flex h-[460px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="compare-workspace" state="empty" label="empty" frame="flex h-[340px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="compare-workspace" state="all-hidden" label="all hidden" frame="flex h-[340px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
@@ -34,11 +33,11 @@ Compare 頁的整個工作區：Bar、可縮放的目前圖片、底部 compare-
 <ul class="ds-rules">
 <Rule component="compare-workspace" id="structure">結構：Bar（`h-12 bg-surface`）→ 目前圖片 stage（`bg-stage`）→ compare-strip。Bar 不放頁名，Header 的模式選單已經寫著 Compare；左側只有 `shown / total`（`text-xs text-fg-secondary`），一眼看出有沒有隱藏的圖。</Rule>
 <Rule component="compare-workspace" id="bar-actions">Bar 右側依序是 ghost Eye 圖示鈕（提示「Show all」）、ghost ListX 圖示鈕（提示「Clear comparison list」）與 accent ImagePlus 圖示鈕（提示「Add images」，開 multiple picker）。Clear 只清空比較清單。Show all 在部分圖片隱藏時出現在 Bar，全部隱藏時改由中央引導提供。</Rule>
-<Rule component="compare-workspace" id="current-chip">目前圖片左上只放序號：`h-6` 的 accent 實心方塊，對應縮圖列的同一個序號；名稱與尺寸看右側 Detail，不放在圖上，也不放 Bar。左下放 zoom-controls。Compare 不開全螢幕 viewer：工作區本身就是檢視器，要更大的畫面就收合右側 Detail，只有一套縮放狀態。</Rule>
+<Rule component="compare-workspace" id="current-chip">目前圖片左上只放序號：`h-6` 的 accent 實心方塊，對應縮圖列的同一個序號；名稱與尺寸看右側 Detail，不放在圖上，也不放 Bar。</Rule>
 <Rule component="compare-workspace" id="empty-guide">空清單使用與 Metadata 開啟畫面一致的全工作區引導，文字主按鈕為「Add images」。全部隱藏時保留 Bar 與縮圖列，中央使用「All images hidden」與「Show all」引導（Eye 圖示，同 Bar 上的 Show all 鈕）。兩種引導使用 L0 StatusMessage regular。</Rule>
 <Rule component="compare-workspace" id="selection">第一次加入圖片時選第一張，後續加入保留目前選取。隱藏或移除目前圖片時選下一張可見圖，沒有下一張就選上一張。恢復可見時保留現有選取，若當時沒有選取就選第一張可見圖。</Rule>
-<Rule component="compare-workspace" id="zoom-pan">放大後與 image-viewer 相同：圖片超出可視範圍時游標變 grab 可平移，stage 右下出現 minimap；左下 zoom-controls 顯示倍率。縮圖列不收起。</Rule>
-<Rule component="compare-workspace" id="image-error">目前圖片載入失敗時隱藏該圖，置中於 stage 放 L0 StatusMessage regular 的圖片無法顯示（image-off 圖示＋muted「Image unavailable」、不放按鈕，維持中性），不出 minimap；Bar、序號與縮圖列照常。</Rule>
+<Rule component="compare-workspace" id="expand">目前圖片同 image-stage：`h-full w-full object-contain`，右上一顆 expand（size-8 L0 glass recipe、icon 15／stroke 1.8），點圖等同 expand，開 image-viewer。viewer 只帶可見的圖，從目前這張開始；在 viewer 裡切換會同步選取，關掉後停在最後看的那張。工作區本身不縮放，縮放與平移都在 viewer 裡。</Rule>
+<Rule component="compare-workspace" id="image-error">目前圖片載入失敗時隱藏該圖，置中於 stage 放 L0 StatusMessage regular 的圖片無法顯示（image-off 圖示＋muted「Image unavailable」、不放按鈕，維持中性），不放 expand，點擊不開 viewer；Bar、序號與縮圖列照常。</Rule>
 <Rule component="compare-workspace" id="keyboard">←／→ 只在可見項間循環；有 overlay 開著時不攔。</Rule>
 </ul>
 
@@ -67,7 +66,7 @@ Compare 頁的整個工作區：Bar、可縮放的目前圖片、底部 compare-
 
 <ul class="ds-rules">
 <Rule component="image-detail" id="same-as-task-detail">寬度、收合與標題列同 task-detail（展開寬度固定、與 task-detail 相同、收合 40px、標題「Detail」），且與 task-detail 共用同一個收合狀態：在兩者之間切換時維持原本的展開或收合；內容間距 `gap-3 px-4 pb-5`，區塊之間用細分隔線。</Rule>
-<Rule component="image-detail" id="content">由上而下：ID（mono 11px）與 Created；IMAGE 區 160px 高 `bg-active` 預覽框，圖片等比置中；CONFIG 區 Width｜Height 兩欄，固定停用。</Rule>
+<Rule component="image-detail" id="content">由上而下：ID（mono 11px）與 Created；IMAGE 區 160px 高 `bg-active` 預覽框，圖片等比置中，點圖開啟全螢幕 image viewer（不帶操作），同 reference-image；CONFIG 區 Width｜Height 兩欄，固定停用。</Rule>
 </ul>
 
 </Rules>
@@ -111,7 +110,7 @@ Compare 頁的整個工作區：Bar、可縮放的目前圖片、底部 compare-
     <Switch name="layout">
         <Case state="selected" label="image selected">
             <div class="flex min-h-0 flex-1 gap-1 overflow-hidden bg-shell px-1 pb-1">
-                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle min-w-0 flex-1"><Slot name="workspace" component="compare-workspace" states="default,zoomed,image-error" /></div>
+                <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle min-w-0 flex-1"><Slot name="workspace" component="compare-workspace" states="default,image-error" /></div>
                 <div class="flex min-h-0 overflow-hidden rounded-lg border border-line-subtle flex-none"><Switch name="detail">
                     <Case state="task" label="task output"><Slot name="task-detail" component="task-detail" states="read-only,loading,error,collapsed" /></Case>
                     <Case state="image" label="uploaded / reference image"><Slot name="image-detail" component="image-detail" states="image,collapsed" /></Case>
