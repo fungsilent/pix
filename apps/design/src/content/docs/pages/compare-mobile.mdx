@@ -88,7 +88,7 @@ import Case from '@pix/blueprint/components/Case.astro'
 <ul class="ds-rules">
 <Rule component="compare-image-picker" id="mobile-frame">外框照 [Dialog](/base/container/dialog/#dialog/rules/mobile) 的手機規則；40px 篩選直條與篩選規則同桌面。</Rule>
 <Rule component="compare-image-picker" id="mobile-toolbar">工具列只剩撐滿寬度的搜尋（同 task-browser 的 mobile-grid），沒有縮圖大小滑桿與選取 chip。</Rule>
-<Rule component="compare-image-picker" id="mobile-grid">格狀固定兩欄，間距與內距同桌面。觸控沒有 hover：卡片不浮出勾選鈕，點卡片任何地方切換選取；選中的樣式與右上序號同桌面。</Rule>
+<Rule component="compare-image-picker" id="mobile-grid">格狀固定兩欄，間距與內距同桌面。觸控沒有 hover：卡片不浮出勾選鈕；點縮圖開 image viewer，點下方資訊切換選取（同 Generate · Mobile 的 task-browser mobile-tap）。長按卡片選取它並進入勾選模式（同 task-browser 的 mobile-selection）：有選取時所有卡片右上的勾選鈕常駐，點卡片任何地方都是切換選取、不開 viewer；選取清空後回到一般模式。Choose reference image 是單選，長按只選取該張，沒有勾選模式。選中的樣式與右上序號同桌面。</Rule>
 <Rule component="compare-image-picker" id="mobile-pill">膠囊（見 Dialog 的 mobile-actions）左側是「✕ N selected」（同 generate-mobile-bar 的 selection，按下清空選取），右側是 accent「Apply」；沒有選取時只有停用的 Apply。</Rule>
 </ul>
 
