@@ -21,7 +21,6 @@ type ZoomStageProps = {
     selectedIndex: number
     zoom: Zoom
     onClick: (event: MouseEvent) => void
-    onBackdrop?: boolean
 }
 
 export function ZoomStage(props: ZoomStageProps) {
@@ -96,9 +95,7 @@ export function ZoomStage(props: ZoomStageProps) {
                                 strokeWidth={1.5}
                             />
                         )}
-                        classes={props.onBackdrop
-                            ? { icon: 'border-stage-line bg-stage-control text-stage-overlay-text', message: 'text-stage-overlay-text' }
-                            : {}}
+                        classes={{ icon: 'border-stage-line bg-stage-control text-stage-overlay-text', message: 'text-stage-overlay-text' }}
                     />
                 </div>
             </Show>
@@ -168,7 +165,7 @@ function Minimap(props: MinimapProps) {
 
     return (
         <div
-            class='absolute bottom-4 right-4 overflow-hidden rounded-md border border-stage-line bg-stage-overlay-muted backdrop-blur-[8px]'
+            class='absolute bottom-4 right-4 overflow-hidden rounded-md border border-stage-line bg-stage-overlay-muted backdrop-blur-[8px] touch:hidden'
             style={{ height: `${box().height}px`, width: `${box().width}px` }}
         >
             <div

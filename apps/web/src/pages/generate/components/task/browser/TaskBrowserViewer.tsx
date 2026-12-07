@@ -101,15 +101,13 @@ export function TaskBrowserViewer(props: TaskBrowserViewerProps) {
             onClose={props.onClose}
             onSelect={setViewerIndex}
             status={status()}
-            review={{
-                controls: (
-                    <ReviewFlagBar
-                        current={current()}
-                        pending={props.flagPending}
-                        onChange={setFlag}
-                    />
-                ),
-            }}
+            footer={(
+                <ReviewFlagBar
+                    current={current()}
+                    pending={props.flagPending}
+                    onChange={setFlag}
+                />
+            )}
         />
     )
 }
@@ -154,7 +152,7 @@ function ReviewFlagBar(props: ReviewFlagBarProps) {
                             size={13}
                             strokeWidth={1.8}
                         />
-                        <span class='ml-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-sm border border-current/30 px-0.5 text-[9px] leading-none opacity-60'>
+                        <span class='ml-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-sm border border-current/30 px-0.5 text-[9px] leading-none opacity-60 touch:hidden'>
                             {item.key}
                         </span>
                     </Button>

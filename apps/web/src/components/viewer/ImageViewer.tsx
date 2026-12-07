@@ -18,16 +18,12 @@ import type { ViewerImage } from '#/components/viewer/ZoomStage'
 import type { OverlayId } from '#/store/overlay'
 import type { JSX } from 'solid-js'
 
-type ImageViewerReview = {
-    controls: JSX.Element
-}
-
 type ImageViewerProps = {
     images: ViewerImage[]
     selectedIndex: number
     onClose: () => void
     onSelect: (index: number) => void
-    review?: ImageViewerReview
+    footer?: JSX.Element
     status?: JSX.Element
 }
 
@@ -111,14 +107,14 @@ export function ImageViewer(props: ImageViewerProps) {
                 <Show when={hasMany()}>
                     <CenteredText
                         classes={{
-                            root: mergeClasses('absolute left-6 top-6 z-10 rounded-md px-2.5 py-1 text-xs tabular-nums', stageGlass),
+                            root: mergeClasses('absolute left-6 top-6 z-10 rounded-md px-2.5 py-1 text-xs tabular-nums touch:left-3 touch:top-4 touch:h-6 touch:px-2 touch:py-0', stageGlass),
                         }}
                     >
                         {`${props.selectedIndex + 1} / ${props.images.length}`}
                     </CenteredText>
                 </Show>
 
-                <div class='absolute right-6 top-6 z-10 flex items-center gap-2'>
+                <div class='absolute right-6 top-6 z-10 flex items-center gap-2 touch:right-3 touch:top-3'>
                     <StageButton onClick={() => props.onClose()}>
                         <X
                             size={16}
@@ -129,7 +125,7 @@ export function ImageViewer(props: ImageViewerProps) {
 
                 <Show when={hasMany()}>
                     <StageButton
-                        classes={{ root: 'absolute left-6 top-1/2 z-10 -translate-y-1/2' }}
+                        classes={{ root: 'absolute left-6 top-1/2 z-10 -translate-y-1/2 touch:left-3' }}
                         onClick={selectPrevious}
                     >
                         <ChevronLeft
@@ -138,7 +134,7 @@ export function ImageViewer(props: ImageViewerProps) {
                         />
                     </StageButton>
                     <StageButton
-                        classes={{ root: 'absolute right-6 top-1/2 z-10 -translate-y-1/2' }}
+                        classes={{ root: 'absolute right-6 top-1/2 z-10 -translate-y-1/2 touch:right-3' }}
                         onClick={selectNext}
                     >
                         <ChevronRight
@@ -161,32 +157,24 @@ export function ImageViewer(props: ImageViewerProps) {
                         selectedIndex={props.selectedIndex}
                         zoom={zoom}
                         onClick={closeOnBackdrop}
-                        onBackdrop
                     />
 
-                    <Show
-                        when={props.review}
-                        fallback={(
-                            <Show when={hasMany() && zoom.isFit()}>
-                                <div class='flex h-20 shrink-0 items-center justify-center gap-2 py-2'>
+                    {/* 滑鼠移到下方才浮出，任何倍率都在；觸控沒有 hover，縮圖列不放、footer 常駐 */}
+                    <Show when={props.footer || hasMany()}>
+                        {/* 寬度讓開左下的 zoom-controls，否則透明的 hover 區會蓋住它 */}
+                        <div class='absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-28rem)] -translate-x-1/2 flex-col items-center gap-2 pt-6 opacity-0 transition-opacity hover:opacity-100 focus-within:opacity-100 touch:pt-0 touch:opacity-100'>
+                            {props.footer}
+                            <Show when={hasMany()}>
+                                <div class={mergeClasses('flex h-20 max-w-full items-center justify-center-safe gap-2 overflow-x-auto rounded-lg p-2 touch:hidden', stageGlass)}>
                                     {thumbnails()}
                                 </div>
                             </Show>
-                        )}
-                    >
-                        {review => (
-                            <div class='absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 pt-6 opacity-0 transition-opacity hover:opacity-100 focus-within:opacity-100'>
-                                {review().controls}
-                                <Show when={hasMany()}>
-                                    <div class={mergeClasses('flex h-20 items-center justify-center gap-2 rounded-lg p-2', stageGlass)}>
-                                        {thumbnails()}
-                                    </div>
-                                </Show>
-                            </div>
-                        )}
+                        </div>
                     </Show>
 
-                    <ZoomControls zoom={zoom} />
+                    <div class='contents touch:hidden'>
+                        <ZoomControls zoom={zoom} />
+                    </div>
                 </Show>
             </div>
         </Portal>
