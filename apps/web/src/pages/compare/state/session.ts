@@ -24,9 +24,9 @@ const initialState = (): CompareState => ({
     selectedCompareImageId: null,
 })
 
-const createCompareSession = () => createStore(initialState(), store => ({
-    // MARK: Add and select
-    addCompare(entries: CompareEntry[]) {
+const createCompareSession = () => createStore(initialState(), store => {
+    // MARK: Add and remove
+    function addCompare(entries: CompareEntry[]) {
         const existingIds = new Set(store.state.compare.map(entry => entry.image.id))
         /* 呼叫者可能傳入較寬的 usage（例如 picker 的 matchedUsage），只投影出要存的欄位 */
         const additions = entries
@@ -42,16 +42,9 @@ const createCompareSession = () => createStore(initialState(), store => ({
         }
 
         store.set('compare', current => [...current, ...additions])
-    },
+    }
 
-    selectCompare(imageId: string) {
-        if (store.state.compare.some(entry => entry.image.id === imageId && !entry.hidden)) {
-            store.set('selectedCompareImageId', imageId)
-        }
-    },
-
-    // MARK: Remove and hide
-    removeCompare(imageId: string) {
+    function removeCompare(imageId: string) {
         const current = store.state.compare
         const removedIndex = current.findIndex(entry => entry.image.id === imageId)
 
@@ -72,63 +65,88 @@ const createCompareSession = () => createStore(initialState(), store => ({
         const visibleIndex = oldVisible.findIndex(entry => entry.image.id === imageId)
         const replacement = visible[visibleIndex] ?? visible[visibleIndex - 1]
         store.set('selectedCompareImageId', replacement?.image.id ?? null)
-    },
+    }
 
-    toggleCompareHidden(imageId: string) {
-        const current = store.state.compare
-        const entry = current.find(item => item.image.id === imageId)
+    return {
+        addCompare,
+        removeCompare,
 
-        if (!entry) {
-            return
-        }
+        inCompare(imageId: string) {
+            return store.state.compare.some(entry => entry.image.id === imageId)
+        },
 
-        if (!entry.hidden) {
-            const visible = current.filter(item => !item.hidden)
-            const visibleIndex = visible.findIndex(item => item.image.id === imageId)
-            const remaining = visible.filter(item => item.image.id !== imageId)
-            const replacement = remaining[visibleIndex] ?? remaining[visibleIndex - 1]
-            const wasSelected = store.state.selectedCompareImageId === imageId
+        toggleCompare(image: ImageApi.ImageResource, usage: CompareUsage | null) {
+            if (store.state.compare.some(entry => entry.image.id === image.id)) {
+                removeCompare(image.id)
+                return
+            }
+
+            addCompare([{ image, usage, hidden: false }])
+        },
+
+        // MARK: Select and hide
+        selectCompare(imageId: string) {
+            if (store.state.compare.some(entry => entry.image.id === imageId && !entry.hidden)) {
+                store.set('selectedCompareImageId', imageId)
+            }
+        },
+
+        toggleCompareHidden(imageId: string) {
+            const current = store.state.compare
+            const entry = current.find(item => item.image.id === imageId)
+
+            if (!entry) {
+                return
+            }
+
+            if (!entry.hidden) {
+                const visible = current.filter(item => !item.hidden)
+                const visibleIndex = visible.findIndex(item => item.image.id === imageId)
+                const remaining = visible.filter(item => item.image.id !== imageId)
+                const replacement = remaining[visibleIndex] ?? remaining[visibleIndex - 1]
+                const wasSelected = store.state.selectedCompareImageId === imageId
+
+                store.set('compare', current.map(item => item.image.id === imageId
+                    ? { ...item, hidden: true }
+                    : item))
+
+                if (wasSelected) {
+                    store.set('selectedCompareImageId', replacement?.image.id ?? null)
+                }
+                return
+            }
 
             store.set('compare', current.map(item => item.image.id === imageId
-                ? { ...item, hidden: true }
+                ? { ...item, hidden: false }
                 : item))
 
-            if (wasSelected) {
-                store.set('selectedCompareImageId', replacement?.image.id ?? null)
+            if (!store.state.selectedCompareImageId) {
+                store.set('selectedCompareImageId', imageId)
             }
-            return
-        }
+        },
 
-        store.set('compare', current.map(item => item.image.id === imageId
-            ? { ...item, hidden: false }
-            : item))
+        showAllCompare() {
+            store.set('compare', current => current.map(entry => ({ ...entry, hidden: false })))
 
-        if (!store.state.selectedCompareImageId) {
-            store.set('selectedCompareImageId', imageId)
-        }
-    },
+            if (!store.state.selectedCompareImageId) {
+                store.set('selectedCompareImageId', store.state.compare[0]?.image.id ?? null)
+            }
+        },
 
-    showAllCompare() {
-        store.set('compare', current => current.map(entry => ({ ...entry, hidden: false })))
+        clearCompare() {
+            store.set('compare', [])
+            store.set('selectedCompareImageId', null)
+        },
 
-        if (!store.state.selectedCompareImageId) {
-            store.set('selectedCompareImageId', store.state.compare[0]?.image.id ?? null)
-        }
-    },
-
-    clearCompare() {
-        store.set('compare', [])
-        store.set('selectedCompareImageId', null)
-    },
-
-    // MARK: Visible entries
-    visibleCompare() {
-        return store.state.compare.filter(entry => !entry.hidden)
-    },
-    selectedCompare() {
-        return store.state.compare.find(entry => entry.image.id === store.state.selectedCompareImageId)
-    },
-}))
+        // MARK: Visible entries
+        visibleCompare() {
+            return store.state.compare.filter(entry => !entry.hidden)
+        },
+        selectedCompare() {
+            return store.state.compare.find(entry => entry.image.id === store.state.selectedCompareImageId)
+        },
+    }
+})
 
 // MARK: Compare session access
 const [CompareSessionProvider, readCompareSession] = createContextProvider(createCompareSession)

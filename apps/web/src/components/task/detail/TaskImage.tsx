@@ -1,5 +1,5 @@
 import { image } from '@pix/shared'
-import { ArrowUpRight, Brush, Eye, ImagePlus, Search, Trash2, TriangleAlert, X } from 'lucide-solid'
+import { ArrowUpRight, Brush, Columns2, Eye, ImagePlus, Search, Trash2, TriangleAlert, X } from 'lucide-solid'
 import { createEffect, createMemo, createSignal, on, Show } from 'solid-js'
 
 import { Button } from '#/components/base/Button'
@@ -34,6 +34,7 @@ export type TaskImageData = {
 export type TaskImageCreateData = TaskImageData & {
     imagePickerOpen: Accessor<boolean>
     referenceError: Accessor<string | undefined>
+    referenceInCompare: Accessor<boolean | undefined>
 }
 
 export type TaskImageActions = {
@@ -43,6 +44,7 @@ export type TaskImageActions = {
     onRemoveReference: () => void
     onEditMask: () => void
     onClearMask: () => void
+    onToggleReferenceCompare: () => void
     onSelectOrigin: (taskId: string) => void
     onDenoiseChange: (value: number) => void
     setImagePickerOpen: (open: boolean) => void
@@ -174,6 +176,8 @@ export function TaskImage(props: TaskImageProps) {
                             mode='create'
                             loading={props.loading()}
                             reference={value()}
+                            inCompare={props.data.referenceInCompare()}
+                            onToggleCompare={props.actions.onToggleReferenceCompare}
                             onRemove={onRemoveReference}
                             onEditMask={props.actions.onEditMask}
                             onClearMask={props.actions.onClearMask}
@@ -243,6 +247,8 @@ type ReferenceSlotProps = {
     mode: 'create'
     loading: boolean
     reference: TaskImageReference
+    inCompare: boolean | undefined
+    onToggleCompare: () => void
     onRemove: () => void
     onEditMask: () => void
     onClearMask: () => void
@@ -308,6 +314,28 @@ function ReferenceSlot(props: ReferenceSlotProps) {
                                 {t('image.mask.badge')}
                             </Button>
                         </>
+                    )}
+                </Show>
+                <Show when={props.mode === 'create' && props.inCompare !== undefined ? props : undefined}>
+                    {create => (
+                        <Button
+                            variant='ghost'
+                            title={create().inCompare ? t('image.removeFromCompare') : t('image.addOneToCompare')}
+                            classes={{
+                                root: mergeClasses(
+                                    'absolute right-9 top-1.5 size-6 rounded-md border-0 p-0',
+                                    create().inCompare
+                                        ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+                                        : 'bg-stage-control text-on-stage backdrop-blur-[3px] hover:bg-stage-control-hover',
+                                ),
+                            }}
+                            onClick={create().onToggleCompare}
+                        >
+                            <Columns2
+                                size={13}
+                                strokeWidth={1.8}
+                            />
+                        </Button>
                     )}
                 </Show>
                 <Show when={props.mode === 'create'}>

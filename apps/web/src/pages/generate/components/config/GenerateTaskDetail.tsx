@@ -6,6 +6,7 @@ import { useDeleteTaskMutation, useLoraListQuery, useRenameTaskMutation, useSamp
 import { useWorkflowListQuery } from '#/data/workflow/workflow.query'
 import { t } from '#/lib/i18n'
 import { storageKeys } from '#/lib/storage'
+import { useCompareSession } from '#/pages/compare/state/session'
 import { MaskEditor } from '#/pages/generate/components/config/mask/MaskEditor'
 import {
     referencePreviewUrl,
@@ -124,6 +125,22 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
     }
 
     createEffect(on(referenceImage, () => setEditingMask()))
+
+    const compareSession = useCompareSession()
+    const referenceAsset = () => {
+        const current = referenceImage()
+        return current?.type === 'asset' ? current : undefined
+    }
+    const referenceInCompare = () => {
+        const asset = referenceAsset()
+        return asset && compareSession.inCompare(asset.image.id)
+    }
+    const onToggleReferenceCompare = () => {
+        const asset = referenceAsset()
+        if (!asset) return
+        const taskId = detail.task()?.id
+        compareSession.toggleCompare(asset.image, asset.origin ?? (taskId ? { type: 'input', taskId } : null))
+    }
 
     createEffect(on(() => detail.task()?.id, () => setRenameError()))
 
@@ -246,6 +263,7 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
         denoise,
         imagePickerOpen,
         referenceError: () => generateSession.referenceImageError()?.(),
+        referenceInCompare,
     }
     const configData: TaskConfigCreateData = {
         values: configValues,
@@ -286,6 +304,7 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
             const current = referenceImage()
             if (current) generateSession.setReferenceMask(current, null)
         },
+        onToggleReferenceCompare,
         onSelectOrigin: generateSession.selectTask,
         onDenoiseChange: value => form.setFieldValue('denoise', value),
         setImagePickerOpen,

@@ -7,6 +7,8 @@ import { useGenerateDetail } from '#/pages/generate/state/detail'
 import { useGenerateSession } from '#/pages/generate/state/session'
 import { overlayStore } from '#/store/overlay'
 
+import type { ImageApi } from '@pix/shared'
+
 type GenerateStageProps = {
     class?: string | undefined
     onSurfaceClick?: (() => void) | undefined
@@ -29,6 +31,14 @@ export function GenerateStage(props: GenerateStageProps) {
 
     createEffect(on(() => imageTask()?.id, () => setExpanded(false)))
 
+    const outputUsage = (image: ImageApi.ImageResource): ImageApi.ImageUsage | null => {
+        const task = imageTask()
+        const sortIndex = images().findIndex(item => item.id === image.id)
+        return task && sortIndex >= 0
+            ? { taskId: task.id, taskName: task.name, type: 'output', sortIndex }
+            : null
+    }
+
     return (
         <>
             <ImageStage
@@ -38,24 +48,10 @@ export function GenerateStage(props: GenerateStageProps) {
                 status={status()}
                 keyboardEnabled={!overlayStore.isActive() && !expanded() && !detail.loading()}
                 selectedIndex={detail.imageIndex()}
-                inCompare={imageId => compareSession.state.compare.some(entry => entry.image.id === imageId)}
+                inCompare={compareSession.inCompare}
                 onToggleCompare={image => {
-                    const task = imageTask()
-
-                    if (!task) {
-                        return
-                    }
-
-                    if (compareSession.state.compare.some(entry => entry.image.id === image.id)) {
-                        compareSession.removeCompare(image.id)
-                        return
-                    }
-
-                    compareSession.addCompare([{
-                        image,
-                        usage: { taskId: task.id, type: 'output' },
-                        hidden: false,
-                    }])
+                    const usage = outputUsage(image)
+                    if (usage) compareSession.toggleCompare(image, usage)
                 }}
                 onExpand={() => {
                     if (images().length > 0) {
@@ -63,7 +59,7 @@ export function GenerateStage(props: GenerateStageProps) {
                     }
                 }}
                 onSelect={detail.selectImage}
-                onUseAsReference={image => generateSession.setReferenceImage({ type: 'asset', image, origin: null, mask: null })}
+                onUseAsReference={image => generateSession.setReferenceImage({ type: 'asset', image, origin: outputUsage(image), mask: null })}
                 onSurfaceClick={props.onSurfaceClick}
                 fit={props.fit}
                 class={props.class}
