@@ -1,8 +1,9 @@
-import { Show } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
 
 import { Line } from '#/components/base/Line'
 import { detailCopySlotClass, DetailCountReserve, detailIdClass, DetailPanel, DetailRow, DetailSection } from '#/components/detail'
 import { Number } from '#/components/field'
+import { ImageViewer } from '#/components/viewer/ImageViewer'
 import { resolveImageUrl } from '#/data/image/image.api'
 import { t } from '#/lib/i18n'
 import { formatDateTime } from '#/utils/date'
@@ -34,6 +35,8 @@ type ReferenceImageContentProps = {
 }
 
 function ReferenceImageContent(props: ReferenceImageContentProps) {
+    const [expanded, setExpanded] = createSignal(false)
+
     return (
         <>
             <DetailSection>
@@ -66,8 +69,17 @@ function ReferenceImageContent(props: ReferenceImageContentProps) {
                         class='max-h-full max-w-full object-contain'
                         src={resolveImageUrl(props.image.url)}
                         alt={t('compare.referenceImageAlt')}
+                        onClick={() => setExpanded(true)}
                     />
                 </div>
+                <Show when={expanded()}>
+                    <ImageViewer
+                        images={[props.image]}
+                        selectedIndex={0}
+                        onClose={() => setExpanded(false)}
+                        onSelect={() => undefined}
+                    />
+                </Show>
             </DetailSection>
 
             <Line />

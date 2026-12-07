@@ -1,13 +1,14 @@
-import { Eye, ImagePlus, ListX } from 'lucide-solid'
-import { Show } from 'solid-js'
+import { Expand, Eye, ImageOff, ImagePlus, ListX } from 'lucide-solid'
+import { createSignal, Show } from 'solid-js'
 
 import { Bar } from '#/components/base/Bar'
 import { Button } from '#/components/base/Button'
 import { CenteredText } from '#/components/base/CenteredText'
-import { ZoomControls } from '#/components/viewer/ZoomControls'
-import { ZoomStage } from '#/components/viewer/ZoomStage'
+import { StageButton } from '#/components/base/StageControl'
+import { StatusMessage } from '#/components/base/StatusMessage'
+import { ImageViewer } from '#/components/viewer/ImageViewer'
+import { resolveImageUrl } from '#/data/image/image.api'
 import { t } from '#/lib/i18n'
-import { createImageZoom } from '#/lib/image-zoom'
 import { theme } from '#/lib/theme'
 import { AllHiddenState, EmptyCompareState } from '#/pages/compare/components/CompareEmpty'
 import { CompareThumbnailStrip } from '#/pages/compare/components/CompareStrip'
@@ -19,7 +20,7 @@ import type { CompareView } from '#/pages/compare/hooks/createCompareView'
 export function CompareWorkspace(props: { view: CompareView }) {
     const compareSession = useCompareSession()
     const view = props.view
-    const zoom = createImageZoom()
+    const [expanded, setExpanded] = createSignal(false)
 
     return (
         <section
@@ -78,12 +79,46 @@ export function CompareWorkspace(props: { view: CompareView }) {
                     fallback={<AllHiddenState onShowAll={compareSession.showAllCompare} />}
                 >
                     <div class='relative flex min-h-0 flex-1 flex-col overflow-hidden bg-stage'>
-                        <ZoomStage
-                            images={view.images()}
-                            selectedIndex={view.selectedIndex()}
-                            zoom={zoom}
-                            onClick={() => undefined}
-                        />
+                        <Show when={view.selectedEntry()}>
+                            {entry => (
+                                <Show
+                                    when={!view.failedImageIds().has(entry().image.id)}
+                                    fallback={(
+                                        <div class='flex min-h-0 flex-1 items-center justify-center'>
+                                            <StatusMessage
+                                                kind='empty'
+                                                title={t('image.unavailable')}
+                                                icon={(
+                                                    <ImageOff
+                                                        size={21}
+                                                        strokeWidth={1.5}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                    )}
+                                >
+                                    <img
+                                        class='h-full w-full object-contain'
+                                        src={resolveImageUrl(entry().image.url)}
+                                        alt=''
+                                        onClick={() => setExpanded(true)}
+                                        onError={() => view.markFailed(entry().image.id)}
+                                    />
+                                    <div class='absolute right-3 top-3 flex gap-2'>
+                                        <StageButton
+                                            title={t('image.viewFull')}
+                                            onClick={() => setExpanded(true)}
+                                        >
+                                            <Expand
+                                                size={15}
+                                                strokeWidth={1.8}
+                                            />
+                                        </StageButton>
+                                    </div>
+                                </Show>
+                            )}
+                        </Show>
                         <Show when={view.selectedEntry()}>
                             {entry => (
                                 <CenteredText classes={{ root: 'absolute left-3 top-3 z-10 h-6 min-w-6 rounded-md bg-accent px-1.5 text-xs font-bold text-on-stage tabular-nums shadow-sm' }}>
@@ -91,7 +126,6 @@ export function CompareWorkspace(props: { view: CompareView }) {
                                 </CenteredText>
                             )}
                         </Show>
-                        <ZoomControls zoom={zoom} />
                     </div>
                 </Show>
 
@@ -103,6 +137,15 @@ export function CompareWorkspace(props: { view: CompareView }) {
                     onRemove={compareSession.removeCompare}
                     onSelect={compareSession.selectCompare}
                     onToggleHidden={compareSession.toggleCompareHidden}
+                />
+            </Show>
+
+            <Show when={expanded()}>
+                <ImageViewer
+                    images={view.images()}
+                    selectedIndex={view.selectedIndex()}
+                    onClose={() => setExpanded(false)}
+                    onSelect={view.selectIndex}
                 />
             </Show>
         </section>
