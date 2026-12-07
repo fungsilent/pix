@@ -384,7 +384,9 @@ Task 詳細面板的 Image 區：img2img／inpaint 的參考圖、遮罩與 deno
 
 <Gallery min="420px">
 <State component="reference-image" state="origin" label="reference from a task" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
-<State component="reference-image" state="upload" label="uploaded file" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="reference-image" state="upload" label="uploaded file · task sent" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="reference-image" state="local-file" label="draft · file not sent yet" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="reference-image" state="in-compare" label="in Compare" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="mask" label="mask overlay" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="mask-only" label="black-and-white mask" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="empty" label="empty" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
@@ -401,6 +403,7 @@ Task 詳細面板的 Image 區：img2img／inpaint 的參考圖、遮罩與 deno
 <ul class="ds-rules">
 <Rule component="reference-image" id="section">Task 詳細面板的 Image 區：img2img／inpaint 的參考圖、遮罩與 denoise。可編輯模式能拖放、點擊上傳、從圖庫挑選或移除，並能畫遮罩；唯讀模式只顯示。</Rule>
 <Rule component="reference-image" id="frame">參考圖放在高 160px、`bg-active` 的圓角框內等比 contain；點圖開啟全螢幕 image viewer（不帶操作）。可編輯模式右上角有 24px 的移除鈕，平時是半透明 stage 底色加背景模糊，hover 轉 danger。</Rule>
+<Rule component="reference-image" id="compare-toggle">可編輯模式的參考圖是圖庫裡的圖時（從圖庫挑的、來自既有 task 的，或已送出 task 的上傳圖），圖框右上、移除鈕左邊多一顆 24px 的 compare 開關（Columns2 圖示）。行為與 image-stage 的 compare 開關相同：不在比較清單時是與移除鈕同款的半透明底，提示「Add to Compare」；按下加入，改實色 accent，提示「Remove from Compare」；再按移除。按下不離開 Generate。草稿裡剛放進、還沒送出的本機檔案不在圖庫，沒有這顆。唯讀模式沒有。</Rule>
 <Rule component="reference-image" id="source">來源列只在參考圖來自既有 task 時出現，內容是來源文字（task 名稱，沒有名稱時為 ID 前 8 碼並用等寬字；來自輸出時加 #n）＋與圖片選擇器卡片同款的 IN／OUT 小標。可編輯模式是外框按鈕，內容靠左、右側 ArrowUpRight「前往」圖示，點了選取來源 task；唯讀模式是同樣的文字＋小標，沒有圖示。直接上傳的檔案（最早的使用就是這個 task）沒有來源列。</Rule>
 <Rule component="reference-image" id="mask">有參考圖時，來源列（沒有來源列就是圖框）下方有一顆全寬外框按鈕「Paint mask」（Brush 圖示），開啟 mask editor。已有遮罩時改為「Edit mask」，右側並排 28px 清除鈕（Trash，hover 轉 danger），清除不另外確認。唯讀模式保留圖框內的預覽切換。</Rule>
 <Rule component="reference-image" id="mask-preview">已有遮罩時，圖框左上角顯示 24px 高的「MASK」切換鈕，使用 Eye 圖示。預設為 glass 樣式，顯示參考圖與 `bg-accent/50` 疊圖。按下後，按鈕以實色 accent 顯示選中，圖框等比顯示黑白遮罩圖。白色為重繪區，黑色為保留區。再次按下回到疊圖，換參考圖或遮罩後也回到疊圖。Generate 與 Compare 的切換行為相同。</Rule>
