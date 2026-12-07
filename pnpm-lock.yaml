@@ -308,6 +308,9 @@ importers:
       '@tauri-apps/api':
         specifier: ^2.12.4
         version: 2.12.4
+      '@zag-js/focus-trap':
+        specifier: ^1.45.0
+        version: 1.45.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1

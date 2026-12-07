@@ -1,3 +1,4 @@
+import { trapFocus } from '@zag-js/focus-trap'
 import { ChevronLeft, ChevronRight, X } from 'lucide-solid'
 import { For, onCleanup, onMount, Show } from 'solid-js'
 import { Portal } from 'solid-js/web'
@@ -82,17 +83,24 @@ export function ImageViewer(props: ImageViewerProps) {
         }
     }
 
+    const isTop = () => overlayId !== undefined && overlayStore.isTop(overlayId)
+
+    let root: HTMLDivElement | undefined
+    let releaseFocus: (() => void) | undefined
+
     onMount(() => {
         overlayId = overlayStore.open()
+        releaseFocus = trapFocus(() => root ?? null)
     })
     const viewerKey = { modifiers: 'any', allowInEditable: true, preventDefault: true } as const
     createHotkeys([
         { ...viewerKey, key: 'Escape', onPress: () => props.onClose() },
         { ...viewerKey, key: 'ArrowLeft', onPress: selectPrevious },
         { ...viewerKey, key: 'ArrowRight', onPress: selectNext },
-    ], () => overlayId !== undefined && overlayStore.isTop(overlayId))
+    ], isTop, { capture: true })
 
     onCleanup(() => {
+        releaseFocus?.()
         if (overlayId) {
             overlayStore.close(overlayId)
         }
@@ -101,6 +109,7 @@ export function ImageViewer(props: ImageViewerProps) {
     return (
         <Portal mount={overlayRoot()}>
             <div
+                ref={element => { root = element }}
                 class='backdrop pointer-events-auto absolute inset-0 z-50 flex select-none flex-col items-center justify-center bg-backdrop backdrop-blur-[6px]'
                 onClick={closeOnBackdrop}
             >

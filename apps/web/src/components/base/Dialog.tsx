@@ -43,6 +43,8 @@ export function Dialog(props: DialogProps) {
         ? [() => document.getElementById('app-header')]
         : undefined
 
+    const isTop = () => !overlayId || overlayStore.isTop(overlayId)
+
     createEffect(() => {
         if (props.open && !overlayId) {
             overlayId = overlayStore.open()
@@ -67,7 +69,12 @@ export function Dialog(props: DialogProps) {
             persistentElements={persistentElements}
             closeOnEscape={!props.closeDisabled}
             closeOnInteractOutside={!props.closeDisabled}
-            onOpenChange={details => props.onOpenChange(details.open)}
+            onOpenChange={details => {
+                /* 上面疊著 viewer 等疊加層時，焦點或點擊移到它身上不算離開 dialog */
+                if (!details.open && !isTop()) return
+
+                props.onOpenChange(details.open)
+            }}
         >
             <Portal mount={overlayRoot()}>
                 <ArkDialog.Backdrop

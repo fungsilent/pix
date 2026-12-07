@@ -44,7 +44,8 @@ function matches(binding: Hotkey, event: KeyboardEvent): boolean {
         && (binding.shift === undefined || binding.shift === event.shiftKey)
 }
 
-export function createHotkeys(bindings: readonly Hotkey[], enabled: () => boolean): void {
+export function createHotkeys(bindings: readonly Hotkey[], enabled: () => boolean, options?: { capture?: boolean }): void {
+    const capture = options?.capture ?? false
     const held = new Map<string, () => void>()
     const hasHeldBindings = bindings.some(binding => binding.onRelease)
 
@@ -76,16 +77,16 @@ export function createHotkeys(bindings: readonly Hotkey[], enabled: () => boolea
     }
 
     onMount(() => {
-        window.addEventListener('keydown', keydown)
+        window.addEventListener('keydown', keydown, capture)
         if (hasHeldBindings) {
-            window.addEventListener('keyup', keyup)
+            window.addEventListener('keyup', keyup, capture)
             window.addEventListener('blur', releaseHeld)
         }
     })
     onCleanup(() => {
-        window.removeEventListener('keydown', keydown)
+        window.removeEventListener('keydown', keydown, capture)
         if (hasHeldBindings) {
-            window.removeEventListener('keyup', keyup)
+            window.removeEventListener('keyup', keyup, capture)
             window.removeEventListener('blur', releaseHeld)
             releaseHeld()
         }

@@ -28,6 +28,7 @@
         "@tanstack/solid-form": "^1.33.5",
         "@tanstack/solid-query": "^5.105.0",
         "@tauri-apps/api": "^2.12.4",
+        "@zag-js/focus-trap": "^1.45.0",
         "clsx": "^2.1.1",
         "date-fns": "^4.4.0",
         "exifreader": "^4.54.0",
