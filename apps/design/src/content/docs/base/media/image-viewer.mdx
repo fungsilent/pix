@@ -29,8 +29,8 @@ import Rules from '@pix/blueprint/components/Rules.astro'
 <Rule component="image-viewer" id="close">右上只有 close（size-8 glass、icon 16），不放其他動作。</Rule>
 <Rule component="image-viewer" id="counter">左上：2 張以上時顯示 `n / total` glass chip。</Rule>
 <Rule component="image-viewer" id="paging-strip">左右切換 `size-8` glass、icon 18，2 張以上才出現。縮圖列也只在 2 張以上出現，平常不顯示，主圖用滿整個畫面；滑鼠在畫面下方那一區時浮出，離開就收起，沒有延遲或自動顯示的計時，任何倍率下都一樣。縮圖列浮在圖上、不推擠主圖：置中於 `bottom-3`，`h-20` glass 容器（`rounded-lg border-stage-line bg-stage-control`、`p-2`）。選取縮圖 `ring-2 ring-on-stage`（viewer 底固定暗，不用 `ring-stage-fg`），其他 `opacity-60 hover:opacity-100`。</Rule>
-<Rule component="image-viewer" id="touch-chrome">觸控裝置只留必要的東西：沒有縮圖列（沒有 hover 可以叫出），也沒有 zoom-controls（用雙指縮放）與 minimap。位置看左上的 `n / total`，切圖靠左右切換鈕。控制項的邊距同 Generate · Mobile 的圖片控制列：關閉鈕在 `right-3 top-3`，`n / total` 改成 `h-6` 放在 `left-3 top-4`，與 32px 的關閉鈕上下置中對齊；左右切換鈕貼 `left-3`／`right-3`。</Rule>
-<Rule component="image-viewer" id="pan-minimap">放大到超出可視範圍時游標變 grab 可平移，右下出現 minimap（觸控裝置不顯示）（長邊 96px、`bg-stage-overlay-muted`），框出可見範圍，可點擊或拖曳跳轉。</Rule>
+<Rule component="image-viewer" id="touch-chrome">觸控裝置沒有縮圖列、zoom-controls 與 minimap；縮放用雙指，位置看左上的 `n / total`，切圖用左右切換鈕。控制項的邊距同 Generate · Mobile 的圖片控制列：關閉鈕在 `right-3 top-3`；`n / total` 高 `h-6`，在 `left-3 top-4`，與 32px 的關閉鈕上下置中對齊；左右切換鈕在 `left-3`／`right-3`。</Rule>
+<Rule component="image-viewer" id="pan-minimap">放大到超出可視範圍時游標變 grab 可平移，右下出現 minimap（長邊 96px、`bg-stage-overlay-muted`），框出可見範圍，可點擊或拖曳跳轉；觸控裝置沒有 minimap。</Rule>
 <Rule component="image-viewer" id="load-error">圖片載入失敗時隱藏該圖，置中放 L0 StatusMessage regular 的圖片無法顯示（image-off 圖示＋「Image unavailable」、不放按鈕），不出 minimap。viewer 底固定是暗的，圖示方塊改用 glass（`border-stage-line bg-stage-control`），圖示與文字用 `text-stage-overlay-text`，兩種主題都讀得到；同樣維持中性。</Rule>
 <Rule component="image-viewer" id="zoom-controls">左下是 zoom-controls；觸控裝置不顯示。</Rule>
 <Rule component="image-viewer" id="touch">觸控時雙指捏合縮放，以兩指中點為錨點；縮到 Fit 以下就回到 Fit，上限 800%，與滾輪縮放相同。放大後單指拖曳平移。捏合不算點擊，放開後不關閉 viewer。</Rule>
