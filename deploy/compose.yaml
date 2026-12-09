@@ -65,6 +65,7 @@ services:
       COMFYUI_BASE_URL: ${COMFYUI_BASE_URL:?Set the ComfyUI URL reachable from Server}
       COMFYUI_REFERENCE_DIR: ${COMFYUI_REFERENCE_DIR:?Set the absolute storage path visible to ComfyUI}
       COMFYUI_OUTPUT_DIR: ${COMFYUI_OUTPUT_DIR:?Use an absolute host directory}
+      COMFYUI_FREE_IDLE_SECONDS: ${COMFYUI_FREE_IDLE_SECONDS:?Set idle seconds before freeing ComfyUI memory (0 disables)}
     volumes:
       - type: bind
         source: ${APP_DATA_DIR:?Use an absolute host directory}

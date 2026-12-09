@@ -14,6 +14,7 @@ export type ServerConfig = BaseConfig & {
     comfyuiBaseUrl: string
     comfyuiReferenceDir: string
     comfyuiOutputDir: string
+    comfyuiFreeIdleMs: number
 }
 
 export function loadConfig(): ServerConfig {
@@ -26,6 +27,7 @@ export function loadConfig(): ServerConfig {
         comfyuiBaseUrl: envValue('COMFYUI_BASE_URL', process.env.COMFYUI_BASE_URL),
         comfyuiReferenceDir: absoluteReferenceDir(envValue('COMFYUI_REFERENCE_DIR', process.env.COMFYUI_REFERENCE_DIR)),
         comfyuiOutputDir: resolveePath(envValue('COMFYUI_OUTPUT_DIR', process.env.COMFYUI_OUTPUT_DIR)),
+        comfyuiFreeIdleMs: idleSeconds(envValue('COMFYUI_FREE_IDLE_SECONDS', process.env.COMFYUI_FREE_IDLE_SECONDS)) * 1000,
     }
 }
 
@@ -43,4 +45,14 @@ function absoluteReferenceDir(value: string): string {
     }
 
     return value
+}
+
+function idleSeconds(value: string): number {
+    const seconds = Number(value)
+    /* setTimeout 上限是 2^31-1 ms，超過會被 Node 當成 1 ms */
+    if (!Number.isInteger(seconds) || seconds < 0 || seconds > 2_147_483) {
+        throw new Error('[Env] COMFYUI_FREE_IDLE_SECONDS must be an integer from 0 (disabled) to 2147483')
+    }
+
+    return seconds
 }

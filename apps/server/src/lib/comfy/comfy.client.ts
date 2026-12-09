@@ -135,6 +135,11 @@ const maximumReconnectDelayMs = 5_000
  */
 const optionRequestTimeoutMs = 5_000
 
+const comfyQueueResponse = z.object({
+    queue_running: z.array(z.unknown()),
+    queue_pending: z.array(z.unknown()),
+}).loose()
+
 export class ComfyError extends Error {
     constructor(
         message: string,
@@ -147,11 +152,16 @@ export class ComfyError extends Error {
 
 export class ComfyClient {
     private readonly baseUrl: URL
+    /* Pix 閒置這麼久就請 ComfyUI 卸載模型、清節點暫存；ComfyUI 自己閒置時不會清 */
+    private readonly idleFreeMs: number
     private readonly clientId = randomUUID()
     private readonly pendingExecutions = new Map<string, PendingExecution>()
     private readonly connectionWaiters = new Set<ConnectionWaiter>()
     private socket: WebSocket | undefined
     private reconnectTimer: ReturnType<typeof setTimeout> | undefined
+    private idleFreeTimer: ReturnType<typeof setTimeout> | undefined
+    /* 新工作或 close 會換代，讓進行中的舊檢查作廢 */
+    private idleFreeGeneration = 0
     private reconnectAttempt = 0
     private connecting = false
     private started = false
@@ -161,7 +171,8 @@ export class ComfyClient {
     /* MARK: public API */
 
     constructor() {
-        const { comfyuiBaseUrl } = loadConfig()
+        const { comfyuiBaseUrl, comfyuiFreeIdleMs } = loadConfig()
+        this.idleFreeMs = comfyuiFreeIdleMs
         this.baseUrl = new URL(comfyuiBaseUrl.endsWith('/') ? comfyuiBaseUrl : `${comfyuiBaseUrl}/`)
     }
 
@@ -339,6 +350,8 @@ export class ComfyClient {
             clearTimeout(this.reconnectTimer)
             this.reconnectTimer = undefined
         }
+
+        this.cancelIdleFree()
 
         const error = new ComfyError('Comfy client closed.', 'COMFY_CLIENT_CLOSED')
 
@@ -530,6 +543,7 @@ export class ComfyClient {
             }, executionTimeoutMs),
         }
 
+        this.cancelIdleFree()
         this.pendingExecutions.set(promptId, execution)
         return execution
     }
@@ -728,6 +742,7 @@ export class ComfyClient {
 
         clearTimeout(execution.timeout)
         this.pendingExecutions.delete(execution.promptId)
+        if (this.pendingExecutions.size === 0) this.scheduleIdleFree()
 
         if (terminal.type === 'completed') {
             this.dispatchCallback(
@@ -778,6 +793,64 @@ export class ComfyClient {
 
     private reportCallbackError(name: string, error: unknown): void {
         console.error(`Comfy ${name} callback failed.`, error)
+    }
+
+    /* MARK: idle free */
+
+    private cancelIdleFree(): void {
+        this.idleFreeGeneration += 1
+        clearTimeout(this.idleFreeTimer)
+        this.idleFreeTimer = undefined
+    }
+
+    private scheduleIdleFree(): void {
+        if (!this.started || this.idleFreeMs === 0) return
+
+        this.cancelIdleFree()
+        const generation = this.idleFreeGeneration
+        this.idleFreeTimer = setTimeout(() => {
+            this.idleFreeTimer = undefined
+            void this.freeWhenIdle(generation).catch(error => {
+                console.error('Comfy idle free failed.', error)
+                if (generation === this.idleFreeGeneration) this.scheduleIdleFree()
+            })
+        }, this.idleFreeMs)
+    }
+
+    /*
+     * 盡力而為：/queue 只是當下快照，ComfyUI 會在 worker 空出來時才處理 /free 旗標，
+     * 所以外部（例如直接開 ComfyUI UI）的工作只能盡量避開。
+     */
+    private async freeWhenIdle(generation: number): Promise<void> {
+        const stale = () => generation !== this.idleFreeGeneration || this.pendingExecutions.size > 0
+        if (stale()) return
+        if (!this.isConnected()) {
+            this.scheduleIdleFree()
+            return
+        }
+
+        const queueResponse = await fetch(new URL('queue', this.baseUrl), {
+            signal: AbortSignal.timeout(optionRequestTimeoutMs),
+        })
+        const queue = comfyQueueResponse.safeParse(await readJson(queueResponse))
+        if (stale()) return
+        if (!queueResponse.ok || !queue.success) {
+            throw new ComfyError(`Comfy queue returned HTTP ${queueResponse.status}.`, 'COMFY_QUEUE_ERROR')
+        }
+        if (queue.data.queue_running.length > 0 || queue.data.queue_pending.length > 0) {
+            this.scheduleIdleFree()
+            return
+        }
+
+        const freeResponse = await fetch(new URL('free', this.baseUrl), {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ unload_models: true, free_memory: true }),
+            signal: AbortSignal.timeout(optionRequestTimeoutMs),
+        })
+        if (!freeResponse.ok) {
+            throw new ComfyError(`Comfy free returned HTTP ${freeResponse.status}.`, 'COMFY_FREE_ERROR')
+        }
     }
 
     /* MARK: history recovery */
