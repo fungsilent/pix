@@ -11,6 +11,8 @@
         "loading": "載入中…",
         "all": "全部",
         "search": "搜尋",
+        "searchPlaceholder": "搜尋…",
+        "noMatches": "沒有符合的項目",
         "detail": "詳細資料",
         "config": "參數",
         "random": "隨機",

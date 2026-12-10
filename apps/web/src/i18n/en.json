@@ -11,6 +11,8 @@
         "loading": "Loading...",
         "all": "All",
         "search": "Search",
+        "searchPlaceholder": "Search...",
+        "noMatches": "No matches",
         "detail": "Detail",
         "config": "Config",
         "random": "Random",

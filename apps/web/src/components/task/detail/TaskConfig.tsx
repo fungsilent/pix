@@ -230,6 +230,7 @@ export function TaskConfig(props: TaskConfigProps) {
                     label={t('fields.sampler')}
                     value={values().sampler}
                     options={props.data.samplerOptions()}
+                    searchable
                     disabled={!isCreate() || samplerLoading() || samplerError() || props.data.samplerOptions().length === 0}
                     onChange={onSamplerChange}
                 />
