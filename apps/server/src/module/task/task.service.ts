@@ -712,20 +712,11 @@ export const taskService = {
 
     // MARK: Option
     async samplerList(comfyClient: ComfyClient) {
-        const comfySamplers = new Set(await comfyClient.getSamplerNames())
-        const allowedSamplers = [
-            'er_sde',
-            'euler_a',
-            'dpmpp_2m_sde_gpu',
-            'euler'
-        ]
-        const availableSamplers = allowedSamplers
-            .filter(sampler => comfySamplers.has(sampler))
-            .map(sampler => ({
-                label: sampler,
-                value: sampler,
-            }))
-        return availableSamplers
+        const samplers = [...new Set(await comfyClient.getSamplerNames())]
+        return samplers.map(sampler => ({
+            label: sampler,
+            value: sampler,
+        }))
     },
 
     async loraList(comfyClient: ComfyClient) {
