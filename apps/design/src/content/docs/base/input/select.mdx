@@ -1,6 +1,6 @@
 ---
 title: Select
-description: 從固定清單挑一個值：closed／focus／open、選項 badge、停用。
+description: 從固定清單挑一個值：closed／focus／open、搜尋、選項 badge、停用。
 sidebar:
     order: 4
 ---
@@ -17,6 +17,9 @@ import Rules from '@pix/blueprint/components/Rules.astro'
 <State component="select" state="focus" label="focus" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
 <State component="select" state="open" label="open · highlighted + selected" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
 <State component="select" state="open-long" label="open · long list scrolls (max 320px)" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
+<State component="select" state="search" label="search · just opened" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
+<State component="select" state="search-filtered" label="search · filtered" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
+<State component="select" state="search-no-match" label="search · no match" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
 <State component="select" state="badge-warning" label="with badge · warning" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
 <State component="select" state="badge-danger" label="with badge · danger" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
 <State component="select" state="open-badge" label="open · option badges" frame="overflow-hidden rounded-lg border border-line-subtle bg-surface p-4" />
@@ -29,10 +32,11 @@ import Rules from '@pix/blueprint/components/Rules.astro'
 <ul class="ds-rules">
 <Rule component="select" id="trigger">Trigger 與 text-field 同規格（`h-7`、field 底與邊框、focus／停用相同），右側 15px ChevronDown 用 `text-fg-secondary`；值過長時 truncate。</Rule>
 <Rule component="select" id="list">展開清單是浮在 trigger 下方 `mt-1` 的 `bg-elevated` 層：`border-line rounded-md p-1 shadow-xl`，寬度至少等於 trigger。清單浮在最上層，不會被所在卡片或面板切掉；高度上限是「視窗內剩餘空間」與 320px 取小者，超過就在清單內捲動（細捲軸），下方空間不夠時改往上展開。項目 `h-8 rounded px-2 text-xs`；鍵盤／滑鼠 highlight 用 `bg-accent/20`，目前值在右側顯示 13px accent 勾；清單本身拿到焦點時不畫焦點外框（highlight 已標示位置）。</Rule>
-<Rule component="select" id="keyboard">鍵盤：清單收起時 ←／→ 直接換成上一個／下一個選項、不展開；↑／↓、Enter、Space 展開清單並停在目前值；打字跳到第一個以該字開頭的選項。展開後 ↑／↓ 移動 highlight，Enter 選取，Esc 收起。</Rule>
+<Rule component="select" id="keyboard">鍵盤：清單收起時 ←／→ 直接換成上一個／下一個選項、不展開；↑／↓、Enter、Space 展開清單並停在目前值；打字跳到第一個以該字開頭的選項（有搜尋時改為展開並把字輸入搜尋欄）。展開後 ↑／↓ 移動 highlight，Enter 選取，Esc 收起；有搜尋時 ←／→ 只在搜尋欄內移動游標。</Rule>
+<Rule component="select" id="search">選項多到要捲動才找得到時（如 Sampler）在清單頂部加搜尋欄，短清單不加。搜尋欄用 text-field search 規格，放在清單內 `p-1` 的固定列，以 `border-line-subtle` 與下方選項分隔，不隨選項捲動；320px 高度上限包含這一列。展開時焦點直接在搜尋欄（trigger 保留 accent 邊框、不畫 ring），highlight 停在目前值；輸入後即時篩選（不分大小寫、名稱包含即符合，保持原順序），highlight 移到第一個結果。沒有結果時顯示一行 muted `No matches`，Enter 不做事。收起後清空搜尋字。</Rule>
 <Rule component="select" id="option-badge">選項可帶一個 badge（L0 Badge，`h-5`），trigger 與清單同時顯示，用來標示仍被引用但已不正常的值：warning 標 `archived`、danger 標 `missing`。值本身照常顯示，讓使用者知道原本選的是什麼。</Rule>
 <Rule component="select" id="error">錯誤同 text-field：trigger 加左側紅邊，下方放 danger hint。值已失效但仍被引用時用 option badge 標示，不算欄位錯誤。</Rule>
-<Rule component="select" id="no-groups">選項在清單中不用分組或說明行；需要搜尋或預覽的挑選改用 dialog。</Rule>
+<Rule component="select" id="no-groups">選項在清單中不用分組或說明行；只靠名稱找的長清單用搜尋；需要預覽、多選或說明的挑選改用 dialog。</Rule>
 </ul>
 
 </Rules>
