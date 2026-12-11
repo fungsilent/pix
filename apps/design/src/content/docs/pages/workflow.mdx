@@ -106,6 +106,8 @@ Workflow 頁最右欄：Bar 的 Save，下面依序是 workflow-info 與 workflo
 <State component="workflow-detail" state="saved" label="saved · nothing to save" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="workflow-detail" state="unused" label="saved · no task uses it" description="沒有 task 使用時，破壞性按鈕是 Delete。" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="workflow-detail" state="modified" label="modified · Save enabled" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="workflow-detail" state="revision-open" label="revision menu open" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="workflow-detail" state="old-revision" label="viewing an older revision · Save restores it" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="workflow-detail" state="saving" label="saving" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="workflow-detail" state="issues" label="modified · mapping issues" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="workflow-detail" state="new" label="create draft" frame="w-max flex h-[560px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
@@ -125,7 +127,7 @@ Workflow 頁最右欄：Bar 的 Save，下面依序是 workflow-info 與 workflo
 <ul class="ds-rules">
 <Rule component="workflow-detail" id="column">Workflow 頁最右欄，固定寬 480px（Mapping 三欄表格放得下常見節點名的寬度，其餘留給 graph-editor）、`bg-surface`；頂端 L0 Bar 標題「Detail」，下方可捲動內容（`px-4 pb-5 gap-3`）依序放 workflow-info、分隔線、workflow-mapping。Graph 不屬於本欄，在中欄 graph-editor。</Rule>
 <Rule component="workflow-detail" id="three-columns">頁面三欄並排：workflow-list（200px）→ graph-editor（彈性）→ workflow-detail（480px）；整頁最窄 1060px，更窄時整頁水平捲動而不擠壓欄寬。</Rule>
-<Rule component="workflow-detail" id="bar-actions">Bar 右側（有選取時）只有 Save。Save 是 bar 尺寸的 accent solid、semibold；沒有修改、儲存中、載入中、版本衝突、名稱空白、graph 無法解析或 mapping 有問題時停用（`opacity-60`），儲存中文案換成「Saving」。</Rule>
+<Rule component="workflow-detail" id="bar-actions">Bar 右側（有選取時）只有 Save。Save 是 bar 尺寸的 accent solid、semibold；正在查看舊版時即使沒修改也可按（會還原成新的 latest）。沒有修改、儲存中、載入中、版本衝突、名稱空白、graph 無法解析或 mapping 有問題時停用（`opacity-60`），儲存中文案換成「Saving」。</Rule>
 <Rule component="workflow-detail" id="issue-chip">名稱必填、graph 解析、mapping 失效與儲存失敗都進 Header 的 Issue chip，來源分別標 Name／Graph／Mapping／Save；Workflow detail 本身不放 chip，只靠欄位標記（例如 missing Badge）與 Save 停用表示。清單讀取失敗由 Opening screen 顯示。</Rule>
 <Rule component="workflow-detail" id="archived">封存的 workflow 整欄唯讀：Save 換成 muted 文字「Read-only · archived」，workflow-info 名稱與 workflow-mapping 全部 disabled。</Rule>
 <Rule component="workflow-detail" id="deleted">選取的 workflow 被其他客戶端刪除時，有未儲存修改就保留草稿。Bar 顯示「Read-only · deleted」，內容提示可到 API JSON 複製草稿，並保留唯讀的 Info 與 Mapping。這個狀態沒有 Save、Delete 或 Retry。沒有未儲存修改時選取清單第一項，清單為空時回到 Opening screen。</Rule>
@@ -139,9 +141,11 @@ Workflow 頁最右欄：Bar 的 Save，下面依序是 workflow-info 與 workflo
 
 <ul class="ds-rules">
 <Rule component="workflow-info" id="position">位於 workflow-detail 最上方，沒有自己的區段標題；結構對應 task-info：identity 在上、破壞性動作放最下面。</Rule>
-<Rule component="workflow-info" id="rows">兩列 label／value grid（label 欄 74px、`gap-3`）：Name 是 L0 inline editable（文字框＋鉛筆按鈕），Revision 是唯讀文字。</Rule>
+<Rule component="workflow-info" id="rows">兩列 label／value grid（label 欄 74px、`gap-3`）：Name 是 L0 inline editable（文字框＋鉛筆按鈕），Revision 是 150px 寬的 L0 Select（見 revision-select）。</Rule>
+<Rule component="workflow-info" id="revision-select">Revision Select 列出保留中的版本，由新到舊，每項是版號加一個 Badge：目前版本是 info Badge「latest」（要一眼認出），舊版是 neutral Badge 寫出使用它的 task 數「2 tasks」；Select 的值也照同樣格式。只有目前版本與仍被 task 使用的版本會保留，沒有其他版本時清單只有 latest 一項。已刪除的 workflow 沒有版本可選，維持唯讀文字；新建 draft 沒有版本，不顯示 Select 也不顯示版號，只有「Draft」Badge；Server 不可用時 Select 停用；封存的 workflow 照樣可切換查看。</Rule>
+<Rule component="workflow-info" id="revision-switch">切到舊版時，graph-editor 與 workflow-mapping 換成該版內容，Name 不變（名稱不分版本）。舊版照樣可以修改；Save 以目前內容建立新的 latest（等於還原舊版），內容與 latest 相同時不產生新版號。有未儲存修改時切換版本，先以 workflow-confirm-dialog 確認捨棄。</Rule>
 <Rule component="workflow-info" id="name-trim">名稱提交時去頭尾空白並截到 120 字；空值顯示 placeholder「Untitled」。</Rule>
-<Rule component="workflow-info" id="revision-badge">Revision 旁的 Badge：新建 draft 顯示「Draft」、有未儲存修改顯示「Unsaved」，一律 neutral。新建（尚未存過）顯示「—」並改 muted 色，且不出現破壞性按鈕。</Rule>
+<Rule component="workflow-info" id="revision-badge">Revision 旁的 Badge：新建 draft 顯示「Draft」、有未儲存修改顯示「Unsaved」，一律 neutral。剛切到舊版、尚未修改時不算未儲存修改，不帶 badge。新建（尚未存過）的 Revision 只放「Draft」Badge，沒有版號文字，且不出現破壞性按鈕。</Rule>
 <Rule component="workflow-info" id="destructive-button">破壞性按鈕是滿寬的 L0 Button soft danger，文案依用量：仍有 task 使用且未封存 →「Archive workflow」；沒有 task 使用或已封存 →「Delete workflow」。點下後一律先開確認 dialog。</Rule>
 <Rule component="workflow-info" id="archived-name">封存後名稱改成 disabled 外觀，不可編輯；刪除鈕仍可用。Server 不可用時名稱同樣 disabled，破壞性按鈕停用（L0 Button disabled：`opacity-60`）。</Rule>
 <Rule component="workflow-info" id="pending">確認 dialog 送出後、結果回來前，此處的破壞性按鈕以 L0 Button disabled 停用、文案不變；進行中文案（「Archiving...」／「Deleting...」）只出現在確認 dialog 的確認鈕上。</Rule>
@@ -165,10 +169,11 @@ Workflow 頁最右欄：Bar 的 Save，下面依序是 workflow-info 與 workflo
 
 ## Confirm dialog
 
-封存或刪除 workflow 前的確認。
+封存或刪除 workflow、或切換版本會捨棄未儲存修改時的確認。
 
 <Gallery min="520px">
 <State component="workflow-confirm-dialog" state="workflow-archive" label="workflow · archive" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="workflow-confirm-dialog" state="workflow-revision-discard" label="switch revision · discard unsaved edits" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="workflow-confirm-dialog" state="workflow-delete-error" label="workflow · delete · error" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="workflow-confirm-dialog" state="workflow-archived-pending" label="workflow · already archived · pending" frame="relative h-[300px] overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 </Gallery>
@@ -181,6 +186,7 @@ Workflow 頁最右欄：Bar 的 Save，下面依序是 workflow-info 與 workflo
 <Rule component="workflow-confirm-dialog" id="width-error">刪除／封存類寬 `w-[420px]`；失敗時用 L0 Dialog 的錯誤條；footer 只放 Cancel（soft neutral）與確認鈕（soft danger），尺寸依 L0 Dialog footer。</Rule>
 <Rule component="workflow-confirm-dialog" id="pending">確認進行中依 L0 Dialog pending：兩顆按鈕都用 L0 Button 停用樣式，確認鈕文案換成「Archiving...」或「Deleting...」。</Rule>
 <Rule component="workflow-confirm-dialog" id="close-on-success">失敗時 dialog 保持開啟並在 footer 顯示錯誤；成功才關閉。</Rule>
+<Rule component="workflow-confirm-dialog" id="revision-discard">切換版本時有未儲存修改：標題「Discard unsaved changes?」，說明寫出要切到的版號，body 是 workflow 名稱；確認鈕「Discard」（soft danger），Cancel 留在原版本與修改。沒有 pending 與錯誤狀態。</Rule>
 <Rule component="workflow-confirm-dialog" id="archive-or-delete">Workflow 仍有 task 使用時只能封存（說明寫出使用數，封存後離開 generate 選單、既有 task 照常）；沒有 task 使用才真正刪除；已封存的 workflow 要等所有 task 都不再使用才刪得掉，說明寫出剩下幾個。</Rule>
 </ul>
 

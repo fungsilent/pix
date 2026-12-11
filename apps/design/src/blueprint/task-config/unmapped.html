@@ -1,0 +1,51 @@
+<section class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-1 py-1">
+                                <h3 class="m-0 flex items-center gap-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-fg-title">Config</h3>
+                            </div>
+                            <div class="contents">
+                                <div class="relative min-w-0">
+                                    <div class="flex min-w-0 flex-col gap-1.5">
+                                        <label class="text-xs leading-none text-fg-muted">Workflow Template</label>
+                                        <div>
+                                            <button type="button" class="flex h-7 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-field-border bg-field px-3 text-left text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted">
+                                                <span class="flex min-w-0 flex-1 items-center gap-1.5"><span class="min-w-0 truncate">Anima · Upscale 2×</span><span class="inline-grid h-5 shrink-0 place-items-center whitespace-nowrap rounded-md bg-info-soft text-info-fg px-2 text-[0.72rem] font-medium leading-none"><span class="block [text-box:trim-both_cap_alphabetic]">latest</span></span></span>
+                                                <span class="shrink-0 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="relative min-w-0">
+                                    <div class="flex min-w-0 flex-col gap-1.5">
+                                        <label class="text-xs leading-none text-fg-muted">Seed</label>
+                                        <div class="flex min-w-0 items-center gap-2">
+                                            <div class="relative flex min-w-0 flex-1 items-center">
+                                                <input type="text" readonly value="" placeholder="Random" class="h-7 w-full min-w-0 rounded-md border border-field-border bg-field px-3 text-xs leading-none text-fg outline-none placeholder:text-fg-muted focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted" />
+                                            </div>
+                                            <div class="shrink-0">
+                                                <button type="button" disabled class="flex size-7 items-center justify-center gap-2 rounded-md border border-transparent bg-elevated p-0 text-xs text-fg-secondary opacity-60 outline-none hover:bg-elevated-hover focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="grid min-w-0 grid-cols-2 gap-2">
+                                    <div class="relative min-w-0"><div class="flex min-w-0 flex-col gap-1.5"><label class="text-xs leading-none text-fg-muted">Steps</label><input type="number" readonly value="30" class="number-input h-7 min-w-0 rounded-md border border-field-border bg-field px-3 text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted" /></div></div>
+                                    <div class="relative min-w-0"><div class="flex min-w-0 flex-col gap-1.5"><label class="text-xs leading-none text-fg-muted">CFG</label><input type="number" readonly value="6.5" class="number-input h-7 min-w-0 rounded-md border border-field-border bg-field px-3 text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted" /></div></div>
+                                </div>
+                                <div class="grid min-w-0 grid-cols-2 gap-2">
+                                    <div class="relative min-w-0"><div class="flex min-w-0 flex-col gap-1.5"><label class="text-xs leading-none text-fg-muted">Width</label><input type="number" readonly disabled value="" class="bg-[repeating-linear-gradient(-45deg,var(--pix-prompt-hatch-low)_0_7px,var(--pix-prompt-hatch-high)_7px_10px)] bg-[length:14.1421px_14.1421px] number-input h-7 min-w-0 rounded-md border border-field-border bg-field px-3 text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted" /></div></div>
+                                    <div class="relative min-w-0"><div class="flex min-w-0 flex-col gap-1.5"><label class="text-xs leading-none text-fg-muted">Height</label><input type="number" readonly disabled value="" class="bg-[repeating-linear-gradient(-45deg,var(--pix-prompt-hatch-low)_0_7px,var(--pix-prompt-hatch-high)_7px_10px)] bg-[length:14.1421px_14.1421px] number-input h-7 min-w-0 rounded-md border border-field-border bg-field px-3 text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted" /></div></div>
+                                </div>
+                                <div class="relative min-w-0"><div class="flex min-w-0 flex-col gap-1.5"><label class="text-xs leading-none text-fg-muted">Batch</label><input type="number" readonly disabled value="" class="bg-[repeating-linear-gradient(-45deg,var(--pix-prompt-hatch-low)_0_7px,var(--pix-prompt-hatch-high)_7px_10px)] bg-[length:14.1421px_14.1421px] number-input h-7 min-w-0 rounded-md border border-field-border bg-field px-3 text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted" /></div></div>
+                                <div class="relative min-w-0">
+                                    <div class="flex min-w-0 flex-col gap-1.5">
+                                        <label class="text-xs leading-none text-fg-muted">Sampler</label>
+                                        <div>
+                                            <button type="button" class="flex h-7 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-field-border bg-field px-3 text-left text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted">
+                                                <span class="flex min-w-0 flex-1 items-center gap-1.5"><span class="min-w-0 truncate">dpmpp_2m_sde_gpu</span></span>
+                                                <span class="shrink-0 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>

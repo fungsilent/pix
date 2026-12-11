@@ -239,6 +239,7 @@ Generate 工作區頂端的 prompt 編輯區：Positive／Negative 兩段 editor
 <State component="prompt-panel" state="splitter-hover" label="splitter between sections · hover" frame="*:border-b-0 w-full overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="prompt-panel" state="submitting" label="submitting · negative hidden" frame="*:border-b-0 w-full overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="prompt-panel" state="loading" label="loading" frame="*:border-b-0 w-full overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
+<State component="prompt-panel" state="unmapped" label="negative unmapped" frame="*:border-b-0 w-full overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 <State component="prompt-panel" state="issues" label="blocked · Generate disabled" frame="*:border-b-0 w-full overflow-hidden rounded-lg border border-line-subtle bg-canvas" />
 </Gallery>
 
@@ -254,6 +255,7 @@ Generate 工作區頂端的 prompt 編輯區：Positive／Negative 兩段 editor
 <Rule component="prompt-panel" id="gutter">Gutter 由左而右是行號（24px，右側內距 4px，以兩位數設計；超過 99 行時隨位數自動加寬；往下拖曳可把多行建成新 group）與 group 名稱欄（128px，規則見 prompt-group-cell）。</Rule>
 <Rule component="prompt-panel" id="gutter-toggle">標題「Prompt」後、Positive／Negative 切換前的 28px ghost 鈕（ListOrdered icon）切換兩段的 gutter；放在左側、靠近 gutter，與右側的 Generate 分開：顯示時用 selected 樣式；隱藏時文字用滿整行寬度，停用 group 的斜線紋與停用 token 的底線照常顯示，也不改用其他方式顯示 group 名稱。預設隱藏，狀態記在本機，與手機版的 Gutter 切換是同一個設定。</Rule>
 <Rule component="prompt-panel" id="disabled-group">停用的 group：行文字降為 `fg-secondary`，並由一整塊跨行的斜線紋蓋住。停用的 token：`fg-muted` 加 1px 實線底線（offset 4px），無背景；在停用 group 裡文字色跟隨整組，底線保留。</Rule>
+<Rule component="prompt-panel" id="unmapped">沒 mapping 的段落：editor 換成停用外觀（`bg-disabled`、`border-line-subtle`）並鋪斜線紋、內容空白、不能輸入，gutter 照常可切換但不顯示 group；Positive／Negative 顯示切換與分高拖曳照常。Generate 不受影響。</Rule>
 <Rule component="prompt-panel" id="loading">Loading 時每段 editor 整塊蓋 skeleton，整個內容區不可互動，Bar 保留。</Rule>
 </ul>
 
@@ -394,6 +396,8 @@ Task 詳細面板的 Image 區：img2img／inpaint 的參考圖、遮罩與 deno
 <State component="reference-image" state="empty" label="empty" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="dragging" label="dragging a file" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="rejected" label="rejected file" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="reference-image" state="reference-unmapped" label="reference unmapped" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="reference-image" state="mask-unmapped" label="mask unmapped" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="loading" label="loading (cold)" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="read-only" label="read-only · reference" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="reference-image" state="read-only-mask" label="read-only · mask overlay" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
@@ -410,8 +414,9 @@ Task 詳細面板的 Image 區：img2img／inpaint 的參考圖、遮罩與 deno
 <Rule component="reference-image" id="mask">有參考圖時，來源列（沒有來源列就是圖框）下方有一顆全寬外框按鈕「Paint mask」（Brush 圖示），開啟 mask editor。已有遮罩時改為「Edit mask」，右側並排 28px 清除鈕（Trash，hover 轉 danger），清除不另外確認。唯讀模式保留圖框內的預覽切換。</Rule>
 <Rule component="reference-image" id="mask-preview">已有遮罩時，圖框左上角顯示 24px 高的「MASK」切換鈕，使用 Eye 圖示。預設為 glass 樣式，顯示參考圖與 `bg-accent/50` 疊圖。按下後，按鈕以實色 accent 顯示選中，圖框等比顯示黑白遮罩圖。白色為重繪區，黑色為保留區。再次按下回到疊圖，換參考圖或遮罩後也回到疊圖。Generate 與 Compare 的切換行為相同。</Rule>
 <Rule component="reference-image" id="mask-lifecycle">遮罩跟著參考圖走：換參考圖或移除參考圖時遮罩一併清掉；從既有 task 開 draft 時遮罩與參考圖一起帶入。有遮罩就是 inpaint，沒有就是 img2img，不另設模式切換。</Rule>
-<Rule component="reference-image" id="denoise">Denoise 只在有參考圖時出現：Slider 與 64px 寬的窄數字欄並排（數字欄不顯示標籤），範圍 0–1、step 0.05。0 只在比例不同、會補邊時有用：只補畫多出的邊，原圖區不重繪。唯讀模式兩者都停用。</Rule>
+<Rule component="reference-image" id="denoise">Denoise 只在有參考圖時出現：Slider 與 64px 寬的窄數字欄並排（數字欄不顯示標籤），範圍 0–1、step 0.05。0 只在比例不同、會補邊時有用：只補畫多出的邊，原圖區不重繪。唯讀模式兩者都停用。沒 mapping 時有參考圖仍出現，但 Slider 停用、只留軌道（不顯示數值與把手），數字欄空白並鋪斜線紋。</Rule>
 <Rule component="reference-image" id="empty">沒有參考圖時，可編輯模式顯示虛線 drop zone（hover 換底色，拖曳中轉 accent 外框、accent 淡底與 accent 文字）與虛線外框的「Search image library」；唯讀模式顯示 `bg-active` 虛線框與「No reference image.」。</Rule>
+<Rule component="reference-image" id="unmapped">參考圖沒 mapping：drop zone 換成同尺寸的停用框（`bg-disabled`、`border-line-subtle`、斜線紋，內容空白），「Search image library」換成停用外觀並鋪斜線紋；已選的參考圖不顯示，Denoise 也不出現。遮罩沒 mapping 而參考圖有：參考圖照常顯示，「Paint mask」換成停用外觀並鋪斜線紋，已有的遮罩不疊圖、沒有 MASK 切換。唯讀模式沒用到時與沒有參考圖相同，顯示「No reference image.」。</Rule>
 <Rule component="reference-image" id="file-types">只接受 PNG 與 JPEG，改了副檔名的其他檔案同樣拒收；拒收時在區塊底部加一行提示（11px `text-danger-fg` 警告三角，文字 `text-fg`）：型別不符為「Use a PNG or JPEG image.」，其他為「That file cannot be used as a reference image.」。</Rule>
 <Rule component="reference-image" id="loading">Loading 時逐塊蓋 skeleton（圖框內整塊覆蓋），整段不可互動。</Rule>
 </ul>
@@ -427,20 +432,27 @@ Task 詳細面板的 Config 區：workflow、seed、步數、尺寸、批次與 
 <State component="task-config" state="draft" label="draft" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-config" state="reference" label="with reference image" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-config" state="archived" label="archived workflow" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="task-config" state="old-revision" label="several revisions · task from Rev 3" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="task-config" state="revision-open" label="revision menu open" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="task-config" state="unmapped" label="unmapped · size and batch" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-config" state="option-error" label="workflow / sampler unavailable" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-config" state="loading" label="loading" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-config" state="read-only" label="read-only" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="task-config" state="read-only-unmapped" label="read-only · unused seed, steps, sampler" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 </Gallery>
 
 <Rules component="task-config">
 
 <ul class="ds-rules">
 <Rule component="task-config" id="order">Task 詳細面板的 Config 區，欄位順序固定：Workflow Template、Seed、Steps｜CFG、Width｜Height、Batch、Sampler。成對欄位兩欄並排、間距 8px。</Rule>
-<Rule component="task-config" id="modes">可編輯模式全部可改；唯讀模式全部停用，Seed 也不顯示還原鈕。</Rule>
+<Rule component="task-config" id="modes">可編輯模式全部可改（沒 mapping 的欄位除外，見 generate-screen unmapped）；唯讀模式全部停用，Seed 也不顯示還原鈕。</Rule>
 <Rule component="task-config" id="seed">Seed 欄留空代表隨機：placeholder 是來源 task 的 seed，新 draft 則是「Random」。來自 task 的草稿也用來源 task 的 seed。右側還原鈕把來源 seed 填回欄位，只在有來源 seed 時可按；沒有來源 seed 時停用，外觀依 L0 Button disabled。</Rule>
 <Rule component="task-config" id="size-step">Width、Height 只接受 8 的倍數，範圍 64–4096：上下鍵與滾輪每次加減 8；輸入其他值，確認時（Enter 或離開欄位）改成最接近的 8 的倍數，剛好在中間時往上（900 → 904）。從既有 task 建立草稿時，不是 8 的倍數的尺寸同樣先對齊；唯讀模式照原值顯示。</Rule>
 <Rule component="task-config" id="reference-size">有參考圖時 Width、Height 照樣可編輯。選入參考圖時兩欄自動填入參考圖尺寸（同樣對齊 8 的倍數），之後可自行改；比例與參考圖不同時，參考圖置中、多出的邊由生成補畫。可編輯模式下，各種生成模式都可以設定 Batch。</Rule>
-<Rule component="task-config" id="archived">目前選的是已封存的 workflow 時，Select 值後面加 warning Badge「archived」；其他時候不出 badge。</Rule>
+<Rule component="task-config" id="unmapped">沒 mapping 的欄位：輸入框空白、Select 不顯示值；Seed 不顯示 placeholder，還原鈕停用。成對欄位各自判斷，另一欄照常。</Rule>
+<Rule component="task-config" id="revision">所選 workflow 保留兩個以上版本、且可編輯時，Workflow Template 右側並排一個 120px 的 Revision Select（間距 8px），選項與 workflow-info revision-select 相同：版號加 Badge，目前版本 info「latest」，舊版 neutral task 數；此時 Template 的值不帶版本 Badge。只有一個版本、或唯讀模式時沒有 Revision Select，Template 佔滿整列，值後面帶版本 Badge：目前版本 info「latest」，較舊版本 neutral「Rev 3」。Template 選單的選項不帶版本 badge。</Rule>
+<Rule component="task-config" id="revision-choice">版本可自由選擇，送出時用所選版本生成。新草稿與換 workflow 時預設 latest；從 task 帶入時是該 task 的版本，之後修改其他欄位不會改變版本。換版本時欄位是否有用到跟著所選版本（見 generate-screen unmapped），欄位值保留。所選版本在送出前已不存在（最後一個用到它的 task 被刪除）時，送出失敗並提示，Revision 切回 latest。</Rule>
+<Rule component="task-config" id="archived">目前選的是已封存的 workflow 時，版本 Badge 後面再加 warning Badge「archived」。</Rule>
 <Rule component="task-config" id="option-error">Workflow 或 Sampler 清單載入失敗或為空時，只把該 Select 停用並清空值；錯誤訊息與 Retry 由 Header 的 Issue chip 顯示，不寫在欄位下方。</Rule>
 <Rule component="task-config" id="loading">Loading 以欄位為單位：欄位名稱保留，只在底部 28px 的控制項位置蓋 skeleton，整段不可互動。</Rule>
 </ul>
@@ -455,6 +467,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <State component="task-lora" state="items" label="2 items" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-lora" state="remove-hover" label="remove button hover" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-lora" state="empty" label="empty" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
+<State component="task-lora" state="unmapped" label="unmapped" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-lora" state="loading" label="loading (cold)" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-lora" state="read-only" label="read-only · 2 items" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
 <State component="task-lora" state="read-only-empty" label="read-only · empty" frame="w-[380px] max-w-full overflow-hidden rounded-lg border border-line-subtle bg-surface px-4 pt-1 pb-5" />
@@ -468,6 +481,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <Rule component="task-lora" id="remove">移除鈕是 24px ghost 圖示鈕，平時 muted，hover 才轉 danger 淡底與 danger 文字，平時不搶眼。</Rule>
 <Rule component="task-lora" id="select">可編輯模式底部是全寬 accent soft「Select LoRA」，開啟 LoRA 選擇 dialog；唯讀模式沒有移除鈕與 Select LoRA，名稱降為 `fg-secondary`，Slider 半透明、數字欄走停用欄位外觀。</Rule>
 <Rule component="task-lora" id="empty">沒有 LoRA 時只顯示一行 muted 提示「No LoRA selected.」，兩種模式相同。</Rule>
+<Rule component="task-lora" id="unmapped">沒 mapping 時不顯示 LoRA 卡片，也不顯示「No LoRA selected.」；Select LoRA 換成停用欄位外觀（`bg-disabled`、`border-line-subtle`、muted 文字）並鋪斜線紋，無 hover。唯讀模式沒有按鈕，整段只剩標題。</Rule>
 <Rule component="task-lora" id="loading">Loading 時每張卡、提示與按鈕各自整塊蓋 skeleton（卡片的 skeleton 跟卡片同為圓角 8px），整段不可互動。</Rule>
 </ul>
 
@@ -658,6 +672,7 @@ Task 詳細面板的 LoRA 區：已選 LoRA 的清單與 weight。
 <Rule component="generate-screen" id="workspace">工作區 Prompt panel 在上、Image stage 填滿剩餘高度；Stage 永遠存在，沒有圖時顯示自己的空狀態，不收掉。</Rule>
 <Rule component="generate-screen" id="browser">Task browser 取代 Task list 的清單欄與工作區，左側直條與右側 Task detail 都保留，選取的 task 兩邊同步。</Rule>
 <Rule component="generate-screen" id="browser-toolbar">Task browser 的篩選、搜尋與勾選都在工具列；各篩選下的卡片組成、空狀態文案與批次操作見 L1 Task browser，控制列的 browser 選單可逐一切換。</Rule>
+<Rule component="generate-screen" id="unmapped">欄位是否可用由所顯示 workflow 版本有沒有 mapping 決定：可編輯模式看 task-config 所選的版本（見 task-config revision-choice），唯讀模式看該 task 生成時的版本。適用所有生成欄位（prompt 兩段、Seed、Steps、CFG、Sampler、Width、Height、Batch、Denoise、LoRA），不分 workflow 種類：沒 mapping 就停用、顯示空白並鋪斜線紋（與 prompt 停用 group 同一套紋路 `prompt-hatch`），不加說明文字；斜線紋只代表「workflow 不用」，一般停用與唯讀模式維持原本灰底。可編輯模式下欄位值仍保留，換到有 mapping 的 workflow 時原值回來；送出時只記錄有 mapping 的欄位。唯讀模式中 task 沒用到的欄位同樣空白。從 task 帶入表單時，它沒用到的欄位填新草稿的預設值，不沿用先前表單的值，也不從其他資料推算。參考圖與遮罩同樣適用：沒 mapping 時已選的圖保留在表單、不送出，換回有 mapping 的 workflow 時回來（外觀見 reference-image unmapped）。</Rule>
 <Rule component="generate-screen" id="overlays">Image viewer、mask editor、LoRA／參考圖 picker 與刪除確認 dialog 蓋住疊加層區域（Desktop 標題列以下，見 App），關閉後回到原本狀態；Task browser 點卡片縮圖開的也是同一個 Image viewer。</Rule>
 <Rule component="generate-screen" id="narrow">視窗變窄時先隱藏 Task detail（寬度 &lt; 980px），再隱藏 Task list（&lt; 720px），工作區永遠保留；寬度 &lt; 640px 改用 [Generate · Mobile](/pages/generate-mobile/) 的版面。</Rule>
 </ul>
