@@ -54,6 +54,16 @@ export function useWorkflowDetailQuery(workflowId: Accessor<string | null>) {
     })
 }
 
+export function useFetchWorkflowRevision() {
+    const queryClient = useQueryClient()
+
+    return (request: WorkflowApi.GetWorkflowRevisionRequest) => queryClient.fetchQuery({
+        queryKey: workflowKeys.revision(request),
+        queryFn: () => workflowApi.revision(request),
+        staleTime: Infinity,
+    })
+}
+
 export function useCreateWorkflowMutation() {
     const queryClient = useQueryClient()
 

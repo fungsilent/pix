@@ -30,6 +30,7 @@ export function createGenerateTaskSelection() {
         task: acceptedTask,
         sourceTask: () => generateSession.state.selectedTaskId === undefined ? sourceTaskQuery.data : undefined,
         selectionLoaded: generateSession.isSelectionLoaded,
+        isFieldMapped: generateSession.isFieldMapped,
         retry: () => void taskDetailQuery.refetch(),
     })
 

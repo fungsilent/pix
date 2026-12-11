@@ -87,10 +87,10 @@ completion transaction and may use `taskService`; the dependency never reverses.
 REST routes and execution call sites load canonical snapshots for publication.
 The Workflow domain owns the reused Workflow summary projection.
 
-Task creation loads one complete Workflow model, persists its ID and revision,
-and passes that same model into generation. A later Workflow update cannot change
-the prompt for the created Task. The model is process-local; legacy revision-zero
-tasks remain of unknown revision and are not backfilled by this flow.
+Task creation loads one complete Workflow model (the current revision, or a kept
+older revision the request names), persists its ID and revision, and passes that
+same model into generation. A later Workflow update cannot change
+the prompt for the created Task. Every Task references a stored revision.
 
 Workflow mapping validation runs inside create/update before writes. Update
 validates before lookup, archive, and revision checks, preserving mapping-error
@@ -98,6 +98,12 @@ precedence. Failed validation produces no mutation event.
 
 Workflow saves and bundled seed updates advance the revision only when the graph
 or mappings change. Seeding is an explicit database maintenance command.
+
+`workflows` holds identity and the current revision number; each revision's graph
+and mappings live immutably in `workflow_revisions`. A revision is kept only while
+it is current or referenced by a task (`tasks` → `workflow_revisions` restricts
+deletion). Workflow saves and every task deletion prune the rest in the same
+transaction or batch; deleting a Workflow cascades its revisions.
 
 Generation status helpers return guarded-write outcomes; execution publishes only
 successful state changes, including preflight failures. On completion, image

@@ -122,9 +122,9 @@
             "VALIDATION_ERROR": "The server rejected the request as invalid.",
             "WORKFLOW_ARCHIVED": "This workflow is archived and cannot be used.",
             "WORKFLOW_MAPPING_INVALID": "Some workflow bindings do not resolve against this graph.",
-            "WORKFLOW_MASK_UNSUPPORTED": "This workflow does not support inpainting. Choose another workflow or clear the mask.",
             "WORKFLOW_NOT_FOUND": "That workflow is gone. The list has been refreshed — pick one and try again.",
-            "WORKFLOW_REVISION_CONFLICT": "This workflow changed elsewhere. Reload it before saving again."
+            "WORKFLOW_REVISION_CONFLICT": "This workflow changed elsewhere. Reload it before saving again.",
+            "WORKFLOW_REVISION_NOT_FOUND": "That workflow revision is gone. Switched to the latest — check the fields and try again."
         },
         "validation": {
             "maxCharacters": "Must be {{maximum}} characters or less.",
@@ -452,6 +452,15 @@
             "Latent": "Latent",
             "Prompt": "Prompt",
             "Other": "Other"
+        },
+        "revision": {
+            "latest": "latest",
+            "short": "Rev {{revision}}",
+            "tasks_one": "{{count}} task",
+            "tasks_other": "{{count}} tasks",
+            "discardTitle": "Discard unsaved changes?",
+            "discardDescription": "Switching to revision {{revision}} discards the edits you have not saved.",
+            "discard": "Discard"
         }
     },
     "compare": {

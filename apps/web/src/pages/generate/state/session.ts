@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { useProjectListQuery } from '#/data/project/project.query'
 import { subscribeTasksRemoved } from '#/data/task/task.event'
 import { useCreateTaskMutation } from '#/data/task/task.query'
-import { useRefreshWorkflowList } from '#/data/workflow/workflow.query'
+import { useRefreshWorkflowList, useWorkflowDetailQuery, useWorkflowListQuery } from '#/data/workflow/workflow.query'
 import { ApiError } from '#/lib/api-client'
 import { readStorage, storageKeys, writeStorage } from '#/lib/storage'
 import { createStore } from '#/lib/store'
@@ -23,7 +23,7 @@ import { toSubmitIssue, toValidationIssues } from '#/pages/generate/issue'
 import { createPromptLayout } from '#/pages/generate/state/prompt-layout'
 import { createReferenceImage } from '#/pages/generate/state/reference-image'
 
-import type { TaskApi } from '@pix/shared'
+import type { GeneratorField, TaskApi } from '@pix/shared'
 import type { ProjectScope, TaskFeedFilter } from '#/data/task/task.query'
 import type { GenerateValues } from '#/pages/generate/form'
 import type { GenerateIssue } from '#/pages/generate/issue'
@@ -150,6 +150,7 @@ function createGenerateSession() {
     // MARK: Form and submit
     const createTaskMutation = useCreateTaskMutation()
     const refreshWorkflowList = useRefreshWorkflowList()
+    const workflowQuery = useWorkflowListQuery()
     const form = createGenerateForm(draftGenerateValues, {
         onInvalid: issues => uiStore.reportSubmitIssues(toValidationIssues(issues)),
         onSubmit: async values => {
@@ -160,7 +161,7 @@ function createGenerateSession() {
             const project = uiStore.state.feedProject
             // All tasks／Unsorted 送出的歸入 Unsorted
             const projectId = project === 'all' || project === 'unsorted' ? null : project
-            const response = await createTaskMutation.mutateAsync(toCreateTaskRequest(values, projectId))
+            const response = await createTaskMutation.mutateAsync(toCreateTaskRequest(values, projectId, field => isFieldMapped(field, values.workflowId, values.workflowRevision)))
 
             if (uiStore.state.selectedTaskId !== selectedTaskId || form.state.values !== submittedValues) return
 
@@ -171,6 +172,19 @@ function createGenerateSession() {
         },
     })
     const referenceImage = createReferenceImage({ form, selectedTaskId: () => uiStore.state.selectedTaskId })
+    const selectedWorkflowId = form.useSelector(({ values }) => values.workflowId)
+    const selectedRevision = form.useSelector(({ values }) => values.workflowRevision)
+    const workflowDetailQuery = useWorkflowDetailQuery(() => selectedWorkflowId() || null)
+    /* 看所選版本的 mapping；版本資料還沒到時視為有用到 */
+    const isFieldMapped = (field: GeneratorField, workflowId = selectedWorkflowId(), revision = selectedRevision()) => {
+        const workflow = workflowQuery.data?.options.find(option => option.id === workflowId)
+        if (!workflow) return true
+        if (revision === null || revision === workflow.revision) return workflow.fields.includes(field)
+
+        const detail = workflowDetailQuery.data
+        const kept = detail?.id === workflowId ? detail.revisions.find(item => item.revision === revision) : undefined
+        return !kept || kept.fields.includes(field)
+    }
     const formSubmitting = form.useSelector(state => state.isSubmitting)
     const isSubmitting = () => formSubmitting() || createTaskMutation.isPending
 
@@ -186,6 +200,11 @@ function createGenerateSession() {
 
             if (code === 'WORKFLOW_NOT_FOUND' || code === 'WORKFLOW_ARCHIVED') {
                 refreshWorkflowList()
+            }
+
+            if (code === 'WORKFLOW_REVISION_NOT_FOUND') {
+                form.setFieldValue('workflowRevision', null)
+                void workflowDetailQuery.refetch()
             }
 
             if (code !== 'WORKFLOW_ARCHIVED') {
@@ -330,6 +349,7 @@ function createGenerateSession() {
         resetPromptHeight: promptLayout.resetPromptHeight,
         togglePromptGutter: promptLayout.togglePromptGutter,
         form,
+        isFieldMapped,
         feedFilter,
         isSelectionLoaded,
         isSubmitting,

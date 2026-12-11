@@ -3,7 +3,7 @@ import { createEffect, createSignal, on } from 'solid-js'
 
 import { isPreviewing } from '#/store/dev'
 
-import type { TaskApi } from '@pix/shared'
+import type { GeneratorField, TaskApi } from '@pix/shared'
 import type { Accessor } from 'solid-js'
 
 /* 提供選取 Task 的查詢衍生值，讓 Generate 各區共用同一次查詢。 */
@@ -17,11 +17,14 @@ export type GenerateDetail = {
     imageIndex: Accessor<number>
     selectImage: (index: number) => void
     retry: () => void
+    /* 欄位顯示為空白斜線紋：選中 task 看快照，草稿看目前 workflow 的 mapping */
+    isFieldUnused: (field: GeneratorField) => boolean
 }
 
 /* 尚未套用預覽規則的原始 query 狀態 */
-export type GenerateDetailSource = Omit<GenerateDetail, 'editable' | 'imageIndex' | 'selectImage'> & {
+export type GenerateDetailSource = Omit<GenerateDetail, 'editable' | 'imageIndex' | 'selectImage' | 'isFieldUnused'> & {
     selectionLoaded: Accessor<boolean>
+    isFieldMapped: (field: GeneratorField) => boolean
 }
 
 /*
@@ -49,6 +52,11 @@ export function createGenerateDetail(source: GenerateDetailSource): GenerateDeta
         imageIndex,
         selectImage: setImageIndex,
         retry: source.retry,
+        isFieldUnused: field => {
+            const current = task()
+            if (!current) return !source.isFieldMapped(field)
+            return !current.workflowFields.includes(field)
+        },
     }
 }
 

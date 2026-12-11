@@ -45,6 +45,10 @@ export const workflowApi = {
         }))
     },
 
+    revision(request: WorkflowApi.GetWorkflowRevisionRequest): Promise<WorkflowApi.GetWorkflowRevisionResponse> {
+        return unwrap(getApiClient().api.workflow({ workflowId: request.workflowId }).revision({ revision: request.revision }).get())
+    },
+
     create(request: WorkflowApi.CreateWorkflowRequest): Promise<WorkflowApi.CreateWorkflowResponse> {
         return unwrap(getApiClient().api.workflow.post(request, {}), mapWorkflowMutationError)
     },

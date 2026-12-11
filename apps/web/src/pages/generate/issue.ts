@@ -22,6 +22,7 @@ export const generateFieldLabel: Record<keyof GenerateValues, () => string> = {
     steps: () => t('fields.steps'),
     width: () => t('fields.width'),
     workflowId: () => t('fields.workflow'),
+    workflowRevision: () => t('fields.revision'),
 }
 
 export function toValidationIssues(issues: ZodIssue[]): GenerateIssue[] {

@@ -2,11 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { comfy, config } from '@pix/shared'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 
 import { createDatabaseClient } from '#/client'
 import { loadConfig } from '#/config'
-import { workflows } from '#/schema/schema.export'
+import { workflowRevisions, workflows } from '#/schema/schema.export'
 import { assertUUID } from '#/uuid'
 
 import type { Comfy, ConfigSchema } from '@pix/shared'
@@ -89,11 +89,17 @@ try {
 
     await databaseClient.database.transaction(async transaction => {
         for (const workflow of workflowsToSeed) {
-            const existing = await transaction.select({
-                graph: workflows.graph,
-                configSchema: workflows.configSchema,
-                revision: workflows.revision,
-            }).from(workflows)
+            const existing = await transaction
+                .select({
+                    graph: workflowRevisions.graph,
+                    configSchema: workflowRevisions.configSchema,
+                    revision: workflows.revision,
+                })
+                .from(workflows)
+                .innerJoin(workflowRevisions, and(
+                    eq(workflowRevisions.workflowId, workflows.id),
+                    eq(workflowRevisions.revision, workflows.revision),
+                ))
                 .where(eq(workflows.id, workflow.id))
                 .get()
 
@@ -104,8 +110,6 @@ try {
             await transaction.insert(workflows).values({
                 id: workflow.id,
                 name: workflow.name,
-                graph: workflow.graph,
-                configSchema: workflow.configSchema,
                 revision,
                 createdAt: now,
                 updatedAt: now,
@@ -113,12 +117,22 @@ try {
                 target: workflows.id,
                 set: {
                     name: workflow.name,
-                    graph: workflow.graph,
-                    configSchema: workflow.configSchema,
                     revision,
                     updatedAt: now,
                 },
             }).run()
+
+            await transaction
+                .insert(workflowRevisions)
+                .values({
+                    workflowId: workflow.id,
+                    revision,
+                    graph: workflow.graph,
+                    configSchema: workflow.configSchema,
+                    createdAt: now,
+                })
+                .onConflictDoNothing()
+                .run()
 
             console.log(
                 existing

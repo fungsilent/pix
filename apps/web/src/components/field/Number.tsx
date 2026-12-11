@@ -7,6 +7,7 @@ import { mergeClasses } from '#/utils/style'
 type NumberProps = {
     label: string
     value: number
+    unused?: boolean | undefined
     min?: number
     max?: number
     step?: number
@@ -28,14 +29,15 @@ export function Number(props: NumberProps) {
             </Field.Label>
             <Field.Input
                 type='number'
-                value={props.value}
+                value={props.unused ? '' : props.value}
                 min={props.min}
                 max={props.max}
                 step={props.step}
-                disabled={props.disabled}
+                disabled={props.disabled || props.unused}
                 class={mergeClasses(
                     'number-input h-7 min-w-0 rounded-md border border-field-border bg-field px-3 text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40',
                     theme.field.disabled,
+                    props.unused && theme.field.unused,
                     props.classes?.input,
                 )}
                 onInput={event => props.onChange?.(event.currentTarget.valueAsNumber)}

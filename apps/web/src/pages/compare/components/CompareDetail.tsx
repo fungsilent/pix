@@ -1,6 +1,7 @@
 import { createMemo, Show } from 'solid-js'
 
 import { createStoredCollapse } from '#/components/base/Panel'
+import { toWorkflowRevision } from '#/components/task/detail/TaskConfig'
 import { TaskDetail } from '#/components/task/detail/TaskDetail'
 import { useTaskDetailQuery } from '#/data/task/task.query'
 import { t } from '#/lib/i18n'
@@ -59,7 +60,7 @@ export function CompareDetail(props: { bare?: boolean }) {
                 }
                 : null
         },
-        denoise: () => task()?.config.denoise ?? 0,
+        denoise: () => { const current = task(); return current ? current.config.denoise : 0 },
     }
     const config: TaskConfigData = {
         values: (): TaskConfigValues => {
@@ -67,14 +68,17 @@ export function CompareDetail(props: { bare?: boolean }) {
 
             return {
                 workflowId: current?.workflowId ?? '',
-                seed: '',
+                workflowRevision: current ? toWorkflowRevision(current) : 'latest',
+                seed: current?.config.seed === null
+                    ? null
+                    : '',
                 seedPlaceholder: current?.config.seed ?? t('common.random'),
-                steps: current?.config.steps ?? 0,
-                cfg: current?.config.cfg ?? 0,
-                width: current?.config.width ?? 0,
-                height: current?.config.height ?? 0,
-                batch: current?.config.batch ?? 0,
-                sampler: current?.config.sampler ?? '',
+                steps: current ? current.config.steps : 0,
+                cfg: current ? current.config.cfg : 0,
+                width: current ? current.config.width : 0,
+                height: current ? current.config.height : 0,
+                batch: current ? current.config.batch : 0,
+                sampler: current ? current.config.sampler : '',
             }
         },
         workflowOptions: () => {
@@ -90,11 +94,12 @@ export function CompareDetail(props: { bare?: boolean }) {
         samplerOptions: () => {
             const current = task()
 
-            return current ? [{ label: current.config.sampler, value: current.config.sampler }] : []
+            const sampler = current?.config.sampler
+            return sampler ? [{ label: sampler, value: sampler }] : []
         },
     }
     const lora: TaskLoraData = {
-        loras: () => task()?.lora ?? [],
+        loras: () => { const current = task(); return current ? current.lora : [] },
     }
     const data: TaskDetailViewData = { info, image, config, lora }
 

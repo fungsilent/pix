@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { configSchema } from '#shared/contract/workflow/config'
+import { configSchema, generatorField } from '#shared/contract/workflow/config'
 import * as comfy from '#shared/contract/workflow/graph'
 import { workflowName, workflowSummary } from '#shared/contract/workflow/resource'
 
@@ -13,6 +13,11 @@ const getWorkflowRequest = z.object({
 })
 
 const updateWorkflowParams = getWorkflowRequest
+
+const getWorkflowRevisionRequest = z.object({
+    workflowId: z.uuid(),
+    revision: z.coerce.number().int().positive(),
+})
 
 /* MARK: request */
 
@@ -38,6 +43,17 @@ const getWorkflowsResponse = z.object({
 const getWorkflowResponse = workflowSummary.extend({
     /* NOTE: 決定 Delete 會封存還是真刪，按下之前就要知道 */
     taskCount: z.number().int().nonnegative(),
+    revisions: z.array(z.object({
+        revision: z.number().int().positive(),
+        taskCount: z.number().int().nonnegative(),
+        fields: z.array(generatorField),
+    })),
+    graph: comfy.graph,
+    configSchema,
+})
+
+const getWorkflowRevisionResponse = z.object({
+    revision: z.number().int().positive(),
     graph: comfy.graph,
     configSchema,
 })
@@ -90,6 +106,8 @@ export const workflowApi = {
     deleteWorkflowResponse,
     getWorkflowRequest,
     getWorkflowResponse,
+    getWorkflowRevisionRequest,
+    getWorkflowRevisionResponse,
     getWorkflowsResponse,
     updateWorkflowParams,
     updateWorkflowRequest,
@@ -108,5 +126,7 @@ export type UpdateWorkflowRequest = z.output<typeof updateWorkflowRequest>
 export type UpdateWorkflowResponse = z.output<typeof updateWorkflowResponse>
 export type DeleteWorkflowResponse = z.output<typeof deleteWorkflowResponse>
 export type GetWorkflowRequest = z.output<typeof getWorkflowRequest>
+export type GetWorkflowRevisionRequest = z.output<typeof getWorkflowRevisionRequest>
+export type GetWorkflowRevisionResponse = z.output<typeof getWorkflowRevisionResponse>
 export type UpdateWorkflowParams = z.output<typeof updateWorkflowParams>
 export type WorkflowMutationErrorResponse = z.output<typeof workflowMutationErrorResponse>

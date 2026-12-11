@@ -18,10 +18,11 @@ import { imageService } from '#/module/image/image.service'
 import { projectService } from '#/module/project/project.service'
 import { taskImageService } from '#/module/task/task.image.service'
 import { castTaskModel } from '#/module/task/task.model'
+import { toWorkflowFields } from '#/module/workflow/workflow.model'
 import { workflowService } from '#/module/workflow/workflow.service'
 
 import type { Database, TaskSelect, UUID } from '@pix/db'
-import type { Event, ImageApi, Task, TaskApi } from '@pix/shared'
+import type { Event, GeneratorField, ImageApi, Task, TaskApi } from '@pix/shared'
 import type { ComfyClient } from '#/lib/comfy/comfy.client'
 import type { GenerateConfig } from '#/lib/comfy/comfy.prompt'
 import type { TaskImageModel, TaskModel } from '#/module/task/task.model'
@@ -163,6 +164,12 @@ export const taskService = {
         const referenceOrigin = referenceImage
             ? await imageService.findOrigin(database, referenceImage.imageId, taskId)
             : undefined
+        const { workflowRevision } = item.task
+        const taskRevision = workflowRevision === item.workflow.revision
+            ? item.workflow
+            : await workflowService.findRevision(database, item.workflow.id, workflowRevision)
+
+        if (!taskRevision) throw new Error(`Workflow revision ${workflowRevision} of task ${item.task.id} is missing.`)
 
         return {
             id: item.task.id,
@@ -178,6 +185,7 @@ export const taskService = {
             workflow: item.workflow.name,
             workflowRevision: item.task.workflowRevision,
             currentWorkflowRevision: item.workflow.revision,
+            workflowFields: toWorkflowFields(taskRevision.configSchema),
             config: item.task.config.config,
             lora: item.task.config.lora,
             prompt: item.task.config.prompt,
@@ -278,11 +286,21 @@ export const taskService = {
     async create(database: Database, request: TaskApi.CreateTaskRequest) {
         const { payload } = request
         const workflowId = toUUID(payload.workflowId, 'workflowId')
-        const workflow = await workflowService.findWorkflow(database, workflowId)
+        const current = await workflowService.findWorkflow(database, workflowId)
 
-        if (!workflow) return fail('WORKFLOW_NOT_FOUND')
+        if (!current) return fail('WORKFLOW_NOT_FOUND')
 
-        if (workflow.archivedAt !== null) return fail('WORKFLOW_ARCHIVED')
+        if (current.archivedAt !== null) return fail('WORKFLOW_ARCHIVED')
+
+        /* 指定舊版時換成該版內容，其餘身分欄位不變 */
+        const revision = payload.workflowRevision ?? current.revision
+        const content = revision === current.revision
+            ? current
+            : await workflowService.findRevision(database, workflowId, revision)
+
+        if (!content) return fail('WORKFLOW_REVISION_NOT_FOUND')
+
+        const workflow = { ...current, revision, graph: content.graph, configSchema: content.configSchema }
 
         const projectId = payload.projectId === null ? null : toUUID(payload.projectId, 'projectId')
 
@@ -291,14 +309,23 @@ export const taskService = {
             if (!validatedImages.ok) return validatedImages
 
             const { reference, mask } = validatedImages.data
+            const used = <T>(field: GeneratorField, value: T): T | null => workflow.configSchema[field] ? value : null
             const generateConfig: GenerateConfig = {
                 config: {
-                    ...payload.config,
-                    seed: resolveSeed(payload.config.seed),
-                    denoise: reference ? payload.config.denoise : 1,
+                    seed: workflow.configSchema.seed ? resolveSeed(payload.config.seed) : null,
+                    steps: used('steps', payload.config.steps),
+                    cfg: used('cfg', payload.config.cfg),
+                    width: used('width', payload.config.width),
+                    height: used('height', payload.config.height),
+                    batch: used('batchSize', payload.config.batch),
+                    sampler: used('samplerName', payload.config.sampler),
+                    denoise: used('denoise', reference ? payload.config.denoise : 1),
                 },
-                lora: payload.lora,
-                prompt: payload.prompt,
+                lora: used('loraData', payload.lora),
+                prompt: {
+                    positive: used('positivePrompt', payload.prompt.positive),
+                    negative: used('negativePrompt', payload.prompt.negative),
+                },
             }
 
             const inputs = [
@@ -490,6 +517,7 @@ export const taskService = {
                     targetsQuery,
                     relatedQuery,
                     deleteQuery,
+                    workflowService.pruneRevisions(database),
                 ] as const)
 
                 if (targets.length !== taskIds.length) {
@@ -538,6 +566,7 @@ export const taskService = {
                     targetsQuery,
                     relatedQuery,
                     deleteQuery,
+                    workflowService.pruneRevisions(database),
                 ] as const)
 
                 if (deleted.rowsAffected !== targets.length) {
@@ -738,9 +767,14 @@ async function resolveTaskImageInputs(
     const { payload } = request
     let reference: TaskImageInput | undefined
     let mask: TaskImageInput | undefined
+    const usesReference = Boolean(configSchema.referenceImagePath)
+    const usesMask = usesReference && Boolean(configSchema.maskImagePath)
 
     // MARK: Reference image
-    if (payload.referenceImageId) {
+    if (!usesReference) {
+        // workflow 不吃參考圖
+    }
+    else if (payload.referenceImageId) {
         // img2img: task output image
         const existing = await imageService.findImage(database, toUUID(payload.referenceImageId, 'referenceImageId'))
         if (!existing) return fail('REFERENCE_IMAGE_NOT_FOUND')
@@ -759,7 +793,10 @@ async function resolveTaskImageInputs(
     }
 
     // MARK: Mask image
-    if (payload.maskImageId) {
+    if (!usesMask) {
+        // workflow 不吃遮罩
+    }
+    else if (payload.maskImageId) {
         // existing mask image
         const existing = await imageService.findImage(database, toUUID(payload.maskImageId, 'maskImageId'))
         if (!existing) return fail('MASK_IMAGE_NOT_FOUND')
@@ -779,7 +816,6 @@ async function resolveTaskImageInputs(
 
     if (mask) {
         const { mime, width, height } = mask.metadata
-        if (!configSchema.maskImagePath) return fail('WORKFLOW_MASK_UNSUPPORTED')
         if (mime !== 'image/png') return fail('MASK_IMAGE_UNSUPPORTED_TYPE')
         if (!reference || width !== reference.metadata.width || height !== reference.metadata.height) {
             return fail('MASK_SIZE_MISMATCH')

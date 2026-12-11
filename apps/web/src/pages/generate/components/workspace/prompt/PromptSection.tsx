@@ -2,8 +2,10 @@ import { Show } from 'solid-js'
 
 import { Loading } from '#/components/base/Loading'
 import { t } from '#/lib/i18n'
+import { theme } from '#/lib/theme'
 import { GeneratePromptField } from '#/pages/generate/components/workspace/prompt/GeneratePromptField'
 import { promptMinHeight } from '#/pages/generate/components/workspace/prompt/prompt.theme'
+import { useGenerateDetail } from '#/pages/generate/state/detail'
 import { mergeClasses } from '#/utils/style'
 
 import type { PromptKind } from '#/pages/generate/form'
@@ -25,6 +27,8 @@ type PromptSectionProps = {
 
 export function PromptSection(props: PromptSectionProps) {
     const fixed = () => props.height !== undefined
+    const detail = useGenerateDetail()
+    const unused = () => detail.isFieldUnused(props.kind === 'positive' ? 'positivePrompt' : 'negativePrompt')
 
     return (
         <section
@@ -36,15 +40,23 @@ export function PromptSection(props: PromptSectionProps) {
             </span>
             <div
                 data-prompt-editor={props.kind}
-                class='relative flex flex-col overflow-hidden rounded-md border border-transparent bg-elevated'
+                class={mergeClasses(
+                    'relative flex flex-col overflow-hidden rounded-md border border-transparent bg-elevated',
+                    unused() && ['border-line-subtle bg-disabled', theme.field.unused],
+                )}
                 style={fixed() ? { flex: `0 1 ${props.height}px`, 'min-height': `${promptMinHeight}px` } : undefined}
             >
-                <GeneratePromptField
-                    kind={props.kind}
-                    gutter={props.gutter}
-                    tokenTap={props.tokenTap}
-                    class={fixed() ? 'block min-h-0 w-full flex-1 overflow-hidden' : 'block w-full'}
-                />
+                <Show
+                    when={!unused()}
+                    fallback={<div class={fixed() ? 'min-h-0 flex-1' : 'h-[108px]'} />}
+                >
+                    <GeneratePromptField
+                        kind={props.kind}
+                        gutter={props.gutter}
+                        tokenTap={props.tokenTap}
+                        class={fixed() ? 'block min-h-0 w-full flex-1 overflow-hidden' : 'block w-full'}
+                    />
+                </Show>
                 <Show when={props.loading}>
                     <Loading.Skeleton class='absolute inset-0' />
                 </Show>

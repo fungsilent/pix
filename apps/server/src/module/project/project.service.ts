@@ -5,6 +5,7 @@ import { alias } from 'drizzle-orm/sqlite-core'
 import { done, fail } from '#/lib/service-result'
 import { imageCleanup } from '#/module/image/image.cleanup'
 import { withImageMutation } from '#/module/image/image.mutation'
+import { workflowService } from '#/module/workflow/workflow.service'
 
 import type { Database, UUID } from '@pix/db'
 import type { ProjectApi } from '@pix/shared'
@@ -127,6 +128,7 @@ export const projectService = {
                     .where(inProject),
                 database.delete(tasks).where(and(inProject, noActiveTasks)),
                 database.delete(projects).where(and(eq(projects.id, projectId), noActiveTasks)),
+                workflowService.pruneRevisions(database),
             ] as const)
 
             if (targets.some(task => task.status === 'queued' || task.status === 'running')) return fail('TASK_ACTIVE')

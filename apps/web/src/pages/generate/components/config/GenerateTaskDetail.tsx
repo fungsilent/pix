@@ -1,9 +1,10 @@
 import { createEffect, createSignal, on, Show } from 'solid-js'
 
 import { createStoredCollapse } from '#/components/base/Panel'
+import { toWorkflowRevision } from '#/components/task/detail/TaskConfig'
 import { TaskDetail } from '#/components/task/detail/TaskDetail'
 import { useDeleteTaskMutation, useLoraListQuery, useRenameTaskMutation, useSamplerListQuery } from '#/data/task/task.query'
-import { useWorkflowListQuery } from '#/data/workflow/workflow.query'
+import { useWorkflowDetailQuery, useWorkflowListQuery } from '#/data/workflow/workflow.query'
 import { t } from '#/lib/i18n'
 import { storageKeys } from '#/lib/storage'
 import { useCompareSession } from '#/pages/compare/state/session'
@@ -15,8 +16,9 @@ import {
 import { useGenerateDetail } from '#/pages/generate/state/detail'
 import { useGenerateSession } from '#/pages/generate/state/session'
 import { createIssueSource, toFailureIssue } from '#/store/issue'
+import { toRevisionOptions } from '#/utils/workflow-revision'
 
-import type { ImageApi } from '@pix/shared'
+import type { GeneratorField, ImageApi } from '@pix/shared'
 import type { TaskConfigActions, TaskConfigCreateData, TaskConfigValues } from '#/components/task/detail/TaskConfig'
 import type { TaskDetailCreateActions, TaskDetailCreateData } from '#/components/task/detail/TaskDetail'
 import type { TaskImageActions, TaskImageCreateData, TaskImageReference } from '#/components/task/detail/TaskImage'
@@ -60,6 +62,8 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
 
     const name = form.useSelector(({ values }) => values.name)
     const workflowId = form.useSelector(({ values }) => values.workflowId)
+    const workflowRevision = form.useSelector(({ values }) => values.workflowRevision)
+    const workflowDetailQuery = useWorkflowDetailQuery(() => workflowId() || null)
     const seed = form.useSelector(({ values }) => values.seed)
     const steps = form.useSelector(({ values }) => values.steps)
     const cfg = form.useSelector(({ values }) => values.cfg)
@@ -70,6 +74,7 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
     const denoise = form.useSelector(({ values }) => values.denoise)
     const referenceImage = form.useSelector(({ values }) => values.referenceImage)
     const lora = form.useSelector(({ values }) => values.lora)
+    const mapped = <T,>(field: GeneratorField, value: T): T | null => detail.isFieldUnused(field) ? null : value
 
     const activeWorkflowOptions = () => workflowQuery.data?.options
         .filter(workflow => workflow.archivedAt === null)
@@ -102,9 +107,30 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
 
         const current = workflowId()
         if (!current || !options.some(option => option.value === current)) {
-            form.setFieldValue('workflowId', first.value)
+            onWorkflowChange(first.value)
         }
     })
+
+    const workflowDetail = () => {
+        const current = workflowDetailQuery.data
+        return current && current.id === workflowId() ? current : undefined
+    }
+    const revisionOptions = () => {
+        const current = workflowDetail()
+        return current ? toRevisionOptions(current.revisions, current.revision) : []
+    }
+
+    createEffect(() => {
+        const revision = workflowRevision()
+        const current = workflowDetail()
+        if (!detail.draft() || revision === null || !current) return
+        if (!current.revisions.some(item => item.revision === revision)) form.setFieldValue('workflowRevision', null)
+    })
+
+    function onWorkflowChange(value: string) {
+        form.setFieldValue('workflowId', value)
+        form.setFieldValue('workflowRevision', null)
+    }
 
     const normalizeReference = (reference: ReferenceImage): TaskImageReference => {
         const size = referenceSize(reference)
@@ -119,9 +145,13 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
         }
     }
 
+    const referenceUnused = () => detail.isFieldUnused('referenceImagePath')
+    const maskUnused = () => detail.isFieldUnused('maskImagePath')
     const reference = () => {
         const current = referenceImage()
-        return current ? normalizeReference(current) : null
+        if (!current || referenceUnused()) return null
+        const normalized = normalizeReference(current)
+        return maskUnused() ? { ...normalized, maskUrl: null } : normalized
     }
 
     createEffect(on(referenceImage, () => setEditingMask()))
@@ -215,16 +245,24 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
         form.setFieldValue('lora', current.filter((_, itemIndex) => itemIndex !== index))
     }
 
+    const shownRevision = () => {
+        const shown = detail.task()
+        if (shown) return toWorkflowRevision(shown)
+        const revision = workflowRevision()
+        return revision === null || revision === workflowDetail()?.revision ? 'latest' : revision
+    }
+
     const configValues = (): TaskConfigValues => ({
         workflowId: workflowId(),
-        seed: seed(),
+        workflowRevision: shownRevision(),
+        seed: mapped('seed', seed()),
         seedPlaceholder: seedTask()?.config.seed ?? t('common.random'),
-        steps: steps(),
-        cfg: cfg(),
-        width: width(),
-        height: height(),
-        batch: batch(),
-        sampler: sampler(),
+        steps: mapped('steps', steps()),
+        cfg: mapped('cfg', cfg()),
+        width: mapped('width', width()),
+        height: mapped('height', height()),
+        batch: mapped('batchSize', batch()),
+        sampler: mapped('samplerName', sampler()),
     })
 
     const infoData: TaskInfoCreateData = {
@@ -260,14 +298,18 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
     }
     const imageData: TaskImageCreateData = {
         reference,
-        denoise,
+        denoise: () => mapped('denoise', denoise()),
         imagePickerOpen,
         referenceError: () => generateSession.referenceImageError()?.(),
         referenceInCompare,
+        referenceUnused,
+        maskUnused,
     }
     const configData: TaskConfigCreateData = {
         values: configValues,
         workflowOptions,
+        revisionOptions,
+        revisionValue: () => `${workflowRevision() ?? workflowDetail()?.revision ?? ''}`,
         samplerOptions,
         restorableSeed: () => seedTask()?.config.seed ?? null,
         workflowLoading: () => workflowQuery.isLoading,
@@ -276,7 +318,7 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
         samplerError: () => samplerQuery.isError,
     }
     const loraData: TaskLoraCreateData = {
-        loras: lora,
+        loras: () => mapped('loraData', lora()),
         pickerOpen: loraPickerOpen,
         options: () => loraQuery.data?.options ?? [],
         loading: () => loraQuery.isLoading,
@@ -310,7 +352,8 @@ export function GenerateTaskDetail(props: GenerateTaskDetailProps) {
         setImagePickerOpen,
     }
     const configActions: TaskConfigActions = {
-        onWorkflowChange: value => form.setFieldValue('workflowId', value),
+        onWorkflowChange,
+        onRevisionChange: value => form.setFieldValue('workflowRevision', Number(value)),
         onSeedChange: value => form.setFieldValue('seed', value),
         onRestoreSeed,
         onStepsChange: value => form.setFieldValue('steps', value),

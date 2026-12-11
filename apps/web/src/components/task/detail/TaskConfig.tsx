@@ -13,14 +13,15 @@ import type { Accessor } from 'solid-js'
 
 export type TaskConfigValues = {
     workflowId: string
-    seed: string
+    workflowRevision: number | 'latest'
+    seed: string | null
     seedPlaceholder: string
-    steps: number
-    cfg: number
-    width: number
-    height: number
-    batch: number
-    sampler: string
+    steps: number | null
+    cfg: number | null
+    width: number | null
+    height: number | null
+    batch: number | null
+    sampler: string | null
 }
 
 export type TaskConfigData = {
@@ -30,6 +31,8 @@ export type TaskConfigData = {
 }
 
 export type TaskConfigCreateData = TaskConfigData & {
+    revisionOptions: Accessor<SelectOption[]>
+    revisionValue: Accessor<string>
     restorableSeed: Accessor<string | null>
     workflowLoading: Accessor<boolean>
     workflowError: Accessor<boolean>
@@ -39,6 +42,7 @@ export type TaskConfigCreateData = TaskConfigData & {
 
 export type TaskConfigActions = {
     onWorkflowChange: (value: string) => void
+    onRevisionChange: (value: string) => void
     onSeedChange: (value: string) => void
     onRestoreSeed: () => void
     onStepsChange: (value: number) => void
@@ -72,6 +76,15 @@ export function TaskConfig(props: TaskConfigProps) {
     const onWorkflowChange = (value: string) => {
         if (props.mode === 'create') {
             props.actions.onWorkflowChange(value)
+        }
+    }
+
+    const revisionOptions = () => props.mode === 'create' ? props.data.revisionOptions() : []
+    const showRevision = () => revisionOptions().length > 1
+
+    const onRevisionChange = (value: string) => {
+        if (props.mode === 'create') {
+            props.actions.onRevisionChange(value)
         }
     }
 
@@ -117,6 +130,11 @@ export function TaskConfig(props: TaskConfigProps) {
         }
     }
 
+    const revisionBadge = () => {
+        const revision = values().workflowRevision
+        return revision === 'latest' ? t('workflow.revision.latest') : t('workflow.revision.short', { revision })
+    }
+
     const onSamplerChange = (value: string) => {
         if (props.mode === 'create') {
             props.actions.onSamplerChange(value)
@@ -129,28 +147,43 @@ export function TaskConfig(props: TaskConfigProps) {
             inert={props.loading()}
         >
             <Loading.Control loading={() => props.loading() || workflowLoading()}>
-                <Select
-                    label={t('fields.workflowTemplate')}
-                    value={values().workflowId}
-                    options={props.data.workflowOptions()}
-                    badgeTone='warning'
-                    disabled={!isCreate() || workflowLoading() || workflowError() || props.data.workflowOptions().length === 0}
-                    onChange={onWorkflowChange}
-                />
+                <div class='flex min-w-0 gap-2'>
+                    <Select
+                        label={t('fields.workflowTemplate')}
+                        value={values().workflowId}
+                        options={props.data.workflowOptions()}
+                        valueBadge={showRevision() ? null : revisionBadge()}
+                        valueBadgeTone={values().workflowRevision === 'latest' ? 'info' : 'neutral'}
+                        badgeTone='warning'
+                        disabled={!isCreate() || workflowLoading() || workflowError() || props.data.workflowOptions().length === 0}
+                        classes={{ root: 'flex-1' }}
+                        onChange={onWorkflowChange}
+                    />
+                    <Show when={showRevision()}>
+                        <Select
+                            label={t('fields.revision')}
+                            value={props.mode === 'create' ? props.data.revisionValue() : ''}
+                            options={revisionOptions()}
+                            classes={{ root: 'w-[120px] shrink-0' }}
+                            onChange={onRevisionChange}
+                        />
+                    </Show>
+                </div>
             </Loading.Control>
 
             <Loading.Control loading={props.loading}>
                 <Text
                     label={t('fields.seed')}
-                    value={values().seed}
+                    value={values().seed ?? ''}
                     placeholder={values().seedPlaceholder}
                     disabled={!isCreate()}
+                    unused={values().seed === null}
                     onInput={onSeedChange}
                     action={(
                         <Show when={isCreate()}>
                             <Button
                                 title={t('task.useTaskSeed')}
-                                disabled={!restorableSeed()}
+                                disabled={!restorableSeed() || values().seed === null}
                                 classes={{ root: 'size-7 p-0' }}
                                 onClick={onRestoreSeed}
                             >
@@ -170,8 +203,9 @@ export function TaskConfig(props: TaskConfigProps) {
                         label={t('fields.steps')}
                         min={1}
                         max={100}
-                        value={values().steps}
+                        value={values().steps ?? 0}
                         disabled={!isCreate()}
+                        unused={values().steps === null}
                         onChange={onStepsChange}
                     />
                 </Loading.Control>
@@ -180,8 +214,9 @@ export function TaskConfig(props: TaskConfigProps) {
                         label={t('fields.cfg')}
                         min={0}
                         max={100}
-                        value={values().cfg}
+                        value={values().cfg ?? 0}
                         disabled={!isCreate()}
+                        unused={values().cfg === null}
                         onChange={onCfgChange}
                     />
                 </Loading.Control>
@@ -194,8 +229,9 @@ export function TaskConfig(props: TaskConfigProps) {
                         min={64}
                         max={4096}
                         step={imageSizeStep}
-                        value={values().width}
+                        value={values().width ?? 0}
                         disabled={!isCreate()}
+                        unused={values().width === null}
                         onChange={onWidthChange}
                         onCommit={value => onWidthChange(alignImageSize(value))}
                     />
@@ -206,8 +242,9 @@ export function TaskConfig(props: TaskConfigProps) {
                         min={64}
                         max={4096}
                         step={imageSizeStep}
-                        value={values().height}
+                        value={values().height ?? 0}
                         disabled={!isCreate()}
+                        unused={values().height === null}
                         onChange={onHeightChange}
                         onCommit={value => onHeightChange(alignImageSize(value))}
                     />
@@ -219,8 +256,9 @@ export function TaskConfig(props: TaskConfigProps) {
                     label={t('fields.batch')}
                     min={1}
                     max={16}
-                    value={values().batch}
+                    value={values().batch ?? 0}
                     disabled={!isCreate()}
+                    unused={values().batch === null}
                     onChange={onBatchChange}
                 />
             </Loading.Control>
@@ -228,13 +266,18 @@ export function TaskConfig(props: TaskConfigProps) {
             <Loading.Control loading={() => props.loading() || samplerLoading()}>
                 <Select
                     label={t('fields.sampler')}
-                    value={values().sampler}
+                    value={values().sampler ?? ''}
                     options={props.data.samplerOptions()}
                     searchable
+                    unused={values().sampler === null}
                     disabled={!isCreate() || samplerLoading() || samplerError() || props.data.samplerOptions().length === 0}
                     onChange={onSamplerChange}
                 />
             </Loading.Control>
         </DetailSection>
     )
+}
+
+export function toWorkflowRevision(task: { workflowRevision: number, currentWorkflowRevision: number }): TaskConfigValues['workflowRevision'] {
+    return task.workflowRevision === task.currentWorkflowRevision ? 'latest' : task.workflowRevision
 }

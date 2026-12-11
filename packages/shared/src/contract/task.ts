@@ -50,9 +50,21 @@ export const taskConfig = z.object({
 })
 
 export const taskGenerateConfig = z.object({
-    config: taskConfig,
-    lora: z.array(taskLora),
-    prompt: taskPrompt,
+    config: z.object({
+        seed: taskConfig.shape.seed.nullable(),
+        steps: taskConfig.shape.steps.nullable(),
+        cfg: taskConfig.shape.cfg.nullable(),
+        width: taskConfig.shape.width.nullable(),
+        height: taskConfig.shape.height.nullable(),
+        batch: taskConfig.shape.batch.nullable(),
+        sampler: taskConfig.shape.sampler.nullable(),
+        denoise: z.number().finite().min(0).max(1).nullable().default(1),
+    }),
+    lora: z.array(taskLora).nullable(),
+    prompt: z.object({
+        positive: taskPromptDocument.nullable(),
+        negative: taskPromptDocument.nullable(),
+    }),
 })
 
 /* MARK: resources */

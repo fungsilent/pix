@@ -1,5 +1,6 @@
 import { FileUpload } from '@ark-ui/solid'
 
+import { theme } from '#/lib/theme'
 import { mergeClasses } from '#/utils/style'
 
 import type { FileUploadFileRejection } from '@ark-ui/solid'
@@ -10,6 +11,7 @@ type FileDropProps = {
     children: JSX.Element
     disabled?: boolean
     invalid?: boolean
+    unused?: boolean | undefined
     maxFileSize?: number | undefined
     onAccept: (file: File) => void
     onReject: (rejection: FileUploadFileRejection) => void
@@ -25,7 +27,7 @@ export function FileDrop(props: FileDropProps) {
             accept={props.accept}
             maxFiles={1}
             maxFileSize={props.maxFileSize}
-            disabled={props.disabled}
+            disabled={props.disabled || props.unused}
             class={mergeClasses('min-w-0', props.classes?.root)}
             onFileAccept={details => {
                 const file = details.files[0]
@@ -40,15 +42,15 @@ export function FileDrop(props: FileDropProps) {
                 }
             }}
         >
-            {/* Dropzone 同時給拖放與點擊兩種手勢，一個元素就夠 */}
             <FileUpload.Dropzone
                 class={mergeClasses(
                     'flex flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-line px-3 py-6 text-center text-fg-muted',
-                    props.invalid
+                    !props.unused && (props.invalid
                         ? 'border-danger bg-danger/10 hover:border-danger hover:bg-danger/15'
-                        : 'hover:border-line hover:bg-hover',
+                        : 'hover:border-line hover:bg-hover'),
                     'data-[dragging]:border-accent data-[dragging]:bg-accent/10',
                     'data-[disabled]:cursor-default data-[disabled]:opacity-50',
+                    props.unused && ['border-solid border-line-subtle bg-disabled *:invisible data-[disabled]:opacity-100', theme.field.unused],
                     props.classes?.dropzone,
                 )}
             >

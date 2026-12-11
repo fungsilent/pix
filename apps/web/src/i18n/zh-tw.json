@@ -122,9 +122,9 @@
             "VALIDATION_ERROR": "Server 拒絕了無效的請求。",
             "WORKFLOW_ARCHIVED": "此工作流程已封存，無法使用。",
             "WORKFLOW_MAPPING_INVALID": "部分工作流程綁定與此圖不符。",
-            "WORKFLOW_MASK_UNSUPPORTED": "此工作流程不支援局部重繪，請改選其他工作流程或清除遮罩。",
             "WORKFLOW_NOT_FOUND": "此工作流程已不存在，清單已更新，請重新選擇後再試。",
-            "WORKFLOW_REVISION_CONFLICT": "此工作流程已在其他地方變更，請重新載入後再儲存。"
+            "WORKFLOW_REVISION_CONFLICT": "此工作流程已在其他地方變更，請重新載入後再儲存。",
+            "WORKFLOW_REVISION_NOT_FOUND": "此版本已不存在，已切換到最新版本，請確認欄位後再試。"
         },
         "validation": {
             "maxCharacters": "不得超過 {{maximum}} 個字元。",
@@ -451,6 +451,15 @@
             "Latent": "潛在空間",
             "Prompt": "提示詞",
             "Other": "其他"
+        },
+        "revision": {
+            "latest": "最新",
+            "short": "版本 {{revision}}",
+            "tasks_one": "{{count}} 個任務",
+            "tasks_other": "{{count}} 個任務",
+            "discardTitle": "捨棄未儲存的修改？",
+            "discardDescription": "切換到版本 {{revision}} 會捨棄尚未儲存的修改。",
+            "discard": "捨棄"
         }
     },
     "compare": {

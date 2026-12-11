@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 import { imageResource, imageUsage } from '#shared/contract/image'
-import { taskConfig, taskLora, taskPrompt, taskStatus } from '#shared/contract/task'
+import { taskGenerateConfig, taskStatus } from '#shared/contract/task'
+import { generatorField } from '#shared/contract/workflow/config'
 
 /* MARK: params */
 
@@ -23,11 +24,13 @@ export const getTaskResponse = z.object({
     createdAt: z.iso.datetime(),
     workflowId: z.uuid(),
     workflow: z.string(),
-    workflowRevision: z.number().int().nonnegative(),
+    workflowRevision: z.number().int().positive(),
     currentWorkflowRevision: z.number().int().positive(),
-    config: taskConfig,
-    lora: z.array(taskLora),
-    prompt: taskPrompt,
+    /* NOTE: task 所用版本有 mapping 的欄位 */
+    workflowFields: z.array(generatorField),
+    config: taskGenerateConfig.shape.config,
+    lora: taskGenerateConfig.shape.lora,
+    prompt: taskGenerateConfig.shape.prompt,
     /* NOTE: 只有 output，依 sortIndex 排序；輸入圖另立欄位，不混進 output 畫廊 */
     images: z.array(imageResource),
     referenceImage: z.object({

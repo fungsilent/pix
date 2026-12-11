@@ -2,6 +2,7 @@ import { task } from '@pix/shared'
 import { sql } from 'drizzle-orm'
 import {
     check,
+    foreignKey,
     index,
     integer,
     sqliteTable,
@@ -11,7 +12,7 @@ import {
 
 import { projects } from '#/schema/project'
 import { uuidCheck } from '#/schema/schema.util'
-import { workflows } from '#/schema/workflow'
+import { workflowRevisions, workflows } from '#/schema/workflow'
 import { createUUID } from '#/uuid'
 
 import type { Task } from '@pix/shared'
@@ -35,7 +36,7 @@ export const tasks = sqliteTable('tasks', {
         onUpdate: 'cascade',
     }),
     config: text('config', { mode: 'json' }).$type<JsonObject>().notNull(),
-    workflowRevision: integer('workflow_revision').notNull().default(0),
+    workflowRevision: integer('workflow_revision').notNull(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     comfyPromptId: text('comfy_prompt_id'),
@@ -47,6 +48,12 @@ export const tasks = sqliteTable('tasks', {
     index('tasks_created_at_id_idx').on(table.createdAt, table.id),
     index('tasks_status_idx').on(table.status),
     index('tasks_project_id_idx').on(table.projectId),
+    index('tasks_workflow_revision_idx').on(table.workflowId, table.workflowRevision),
+    foreignKey({
+        name: 'tasks_workflow_revision_fk',
+        columns: [table.workflowId, table.workflowRevision],
+        foreignColumns: [workflowRevisions.workflowId, workflowRevisions.revision],
+    }).onDelete('restrict').onUpdate('cascade'),
     uniqueIndex('tasks_comfy_prompt_id_idx').on(table.comfyPromptId),
     check('tasks_config_json_check', sql`json_valid(${table.config})`),
     check(

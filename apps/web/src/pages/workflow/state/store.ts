@@ -2,7 +2,7 @@ import { comfy } from '@pix/shared'
 import { createContextProvider } from '@solid-primitives/context'
 import { createEffect, createMemo, on } from 'solid-js'
 
-import { useWorkflowDetailQuery, useWorkflowListQuery } from '#/data/workflow/workflow.query'
+import { useFetchWorkflowRevision, useWorkflowDetailQuery, useWorkflowListQuery } from '#/data/workflow/workflow.query'
 import { t } from '#/lib/i18n'
 import { toLineMarks as createLineMarks } from '#/pages/workflow/components/graph/graph.document'
 import { inferMapping, parseGraphText } from '#/pages/workflow/graph'
@@ -88,8 +88,33 @@ function createWorkflowStore() {
     }
 
     createEffect(on([record, workflowSession.isDefaultValue, isDeleted], ([current, isDefault, deleted]) => {
-        if (current && isDefault && !deleted) workflowSession.loadWorkflow(current)
+        if (current && isDefault && !deleted && state.viewRevision === null) workflowSession.loadWorkflow(current)
     }))
+
+    // MARK: Revision
+    const fetchRevision = useFetchWorkflowRevision()
+    const isRestoring = () => state.viewRevision !== null
+    const shownRevision = () => state.viewRevision ?? record()?.revision ?? null
+    const canSwitchRevision = () => Boolean(record()) && !isDeleted() && !isDetailLoading() && !isSubmitting()
+
+    const showRevision = async (revision: number) => {
+        const current = record()
+        if (!current || revision === shownRevision()) return
+        if (revision === current.revision) {
+            workflowSession.loadWorkflow(current)
+            return
+        }
+
+        try {
+            const content = await fetchRevision({ workflowId: current.id, revision })
+            /* 等待期間換了選取就不套用 */
+            if (record()?.id === current.id) workflowSession.loadRevision(current, content)
+        }
+        catch {
+            /* 版本可能剛被清掉：重抓清單讓選項跟上 */
+            void detailQuery.refetch()
+        }
+    }
 
     createEffect(on([remoteId, missingFromList], ([id, missing]) => {
         if (!id || !missing || isDeleted()) return
@@ -184,7 +209,7 @@ function createWorkflowStore() {
 
         return Boolean(
             !state.createDraftId
-            && isModified()
+            && (isModified() || isRestoring())
             && baseRevision !== null
             && current
             && current.revision !== baseRevision,
@@ -194,7 +219,7 @@ function createWorkflowStore() {
     const canSave = () => {
         const current = selection()
         const { graph, mappingIssues } = graphState()
-        return isModified()
+        return (isModified() || isRestoring())
             && !isReadOnly()
             && !isSubmitting()
             && !isDetailLoading()
@@ -215,6 +240,10 @@ function createWorkflowStore() {
         refreshWorkflowList,
         summaries,
         selection,
+        record,
+        shownRevision,
+        canSwitchRevision,
+        showRevision,
         graphState,
         isModified,
         isConflict,

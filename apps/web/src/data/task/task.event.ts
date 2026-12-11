@@ -1,6 +1,7 @@
 import { refreshImageListCache } from '#/data/image/image.cache'
 import { projectKeys } from '#/data/project/project.key'
 import { removeTaskCache, updateCreatedTaskSnapshotCache, updateTaskSnapshotsCache } from '#/data/task/task.cache'
+import { refreshWorkflowRevisions } from '#/data/workflow/workflow.cache'
 
 import type { Event } from '@pix/shared'
 import type { QueryClient } from '@tanstack/solid-query'
@@ -23,6 +24,7 @@ export function handleTaskCreated(
     updateCreatedTaskSnapshotCache(queryClient, event.task)
     refreshImageListCache(queryClient)
     refreshProjectCounts(queryClient)
+    refreshWorkflowRevisions(queryClient)
 }
 
 export function handleTaskRemoved(
@@ -39,6 +41,7 @@ export function applyTasksRemoved(
     removeTaskCache(queryClient, taskIds)
     refreshImageListCache(queryClient)
     refreshProjectCounts(queryClient)
+    refreshWorkflowRevisions(queryClient)
     tasksRemovedListeners.forEach(listener => listener(taskIds))
 }
 

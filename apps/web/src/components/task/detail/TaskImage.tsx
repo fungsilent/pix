@@ -28,13 +28,15 @@ export type TaskImageReference = {
 
 export type TaskImageData = {
     reference: Accessor<TaskImageReference | null>
-    denoise: Accessor<number>
+    denoise: Accessor<number | null>
 }
 
 export type TaskImageCreateData = TaskImageData & {
     imagePickerOpen: Accessor<boolean>
     referenceError: Accessor<string | undefined>
     referenceInCompare: Accessor<boolean | undefined>
+    referenceUnused: Accessor<boolean>
+    maskUnused: Accessor<boolean>
 }
 
 export type TaskImageActions = {
@@ -66,6 +68,7 @@ export function TaskImage(props: TaskImageProps) {
     const isCreate = () => props.mode === 'create'
     const referenceError = () => props.mode === 'create' ? props.data.referenceError() : undefined
     const imagePickerOpen = () => props.mode === 'create' ? props.data.imagePickerOpen() : false
+    const referenceUnused = () => props.mode === 'create' && props.data.referenceUnused()
 
     const onReferenceFile = (file: File) => {
         if (props.mode === 'create') {
@@ -121,6 +124,7 @@ export function TaskImage(props: TaskImageProps) {
                                     onAccept={onReferenceFile}
                                     onReject={onReferenceReject}
                                     invalid={!!referenceError()}
+                                    unused={referenceUnused()}
                                 >
                                     <ImagePlus
                                         size={20}
@@ -146,6 +150,7 @@ export function TaskImage(props: TaskImageProps) {
                             </Loading.Mask>
                             <Loading.Mask loading={props.loading}>
                                 <Button
+                                    unused={referenceUnused()}
                                     classes={{ root: 'w-full border border-dashed border-line bg-transparent' }}
                                     onClick={() => onImagePickerOpenChange(true)}
                                 >
@@ -177,6 +182,7 @@ export function TaskImage(props: TaskImageProps) {
                             loading={props.loading()}
                             reference={value()}
                             inCompare={props.data.referenceInCompare()}
+                            maskUnused={props.data.maskUnused()}
                             onToggleCompare={props.actions.onToggleReferenceCompare}
                             onRemove={onRemoveReference}
                             onEditMask={props.actions.onEditMask}
@@ -207,8 +213,9 @@ export function TaskImage(props: TaskImageProps) {
                                 min={0}
                                 max={1}
                                 step={0.05}
-                                value={props.data.denoise()}
+                                value={props.data.denoise() ?? 0}
                                 disabled={!isCreate()}
+                                unused={props.data.denoise() === null}
                                 onChange={onDenoiseChange}
                                 classes={{ root: 'flex-1' }}
                             />
@@ -217,8 +224,9 @@ export function TaskImage(props: TaskImageProps) {
                                 min={0}
                                 max={1}
                                 step={0.05}
-                                value={props.data.denoise()}
+                                value={props.data.denoise() ?? 0}
                                 disabled={!isCreate()}
+                                unused={props.data.denoise() === null}
                                 onChange={onDenoiseChange}
                                 classes={{
                                     root: 'w-16 flex-none',
@@ -248,6 +256,7 @@ type ReferenceSlotProps = {
     loading: boolean
     reference: TaskImageReference
     inCompare: boolean | undefined
+    maskUnused: boolean
     onToggleCompare: () => void
     onRemove: () => void
     onEditMask: () => void
@@ -391,6 +400,7 @@ function ReferenceSlot(props: ReferenceSlotProps) {
                     <Loading.Mask loading={() => props.loading}>
                         <div class='flex min-w-0 gap-2'>
                             <Button
+                                unused={editable().maskUnused}
                                 classes={{ root: 'min-w-0 flex-1 border border-line bg-transparent' }}
                                 onClick={() => editable().onEditMask()}
                             >

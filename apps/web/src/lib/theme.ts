@@ -3,6 +3,7 @@ export const theme = {
     field: {
         disabled: 'disabled:cursor-default disabled:border-line-subtle disabled:bg-disabled disabled:text-fg-muted',
         disabledData: 'data-[disabled]:cursor-default data-[disabled]:border-line-subtle data-[disabled]:bg-disabled data-[disabled]:text-fg-muted',
+        unused: 'bg-[repeating-linear-gradient(-45deg,var(--pix-prompt-hatch-low)_0_7px,var(--pix-prompt-hatch-high)_7px_10px)] bg-[length:14.1421px_14.1421px]',
         invalid: 'border-l-2 border-l-danger focus:border-field-border focus:border-l-danger focus:ring-danger/30',
     },
     selected: 'bg-selected text-fg hover:bg-selected',

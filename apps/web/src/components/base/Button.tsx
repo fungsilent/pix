@@ -1,5 +1,6 @@
 import { splitProps } from 'solid-js'
 
+import { theme } from '#/lib/theme'
 import { mergeClasses } from '#/utils/style'
 
 import type { JSX } from 'solid-js'
@@ -12,6 +13,7 @@ type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
     size?: ButtonSize | undefined
     tone?: ButtonTone
     variant?: ButtonVariant
+    unused?: boolean | undefined
     classes?: {
         root?: string
     }
@@ -52,7 +54,7 @@ const toneFocusClass: Record<ButtonTone, string> = {
 }
 
 export function Button(props: ButtonProps) {
-    const [local, rest] = splitProps(props, ['size', 'tone', 'variant', 'classes', 'class', 'type', 'children'])
+    const [local, rest] = splitProps(props, ['size', 'tone', 'variant', 'unused', 'classes', 'class', 'type', 'disabled', 'children'])
     const tone = () => local.tone ?? 'neutral'
     const variant = () => local.variant ?? 'soft'
 
@@ -60,6 +62,7 @@ export function Button(props: ButtonProps) {
         <button
             {...rest}
             type={local.type ?? 'button'}
+            disabled={local.disabled || local.unused}
             class={mergeClasses(
                 'flex items-center justify-center gap-2 rounded-md border border-transparent px-3 py-[5px] text-xs outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40',
                 'disabled:opacity-60',
@@ -68,6 +71,7 @@ export function Button(props: ButtonProps) {
                 toneFocusClass[tone()],
                 local.classes?.root,
                 local.class,
+                local.unused && ['border-solid border-line-subtle bg-disabled text-fg-muted hover:bg-disabled disabled:opacity-100', theme.field.unused],
             )}
         >
             {local.children}

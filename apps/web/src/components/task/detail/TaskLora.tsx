@@ -20,7 +20,7 @@ type TaskLoraItem = {
 }
 
 export type TaskLoraData = {
-    loras: Accessor<TaskLoraItem[]>
+    loras: Accessor<TaskLoraItem[] | null>
 }
 
 export type TaskLoraCreateData = TaskLoraData & {
@@ -51,7 +51,8 @@ type TaskLoraProps = {
 
 export function TaskLora(props: TaskLoraProps) {
     const isCreate = () => props.mode === 'create'
-    const loras = () => props.data.loras()
+    const unused = () => props.data.loras() === null
+    const loras = () => props.data.loras() ?? []
     const pickerOpen = () => props.mode === 'create' ? props.data.pickerOpen() : false
     const options = () => props.mode === 'create' ? props.data.options() : []
     const pickerLoading = () => props.mode === 'create' ? props.data.loading() : false
@@ -159,7 +160,7 @@ export function TaskLora(props: TaskLoraProps) {
                 </div>
             </Show>
 
-            <Show when={loras().length === 0}>
+            <Show when={!unused() && loras().length === 0}>
                 <Loading.Mask loading={props.loading}>
                     <FieldHint>{t('generate.lora.none')}</FieldHint>
                 </Loading.Mask>
@@ -170,6 +171,7 @@ export function TaskLora(props: TaskLoraProps) {
                     <Button
                         type='button'
                         tone='accent'
+                        unused={unused()}
                         classes={{ root: 'w-full' }}
                         onClick={() => onPickerOpenChange(true)}
                     >

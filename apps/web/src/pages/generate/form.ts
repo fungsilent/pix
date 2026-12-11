@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { clonePromptDocument } from '#/pages/generate/components/workspace/prompt/prompt.document'
 import { alignImageSize } from '#/utils/image-size'
 
-import type { TaskApi } from '@pix/shared'
+import type { GeneratorField, TaskApi } from '@pix/shared'
 import type { ZodIssue } from '#/lib/error'
 
 const loraSchema = z.object({
@@ -45,6 +45,8 @@ const referenceImageSchema = z.discriminatedUnion('type', [
 const generateSchema = z.object({
     name: z.string().trim().max(120),
     workflowId: z.uuid(),
+    /* null = 目前版本 */
+    workflowRevision: z.number().int().positive().nullable(),
     cfg: z.number().finite().min(0).max(100),
     height: z.number().int().min(64).max(4096),
     lora: z.array(loraSchema),
@@ -66,6 +68,7 @@ export type PromptKind = 'positive' | 'negative'
 export const draftGenerateValues: GenerateValues = {
     name: '',
     workflowId: '',
+    workflowRevision: null,
     cfg: 4,
     height: 1536,
     lora: [],
@@ -136,17 +139,17 @@ export function referencePreviewUrl(reference: ReferenceImage): string {
 export const toGenerateValues = (task: TaskApi.GetTaskResponse): GenerateValues => ({
     // 表單一律用字串，未命名與送出時的 null 在邊界轉換
     name: task.name ?? '',
-    cfg: task.config.cfg,
-    height: alignImageSize(task.config.height),
-    lora: task.lora.map(lora => ({ ...lora })),
-    negative: clonePromptDocument(task.prompt.negative),
-    positive: clonePromptDocument(task.prompt.positive),
-    sampler: normalizeSampler(task.config.sampler),
+    cfg: task.config.cfg ?? draftGenerateValues.cfg,
+    height: alignImageSize(task.config.height ?? draftGenerateValues.height),
+    lora: (task.lora ?? draftGenerateValues.lora).map(lora => ({ ...lora })),
+    negative: clonePromptDocument(task.prompt.negative ?? draftGenerateValues.negative),
+    positive: clonePromptDocument(task.prompt.positive ?? draftGenerateValues.positive),
+    sampler: normalizeSampler(task.config.sampler ?? draftGenerateValues.sampler),
     seed: '',
-    steps: task.config.steps,
-    width: alignImageSize(task.config.width),
-    batch: task.config.batch,
-    denoise: task.config.denoise,
+    steps: task.config.steps ?? draftGenerateValues.steps,
+    width: alignImageSize(task.config.width ?? draftGenerateValues.width),
+    batch: task.config.batch ?? draftGenerateValues.batch,
+    denoise: task.config.denoise ?? draftGenerateValues.denoise,
     referenceImage: task.referenceImage
         ? {
             type: 'asset',
@@ -156,6 +159,7 @@ export const toGenerateValues = (task: TaskApi.GetTaskResponse): GenerateValues 
         }
         : null,
     workflowId: task.workflowId,
+    workflowRevision: task.workflowRevision,
 })
 
 function normalizeSampler(value: string): string {
@@ -169,15 +173,20 @@ function normalizeSampler(value: string): string {
     }
 }
 
-export function toCreateTaskRequest(values: GenerateValues, projectId: string | null): TaskApi.CreateTaskRequest {
-    const reference = values.referenceImage
-    const mask = reference?.mask
+export function toCreateTaskRequest(
+    values: GenerateValues,
+    projectId: string | null,
+    isFieldMapped: (field: GeneratorField) => boolean,
+): TaskApi.CreateTaskRequest {
+    const reference = isFieldMapped('referenceImagePath') ? values.referenceImage : null
+    const mask = reference && isFieldMapped('maskImagePath') ? reference.mask : null
     const seed = values.seed.trim()
 
     const payload: TaskApi.CreateTaskRequest['payload'] = {
         /* name 是 task 建立後的手動標籤，不從 draft / base task 帶入 */
         name: null,
         workflowId: values.workflowId,
+        workflowRevision: values.workflowRevision,
         projectId,
         referenceImageId: reference?.type === 'asset' ? reference.image.id : null,
         maskImageId: mask?.type === 'asset' ? mask.image.id : null,

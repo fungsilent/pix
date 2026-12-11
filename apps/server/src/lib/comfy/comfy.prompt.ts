@@ -17,18 +17,19 @@ export type GenerateRuntime = {
     maskImagePath: string
 }
 
+/* null = task 沒記錄這個欄位（workflow 沒 mapping） */
 type GeneratorInput = {
-    seed: number
-    steps: number
-    cfg: number
-    samplerName: string
-    width: number
-    height: number
-    batchSize: number
-    positivePrompt: string
-    negativePrompt: string
-    loraData: string
-    denoise: number
+    seed: number | null
+    steps: number | null
+    cfg: number | null
+    samplerName: string | null
+    width: number | null
+    height: number | null
+    batchSize: number | null
+    positivePrompt: string | null
+    negativePrompt: string | null
+    loraData: string | null
+    denoise: number | null
     referenceImagePath: string
     maskImagePath: string
 }
@@ -74,36 +75,44 @@ export function buildComfyPrompt(
             )
         }
 
-        node.inputs[mapping.input] = input[key as keyof GeneratorInput]
+        const value = input[key as keyof GeneratorInput]
+
+        if (value === null) {
+            throw new ComfyPromptError(`Task has no value for mapped field "${key}".`)
+        }
+
+        node.inputs[mapping.input] = value
     }
 
     return prompt as ComfyPrompt
 }
 
 function toGeneratorInput(taskConfig: GenerateConfig, runtime: GenerateRuntime): GeneratorInput {
-    const seed = Number(resolveSeed(taskConfig.config.seed))
+    const { config, prompt, lora } = taskConfig
 
     return {
-        seed,
-        steps: taskConfig.config.steps,
-        cfg: taskConfig.config.cfg,
-        samplerName: taskConfig.config.sampler,
-        width: taskConfig.config.width,
-        height: taskConfig.config.height,
-        batchSize: taskConfig.config.batch,
-        positivePrompt: serializePrompt(taskConfig.prompt.positive),
-        negativePrompt: serializePrompt(taskConfig.prompt.negative),
-        loraData: JSON.stringify(taskConfig.lora.map(lora => ({
+        seed: config.seed === null
+            ? null
+            : Number(resolveSeed(config.seed)),
+        steps: config.steps,
+        cfg: config.cfg,
+        samplerName: config.sampler,
+        width: config.width,
+        height: config.height,
+        batchSize: config.batch,
+        positivePrompt: prompt.positive && serializePrompt(prompt.positive),
+        negativePrompt: prompt.negative && serializePrompt(prompt.negative),
+        loraData: lora && JSON.stringify(lora.map(item => ({
             on: true,
-            lora: lora.name,
-            str: lora.weight,
+            lora: item.name,
+            str: item.weight,
             vid: 1,
             v2a: 1,
             aud: 1,
             a2v: 1,
             other: 1,
         }))),
-        denoise: taskConfig.config.denoise,
+        denoise: config.denoise,
         referenceImagePath: runtime.referenceImagePath,
         maskImagePath: runtime.maskImagePath,
     }

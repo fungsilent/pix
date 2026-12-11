@@ -11,6 +11,7 @@ import {
 } from '#/data/task/task.cache'
 import { applyTasksRemoved } from '#/data/task/task.event'
 import { taskKeys } from '#/data/task/task.key'
+import { refreshWorkflowRevisions } from '#/data/workflow/workflow.cache'
 
 import type { TaskApi } from '@pix/shared'
 import type { InfiniteData } from '@tanstack/solid-query'
@@ -123,6 +124,7 @@ export function useCreateTaskMutation() {
             updateCreatedTaskCache(queryClient, task)
             refreshImageListCache(queryClient)
             void queryClient.invalidateQueries({ queryKey: projectKeys.list() })
+            refreshWorkflowRevisions(queryClient)
         },
     }))
 }

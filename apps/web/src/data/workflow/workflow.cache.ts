@@ -44,6 +44,10 @@ export function updateArchivedOrDeletedWorkflowCache(
     void queryClient.invalidateQueries({ queryKey })
 }
 
+export function refreshWorkflowRevisions(queryClient: QueryClient): void {
+    void queryClient.invalidateQueries({ queryKey: workflowKeys.details() })
+}
+
 export function updateWorkflowSummaryCache(
     queryClient: QueryClient,
     summary: WorkflowSummary,
@@ -105,6 +109,7 @@ function toSummary(workflow: WorkflowApi.GetWorkflowResponse): WorkflowSummary {
         name: workflow.name,
         revision: workflow.revision,
         archivedAt: workflow.archivedAt,
+        fields: workflow.fields,
     }
 }
 

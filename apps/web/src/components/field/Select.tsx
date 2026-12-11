@@ -14,6 +14,7 @@ export type SelectOption = {
     label: string
     value: string
     badge?: string
+    badgeTone?: BadgeTone
 }
 
 type SelectProps = {
@@ -21,7 +22,10 @@ type SelectProps = {
     label: string
     options: SelectOption[]
     value: string
+    valueBadge?: string | null | undefined
+    valueBadgeTone?: BadgeTone | undefined
     disabled?: boolean
+    unused?: boolean | undefined
     searchable?: boolean
     onChange?: (value: string) => void
     classes?: {
@@ -43,7 +47,7 @@ export function Select(props: SelectProps) {
     const collection = createMemo(() => createListCollection({
         items: options(),
     }))
-    const selected = () => props.options.find(option => option.value === props.value)
+    const selected = () => props.unused ? undefined : props.options.find(option => option.value === props.value)
     let trigger: HTMLButtonElement | undefined
     let search: HTMLInputElement | undefined
 
@@ -53,7 +57,7 @@ export function Select(props: SelectProps) {
     }
 
     const onTriggerKeyDown = (event: KeyboardEvent) => {
-        if (!props.searchable || props.disabled || event.key.length !== 1 || event.key === ' ' || event.ctrlKey || event.metaKey || event.altKey) {
+        if (!props.searchable || props.disabled || props.unused || event.key.length !== 1 || event.key === ' ' || event.ctrlKey || event.metaKey || event.altKey) {
             return
         }
         event.preventDefault()
@@ -67,7 +71,7 @@ export function Select(props: SelectProps) {
         <ArkSelect.Root
             collection={collection()}
             value={[props.value]}
-            disabled={props.disabled}
+            disabled={props.disabled || props.unused}
             open={open()}
             onOpenChange={details => {
                 setOpen(details.open)
@@ -95,14 +99,18 @@ export function Select(props: SelectProps) {
                     class={mergeClasses(
                         'flex h-7 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-field-border bg-field px-3 text-left text-xs leading-none text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/40',
                         theme.field.disabled,
+                        props.unused && theme.field.unused,
                         props.classes?.trigger,
                     )}
                 >
                     <span class='flex min-w-0 flex-1 items-center gap-1.5'>
                         <span class='min-w-0 truncate'>{selected()?.label}</span>
+                        <Show when={selected() && props.valueBadge}>
+                            {badge => <Badge tone={props.valueBadgeTone}>{badge()}</Badge>}
+                        </Show>
                         <Show when={selected()?.badge}>
                             {badge => (
-                                <Badge tone={props.badgeTone}>{badge()}</Badge>
+                                <Badge tone={selected()?.badgeTone ?? props.badgeTone}>{badge()}</Badge>
                             )}
                         </Show>
                     </span>
@@ -114,7 +122,7 @@ export function Select(props: SelectProps) {
                     </ArkSelect.Indicator>
                 </ArkSelect.Trigger>
             </ArkSelect.Control>
-            {/* 掛到 body，才不會被卡片的 overflow 切掉；高度上限是視窗內可用空間，超過就捲動 */}
+
             <Portal>
                 <ArkSelect.Positioner class='z-50'>
                     <ArkSelect.Content
@@ -174,7 +182,7 @@ export function Select(props: SelectProps) {
                                             </ArkSelect.ItemText>
                                             <Show when={option.badge}>
                                                 {badge => (
-                                                    <Badge tone={props.badgeTone}>{badge()}</Badge>
+                                                    <Badge tone={option.badgeTone ?? props.badgeTone}>{badge()}</Badge>
                                                 )}
                                             </Show>
                                         </span>

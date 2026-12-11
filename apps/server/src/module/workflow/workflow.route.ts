@@ -54,6 +54,36 @@ export const workflowRoutes = new Elysia({ name: 'workflow-routes', prefix: '/wo
             },
         },
     )
+    .get(
+        '/:workflowId/revision/:revision',
+        async ({ databaseClient, params, status }) => {
+            const revision = await workflowService.findRevision(
+                databaseClient.database,
+                toUUID(params.workflowId, 'workflowId'),
+                params.revision,
+            )
+
+            if (!revision) {
+                return status(404, {
+                    error: {
+                        code: 'WORKFLOW_REVISION_NOT_FOUND',
+                        message: 'Workflow revision not found.',
+                    },
+                })
+            }
+
+            return revision
+        },
+        {
+            params: workflowApi.getWorkflowRevisionRequest,
+            response: {
+                200: workflowApi.getWorkflowRevisionResponse,
+                404: appApi.errorResponse,
+                422: appApi.errorResponse,
+                500: appApi.errorResponse,
+            },
+        },
+    )
     .post(
         '/',
         async ({ body, databaseClient, headers, publishEvent, status }) => {

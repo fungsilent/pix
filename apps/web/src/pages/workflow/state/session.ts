@@ -16,6 +16,8 @@ type WorkflowSessionState = {
     selectedId: string | null
     createDraftId: string | null
     baseRevision: number | null
+    /* 正在查看的舊版；null = 最新版 */
+    viewRevision: number | null
     validationIssues: AppIssue[]
     saveError: unknown
 }
@@ -27,6 +29,7 @@ function createWorkflowSession() {
         selectedId: null,
         createDraftId: null,
         baseRevision: null,
+        viewRevision: null,
         validationIssues: [],
         saveError: null,
     }
@@ -73,7 +76,15 @@ function createWorkflowSession() {
     const loadWorkflow = (detail: WorkflowApi.GetWorkflowResponse) => {
         batch(() => {
             form.reset(toWorkflowValues(detail))
-            uiStore.set('baseRevision', detail.revision)
+            uiStore.set({ baseRevision: detail.revision, viewRevision: null })
+        })
+    }
+
+    const loadRevision = (detail: WorkflowApi.GetWorkflowResponse, revision: WorkflowApi.GetWorkflowRevisionResponse) => {
+        editSequence += 1
+        batch(() => {
+            form.reset(toWorkflowValues({ ...detail, graph: revision.graph, configSchema: revision.configSchema }))
+            uiStore.set({ baseRevision: detail.revision, viewRevision: revision.revision, validationIssues: [], saveError: null })
         })
     }
 
@@ -139,6 +150,7 @@ function createWorkflowSession() {
         isSubmitting,
         isModified,
         loadWorkflow,
+        loadRevision,
         selectWorkflow,
         startCreate,
         submit,

@@ -1,14 +1,18 @@
-import type { WorkflowSelect } from '@pix/db'
-import type { WorkflowApi } from '@pix/shared'
+import { config } from '@pix/shared'
 
-export type WorkflowModel = Omit<WorkflowSelect, 'createdAt' | 'updatedAt' | 'archivedAt'> & {
+import type { WorkflowRevisionSelect, WorkflowSelect } from '@pix/db'
+import type { ConfigSchema, GeneratorField, WorkflowApi } from '@pix/shared'
+
+export type WorkflowRow = WorkflowSelect & Pick<WorkflowRevisionSelect, 'graph' | 'configSchema'>
+
+export type WorkflowModel = Omit<WorkflowRow, 'createdAt' | 'updatedAt' | 'archivedAt'> & {
     createdAt: Date
     updatedAt: Date
     archivedAt: Date | null
 }
 
 // Cast
-export function castWorkflowModel(workflow: WorkflowSelect): WorkflowModel {
+export function castWorkflowModel(workflow: WorkflowRow): WorkflowModel {
     return {
         ...workflow,
         createdAt: new Date(workflow.createdAt),
@@ -23,5 +27,10 @@ export function toWorkflowSummary(workflow: WorkflowModel): WorkflowApi.Workflow
         name: workflow.name,
         revision: workflow.revision,
         archivedAt: workflow.archivedAt?.toISOString() ?? null,
+        fields: toWorkflowFields(workflow.configSchema),
     }
+}
+
+export function toWorkflowFields(configSchema: ConfigSchema): GeneratorField[] {
+    return config.generatorFields.filter(field => configSchema[field])
 }
